@@ -10,7 +10,6 @@ Welcome to the developer documentation of Mobile Atlas Creator (MOBAC). First pl
 *   [Guidelines for publishing custom builds and releases](#guidelines-for-publishing-custom-builds-and-releases)
 *   [Map sources and map packs](#map-sources-and-map-packs)
 *   [Developing a custom map pack](#developing-a-custom-map-pack)
-    *   [Building the map pack](#building-the-map-pack)
 *   [Source code overview - important packages](#source-code-overview---important-packages)
 *   [Participation](#participation)
 
@@ -35,6 +34,17 @@ If you want to compile MOBAC, an installation of Java Development Tools (JDK) is
 
     # Windows
     gradlew dist
+
+### Problematic dependencies
+
+At the moment there is no public Maven repository providing the artifact `org.beanshell:bsh:3.0.0-SNAPSHOT`.
+The only way to get is to manually clone the bhs repo and install it (requires Apache Maven):
+
+```
+git clone https://github.com/beanshell/beanshell.git
+cd beanshell
+mvn install
+```
 
 ## MOBAC in IntelliJ
 
@@ -70,11 +80,11 @@ Background: During the build process this file will be included into the map-pac
 
 ### [mobac.gui](mobac/src/main/java/mobac/gui)
 
-This package contains the implementation of all dialogs/windows. In the sub-packages you can find the related implementations of used graphical components - e.g. [mobac.gui.mapview.PreviewMap](src/main/java/mobac/gui/mapview/PreviewMap.java) - the component that draws the movable map background used by Mobile Atlas Creator.
+This package contains the implementation of all dialogs/windows. In the sub-packages you can find the related implementations of used graphical components - e.g. [mobac.gui.mapview.PreviewMap](mobac/src/main/java/mobac/gui/mapview/PreviewMap.java) - the component that draws the movable map background used by Mobile Atlas Creator.
 
 ### [mobac.mapsources](mobac/src/main/java/mobac/mapsources)
 
-Holds the infrastructure and the implementation of all map sources available within Mobile Atlas Creator. For implementing own map sources that uses an online map you should derive your map source from the abstract base class [mobac.mapsources.AbstractHttpMapSource](mobac/src/main/java/mobac/mapsources/AbstractHttpMapSource.java). Map sources should be compiled and packed to a map pack so that they can be automatically detected and loaded while MOBAC is starting-up. For details on that topic please read section [Developing a custom map pack](#CustomMapPack).
+Holds the infrastructure and the implementation of all map sources available within Mobile Atlas Creator. For implementing own map sources that uses an online map you should derive your map source from the abstract base class [mobac.mapsources.AbstractHttpMapSource](mobac/src/main/java/mobac/mapsources/AbstractHttpMapSource.java). Map sources should be compiled and packed to a map pack so that they can be automatically detected and loaded while MOBAC is starting-up. For details on that topic please read section [Developing a custom map pack](#developing-a-custom-map-pack).
 
 ### [mobac.program.atlascreators](mobac/src/main/java/mobac/program/atlascreators)
 
