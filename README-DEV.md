@@ -101,3 +101,9 @@ MOBAC mapevaluator is a separate UI program that supports users developing custo
 ## Participation
 
 If you are familiar with the programming language Java and you want to contribute or participate in the development process of Mobile Atlas Creator feel free to contact one of the other developers of [Mobile Atlas Creator](https://sourceforge.net/projects/mobac/).
+
+## Source code formatting
+
+MOBAC uses Spotless for applying the default source code formatting rules. 
+
+You can reformat the sources by executing `./gradlew spotlessApply` 
