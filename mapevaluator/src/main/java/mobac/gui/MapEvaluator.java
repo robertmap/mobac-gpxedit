@@ -11,6 +11,7 @@ import mobac.mapsources.loader.CustomMapSourceLoader;
 import mobac.program.DirectoryManager;
 import mobac.program.ProgramInfo;
 import mobac.program.interfaces.HttpMapSource;
+import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.model.EastNorthCoordinate;
 import mobac.tools.MapSourceCapabilityDetector;
@@ -288,6 +289,9 @@ public class MapEvaluator extends JFrame {
 	private void executeXMLCode(String code) {
 		try (InputStream in = new ByteArrayInputStream(code.getBytes(StandardCharsets.UTF_8))) {
 			MapSource mapSource = xmlLoader.loadCustomMapSource(in);
+			if (mapSource instanceof InitializableMapSource) {
+				((InitializableMapSource) mapSource).initialize();
+			}
 			previewMap.setMapSource(mapSource, true);
 			previewMap.refreshMap();
 		} catch (Exception e) {
