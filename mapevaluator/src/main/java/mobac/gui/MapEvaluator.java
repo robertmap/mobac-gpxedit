@@ -14,6 +14,8 @@ import mobac.program.interfaces.HttpMapSource;
 import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.model.EastNorthCoordinate;
+import mobac.program.model.MapSourceLoaderInfo;
+import mobac.program.model.MapSourceLoaderInfo.LoaderType;
 import mobac.tools.MapSourceCapabilityDetector;
 import mobac.tools.MapSourceCapabilityGUI;
 import mobac.utilities.GUIExceptionHandler;
@@ -24,11 +26,15 @@ import org.slf4j.LoggerFactory;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.JTextField;
 import javax.swing.JToolBar;
+import javax.swing.border.CompoundBorder;
+import javax.swing.border.EmptyBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -53,6 +59,7 @@ public class MapEvaluator extends JFrame {
 	private static MapEvaluator INSTANCE;
 	private final LogPreviewMap previewMap;
 	private final JSplitPane splitPane;
+	private final JTextField fileNameField;
 	private final LineNumberedPaper mapSourceEditor;
 	private final CustomMapSourceLoader xmlLoader;
 	private final MapSource referenceMapSource;
@@ -92,15 +99,26 @@ public class MapEvaluator extends JFrame {
 		} catch (IOException e) {
 			log.error("", e);
 		}
-		JPanel bottomPanel = new JPanel(new BorderLayout());
+		JPanel codePanel = new JPanel(new BorderLayout());
 		JToolBar toolBar = new JToolBar("Toolbar");
 		addButtons(toolBar);
-		bottomPanel.setMinimumSize(new Dimension(200, 100));
+		codePanel.setMinimumSize(new Dimension(200, 100));
+
+		JPanel fileNamePanel = new JPanel(new BorderLayout());
+		JLabel fnLabel = new JLabel("File name:");
+		fnLabel.setVerticalAlignment(JLabel.CENTER);
+		fileNamePanel.add(fnLabel, BorderLayout.WEST);
+		fnLabel.setBorder(new CompoundBorder(fnLabel.getBorder(), new EmptyBorder(5, 5, 2, 2)));
+
+		fileNameField = new JTextField("");
+		fileNameField.setToolTipText("File name and path if a custom map file has been loaded from a file");
+		fileNamePanel.add(fileNameField, BorderLayout.CENTER);
+		codePanel.add(fileNamePanel, BorderLayout.NORTH);
 
 		JScrollPane editorScrollPane = new JScrollPane(mapSourceEditor);
-		bottomPanel.add(toolBar, BorderLayout.NORTH);
-		bottomPanel.add(editorScrollPane, BorderLayout.CENTER);
-		splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, previewMap, bottomPanel);
+		add(toolBar, BorderLayout.NORTH);
+		codePanel.add(editorScrollPane, BorderLayout.CENTER);
+		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, codePanel, previewMap);
 		add(splitPane, BorderLayout.CENTER);
 		setSize(800, 600);
 		setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -201,6 +219,7 @@ public class MapEvaluator extends JFrame {
 			}
 			mapSourceEditor.setText(sw.toString());
 			loadedFile = fc.getSelectedFile();
+			fileNameField.setText(loadedFile.toString());
 		} catch (IOException e) {
 			log.error("", e);
 			JOptionPane.showMessageDialog(MapEvaluator.this, "Error reading code from file:\n" + e.getMessage(),
@@ -289,6 +308,9 @@ public class MapEvaluator extends JFrame {
 	private void executeXMLCode(String code) {
 		try (InputStream in = new ByteArrayInputStream(code.getBytes(StandardCharsets.UTF_8))) {
 			MapSource mapSource = xmlLoader.loadCustomMapSource(in);
+			if (!fileNameField.getText().trim().isEmpty()) {
+				mapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
+			}
 			if (mapSource instanceof InitializableMapSource) {
 				((InitializableMapSource) mapSource).initialize();
 			}
@@ -305,6 +327,9 @@ public class MapEvaluator extends JFrame {
 		try {
 			BeanShellHttpMapSource testMapSource = new MapEvaluatorBeanShellHttpMapSource(code);
 			if (testMapSource.testCode()) {
+				if (!fileNameField.getText().trim().isEmpty()) {
+					testMapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
+				}
 				previewMap.setMapSource(testMapSource);
 				return;
 			}
@@ -330,7 +355,7 @@ public class MapEvaluator extends JFrame {
 
 		@Override
 		public void windowOpened(WindowEvent e) {
-			splitPane.setDividerLocation(0.8);
+			splitPane.setDividerLocation(0.4);
 			previewMap.setEnabled(true);
 		}
 
