@@ -18,7 +18,7 @@ dependencies {
     implementation "com.github.mapsforge.mapsforge:mapsforge-map-awt:${mapsforgeVersion}"
     implementation "com.github.mapsforge.mapsforge:mapsforge-map-reader:${mapsforgeVersion}"
     implementation "com.github.mapsforge.mapsforge:mapsforge-themes:${mapsforgeVersion}"
-    api 'org.beanshell:bsh:3.0.0-SNAPSHOT' // requires manual installation in Maven repo see README-DEV.md
+    api 'com.github.rob-X1:beanshell:master-SNAPSHOT'
     api 'commons-codec:commons-codec:1.15'
     api 'commons-io:commons-io:2.14.0'
     api 'org.apache.commons:commons-lang3:3.18.0'

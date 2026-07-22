@@ -35,17 +35,6 @@ If you want to compile MOBAC, an installation of Java Development Tools (JDK) is
     # Windows
     gradlew dist
 
-### Problematic dependencies
-
-At the moment there is no public Maven repository providing the artifact `org.beanshell:bsh:3.0.0-SNAPSHOT`.
-The only way to get is to manually clone the bhs repo and install it (requires Apache Maven):
-
-```
-git clone https://github.com/beanshell/beanshell.git
-cd beanshell
-mvn install
-```
-
 ## MOBAC in IntelliJ
 
 The main class for starting MOBAC in IntelliJ is in module mobac-run class mobac.StartMOBACdev
