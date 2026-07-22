@@ -15,6 +15,7 @@
  ~ BSH map sources: updated BSH library to 3.0.0 snapshot ensure compatibility
      with latest Java versions
  ~ Mapsforge library updated to version 0.26.1
+ ! Map Evaluator: loading of MapsForge custom maps fixed
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
