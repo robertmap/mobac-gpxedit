@@ -111,8 +111,8 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 	@XmlElement(name = "hillshadingMagnitude", defaultValue = "1.0")
 	protected float hillshadingMagnitude = 1.0F;
 
-	@XmlElement(name = "hillshadingZoomMin", defaultValue = "1")
-	protected int hillshadingZoomMin = 1;
+	@XmlElement(name = "hillshadingZoomMin", defaultValue = "0")
+	protected int hillshadingZoomMin = 0;
 
 	@XmlElement(name = "hillshadingZoomMax", defaultValue = "22")
 	protected int hillshadingZoomMax = 22;

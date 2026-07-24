@@ -328,7 +328,8 @@ public class MapEvaluator extends JFrame {
 			BeanShellHttpMapSource testMapSource = new MapEvaluatorBeanShellHttpMapSource(code);
 			if (testMapSource.testCode()) {
 				if (!fileNameField.getText().trim().isEmpty()) {
-					testMapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
+					testMapSource
+							.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
 				}
 				previewMap.setMapSource(testMapSource);
 				return;
