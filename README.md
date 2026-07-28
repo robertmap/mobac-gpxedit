@@ -12,7 +12,6 @@ Mobile Atlas Creator is an open source project hosted on SourceForge.net:
 *   [License](#License)
 *   [Description](#Description)
 *   [Requirements](#Requirements)
-    *   [Java Advanced Imaging" (JAI)](#JAI)
 *   [Installation](#Installation)
 *   [Application start](#Start)
 *   [The different atlas formats](#AtlasFormats)

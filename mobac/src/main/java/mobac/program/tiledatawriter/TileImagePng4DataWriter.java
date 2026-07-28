@@ -16,10 +16,10 @@
  ******************************************************************************/
 package mobac.program.tiledatawriter;
 
-import mobac.optional.JavaAdvancedImaging;
 import mobac.program.interfaces.TileImageDataWriter;
 import mobac.program.model.TileImageType;
 import mobac.utilities.imageio.Png4BitWriter;
+import mobac.utilities.imageio.WuQuantizer;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -27,13 +27,16 @@ import java.io.OutputStream;
 
 public class TileImagePng4DataWriter implements TileImageDataWriter {
 
-	public TileImagePng4DataWriter() {
+	private final boolean transparency;
+
+	public TileImagePng4DataWriter(boolean transparency) {
 		super();
+		this.transparency = transparency;
 	}
 
 	public void processImage(BufferedImage image, OutputStream out) throws IOException {
-		BufferedImage image2 = JavaAdvancedImaging.colorReduceMedianCut(image, 16);
-		Png4BitWriter.writeImage(out, image2);
+		BufferedImage image2 = WuQuantizer.quantize(image, 16, transparency);
+		Png4BitWriter.writeImage(out, image2, transparency);
 	}
 
 	public void close() {

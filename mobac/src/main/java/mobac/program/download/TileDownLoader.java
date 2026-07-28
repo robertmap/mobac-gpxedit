@@ -332,7 +332,7 @@ public class TileDownLoader {
 						conn.getURL());
 
 			} catch (Exception e1) {
-				log.debug("Error retrieving error stream content: " + e1);
+				log.debug("Error retrieving error stream content: {}", String.valueOf(e1));
 				errData = null;
 			}
 			throw new DownloadFailedException(conn, errData, e);

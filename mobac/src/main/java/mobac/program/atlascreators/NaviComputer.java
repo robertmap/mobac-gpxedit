@@ -89,7 +89,7 @@ public class NaviComputer extends AtlasCreator implements RequiresSQLite {
 		super.startAtlasCreation(atlas, customAtlasDir);
 
 		databaseFile = getDatabaseFileName();
-		log.debug("SQLite Database file: " + databaseFile);
+		log.debug("SQLite Database file: {}", databaseFile);
 
 		try {
 			SQLiteLoader.loadSQLite();

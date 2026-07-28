@@ -16,7 +16,7 @@
  ******************************************************************************/
 package mobac.program.tiledatawriter;
 
-import mobac.optional.JavaAdvancedImaging;
+import mobac.utilities.imageio.WuQuantizer;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -24,13 +24,15 @@ import java.io.OutputStream;
 
 public class TileImagePng8DataWriter extends TileImagePngDataWriter {
 
-	public TileImagePng8DataWriter() {
-		super();
+	private final boolean transparency;
+
+	public TileImagePng8DataWriter(boolean transparency) {
+		this.transparency = transparency;
 	}
 
 	@Override
 	public void processImage(BufferedImage image, OutputStream out) throws IOException {
-		BufferedImage image2 = JavaAdvancedImaging.colorReduceMedianCut(image, 256);
+		BufferedImage image2 = WuQuantizer.quantize(image, 256, transparency);
 		super.processImage(image2, out);
 	}
 

@@ -48,7 +48,7 @@ public class TileImagePngDataWriter implements TileImageDataWriter {
 		}
 		pngImageWriter = ImageIO.getImageWritersByFormatName("png").next();
 		pngImageWriter.addIIOWriteWarningListener(ImageWriterWarningListener.INSTANCE);
-		log.debug("Used PNG image writer: " + pngImageWriter.getClass().getName());
+		log.debug("Used PNG image writer: {}", pngImageWriter.getClass().getName());
 	}
 
 	public void processImage(BufferedImage image, OutputStream out) throws IOException {

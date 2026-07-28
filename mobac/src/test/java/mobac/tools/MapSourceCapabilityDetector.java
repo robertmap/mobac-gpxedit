@@ -289,7 +289,7 @@ public class MapSourceCapabilityDetector {
 			String key = entry.getKey();
 			for (String elem : entry.getValue()) {
 				if (key != null) {
-					log.debug(key + " = ");
+					log.debug("{} = ", key);
 				}
 				log.debug(elem);
 			}

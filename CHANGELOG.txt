@@ -16,6 +16,10 @@
      with latest Java versions
  ~ Mapsforge library updated to version 0.29.0
  ! Map Evaluator: loading of MapsForge custom maps fixed
+ ~ Added support for PNG 16 and 256 colors with transparency (PNG 4bit/8bit)
+ ~ Color reduction now performed by Wu quantization algorithm, instead of
+    JAI ColorQuantizer.
+ ~ Java Advanced Imaging (JAI) library dependency removed.
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using

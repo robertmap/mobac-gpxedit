@@ -79,18 +79,6 @@ public class Utilities {
 	private static final DecimalFormat cDmsSecondFormatter = new DecimalFormat("00.0");
 	private static final Logger log = LoggerFactory.getLogger(Utilities.class);
 
-	public static boolean testJaiColorQuantizerAvailable() {
-		try {
-			Class<?> c = Class.forName("javax.media.jai.operator.ColorQuantizerDescriptor");
-			return true;
-		} catch (NoClassDefFoundError e) {
-			return false;
-		} catch (Throwable t) {
-			log.error("Error in testJaiColorQuantizerAvailable():", t);
-			return false;
-		}
-	}
-
 	public static BufferedImage createEmptyTileImage(MapSource mapSource) {
 		int tileSize = mapSource.getMapSpace().getTileSize();
 		Color color = mapSource.getBackgroundColor();
@@ -705,7 +693,7 @@ public class Utilities {
 			if (dir == null) {
 				continue; // ignore null entries
 			}
-			log.debug("Searching for file \"" + fileName + "\" in directory \"" + dir + "\"");
+			log.debug("Searching for file \"{}\" in directory \"{}\"", fileName, dir);
 			if (new File(dir, fileName).isFile()) {
 				return f;
 			}

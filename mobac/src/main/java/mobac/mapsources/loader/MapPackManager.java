@@ -300,7 +300,7 @@ public class MapPackManager {
 		int updateCount = 0;
 		String[] outdatedMapPacks = searchForOutdatedMapPacks(md5sumList);
 		for (String mapPack : outdatedMapPacks) {
-			log.debug("Updaing map pack: " + mapPack);
+			log.debug("Updating map pack: {}", mapPack);
 			try {
 				File newMapPackFile = downloadMapPack(updateBaseUrl, mapPack);
 				try {
@@ -363,7 +363,7 @@ public class MapPackManager {
 			out.write(mapPackData);
 			out.flush();
 		}
-		log.debug("New map pack \"" + mapPackFilename + "\" successfully downloaded");
+		log.debug("New map pack \"{}\" successfully downloaded", mapPackFilename);
 		return newMapPackFile;
 	}
 
