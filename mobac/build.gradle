@@ -1,7 +1,7 @@
 
 plugins {
     id 'java-library'
-    id 'edu.sc.seis.launch4j' version '3.0.6'
+    id 'edu.sc.seis.launch4j' version '4.0.0'
     id 'application'
 }
 
