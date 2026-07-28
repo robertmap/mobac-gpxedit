@@ -33,6 +33,7 @@ public class PngConstants {
 	public static final int IHDR = 0x49484452; // png header
 	public static final int TEXT = 0x74455874; // textual information
 	public static final int PLTE = 0x504C5445; // color palette
+	public static final int TRNS = 0x74524E53; // transparency data
 	public static final int IDAT = 0x49444154; // image data
 	public static final int IEND = 0x49454E44; // end of file
 
