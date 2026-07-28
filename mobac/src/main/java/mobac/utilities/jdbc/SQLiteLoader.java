@@ -42,14 +42,14 @@ public class SQLiteLoader {
 			return true;
 		} catch (Exception e) {
 			JOptionPane.showMessageDialog(null, SQLiteLoader.getMsgSqliteMissing(),
-					I18nUtils.localizedStringForKey("msg_environment_slqite_lib_missing_title"),
+					I18nUtils.localizedStringForKey("msg_environment_sqlite_lib_missing_title"),
 					JOptionPane.ERROR_MESSAGE);
 			return false;
 		}
 	}
 
 	public static String getMsgSqliteMissing() {
-		return I18nUtils.localizedStringForKey("msg_environment_slqite_lib_missing");
+		return I18nUtils.localizedStringForKey("msg_environment_sqlite_lib_missing");
 	}
 
 	public static synchronized void loadSQLite() throws SQLException {
