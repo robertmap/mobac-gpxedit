@@ -46,10 +46,21 @@ public class DownloadFailedException extends IOException {
 
 	public DownloadFailedException(HttpURLConnection connection, byte[] responseData, Throwable cause)
 			throws IOException {
-		super("HTTP error: " + connection.getResponseCode(), cause);
+		super(getErrorMessage(connection), cause);
 		this.connection = connection;
 		this.responseData = responseData;
 		this.typeImage = ImageFormatDetector.getImageType(responseData) != null;
+	}
+
+	private static String getErrorMessage(HttpURLConnection connection) throws IOException {
+		String msg = "HTTP error: " + connection.getResponseCode();
+		if (connection.getResponseCode() == 301) {
+			String location = connection.getHeaderField("Location");
+			if (location != null) {
+				msg += " new url=" + location + " current url=";
+			}
+		}
+		return msg;
 	}
 
 	public int getHttpResponseCode() {

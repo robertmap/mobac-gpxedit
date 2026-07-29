@@ -53,12 +53,13 @@ allprojects {
         options.fork = true
         options.compilerArgs << '-Xlint:unchecked'
         options.deprecation = true
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }
 
-task distArchive(type: Zip, dependsOn: ['mobac:createExe', 'mappacks:openstreetmap:jar', "mapevaluator:jar"]) {
+tasks.register('distArchive', Zip) {
+    dependsOn('mobac:createExe', 'mappacks:openstreetmap:jar', 'mapevaluator:jar')
 
     from("mobac/build/libs") {
         include "*.jar"
@@ -89,7 +90,7 @@ task distArchive(type: Zip, dependsOn: ['mobac:createExe', 'mappacks:openstreetm
     destinationDirectory = new File(".")
 }
 
-task distSrcArchive(type: Zip) {
+tasks.register('distSrcArchive', Zip) {
 
     from("/keys") {
         include "keystore.txt"
@@ -125,14 +126,14 @@ task distSrcArchive(type: Zip) {
     archiveFileName = "Mobile Atlas Creator ${project.version} src.zip"
     destinationDirectory = new File(".")
 }
-task dist {
-    dependsOn(distArchive, distSrcArchive)
+tasks.register('dist') {
+    dependsOn('distArchive', 'distSrcArchive')
 }
 
 /**
  * Generate MD5 file for map packs online update. This task is irrelevant for regular MOBAC users/developers
  */
-task mappacksMd5 {
+tasks.register('mappacksMd5') {
     var mapPackDir = "${project.projectDir}/mappacks"
     var writer = new StringWriter()
     var updDir = project.file('mapsources-updates').toPath()

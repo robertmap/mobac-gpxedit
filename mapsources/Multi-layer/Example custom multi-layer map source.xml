@@ -24,7 +24,7 @@ top of the OSM Mapnik layer.
             <minZoom>0</minZoom>
             <maxZoom>18</maxZoom>
             <tileUpdate>None</tileUpdate>
-            <url>http://tile.openstreetmap.org/{$z}/{$x}/{$y}.png</url>
+            <url>https://tile.openstreetmap.org/{$z}/{$x}/{$y}.png</url>
             
         </customMapSource>
         <customMapSource>

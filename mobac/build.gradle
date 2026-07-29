@@ -101,7 +101,7 @@ launch4j {
     companyName = ""
     icon = "${projectDir}/launch4j/mobac.ico"
     downloadUrl = "https://mobac.sourceforge.io/OpenJDK/"
-    jreMinVersion = '1.11.0'
+    jreMinVersion = '17'
     requires64Bit = true
     dontWrapJar = true
     libraryDir = ""
