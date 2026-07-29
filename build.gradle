@@ -42,10 +42,6 @@ allprojects {
             url = uri('https://jitpack.io')
             content { includeGroupByRegex "com\\.github\\..*" }
         }
-        maven {
-            // required for javax.media:jai-core:1.1.3 and com.sun.media:jai-codec:1.1.3
-            url = uri("https://repository.jboss.org/nexus/content/repositories/thirdparty-releases/")
-        }
         // For locally compiled beanshell/bsh3 project:
         // git clone https://github.com/beanshell/beanshell
         // cd beanshell && mvn install

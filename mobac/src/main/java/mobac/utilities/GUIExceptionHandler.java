@@ -62,6 +62,7 @@ public class GUIExceptionHandler implements Thread.UncaughtExceptionHandler, Exc
 		super();
 	}
 
+	@SuppressWarnings("deprecation")
 	public static void registerForCurrentThread() {
 		Thread t = Thread.currentThread();
 		if (t.getUncaughtExceptionHandler() != INSTANCE) {

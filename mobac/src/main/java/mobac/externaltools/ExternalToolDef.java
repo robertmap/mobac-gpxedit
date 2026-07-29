@@ -28,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import javax.swing.JOptionPane;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -142,11 +143,16 @@ public class ExternalToolDef implements ActionListener {
 					return;
 				}
 			}
-			log.debug("Executing {}", executeCommand);
-			Runtime.getRuntime().exec(executeCommand);
+			execute(executeCommand);
 		} catch (Exception e1) {
 			GUIExceptionHandler.processException(e1);
 		}
+	}
+
+	@SuppressWarnings("deprecation")
+	private void execute(String executeCommand) throws IOException {
+		log.debug("Executing {}", executeCommand);
+		Runtime.getRuntime().exec(executeCommand);
 	}
 
 }

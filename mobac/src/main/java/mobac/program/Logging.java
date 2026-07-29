@@ -25,7 +25,7 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.FileAppender;
 import ch.qos.logback.core.joran.spi.JoranException;
-import ch.qos.logback.core.util.StatusPrinter;
+import ch.qos.logback.core.util.StatusPrinter2;
 import mobac.StartMOBAC;
 import mobac.utilities.GUIExceptionHandler;
 import mobac.utilities.OSUtilities;
@@ -96,7 +96,7 @@ public class Logging {
 			configurator.setContext(loggerContext);
 			loggerContext.reset();
 			configurator.doConfigure(configStream);
-			StatusPrinter.printInCaseOfErrorsOrWarnings(loggerContext);
+			new StatusPrinter2().printInCaseOfErrorsOrWarnings(loggerContext);
 			Logger logger = LoggerFactory.getLogger("LogSystem");
 			logger.info("Logging configured by \"{}\"", logbackXml.toAbsolutePath());
 			return true;

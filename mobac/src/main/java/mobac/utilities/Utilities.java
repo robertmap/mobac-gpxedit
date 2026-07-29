@@ -203,7 +203,8 @@ public class Utilities {
 	}
 
 	public static HttpURLConnection openURL(String url) throws IOException {
-		return (HttpURLConnection) new URL(url).openConnection();
+		URI uri = URI.create(url);
+		return (HttpURLConnection) uri.toURL().openConnection();
 	}
 
 	public static InputStream loadResourceAsStream(String resourcePath) throws IOException {

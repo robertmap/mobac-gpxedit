@@ -32,12 +32,12 @@ If you want to compile MOBAC, an installation of Java Development Tools (JDK) is
     # Linux/MacOS:
     ./gradlew dist
 
-    # Windows
+    # Windows cmd
     gradlew dist
 
 ## MOBAC in IntelliJ
 
-The main class for starting MOBAC in IntelliJ is in module mobac-run class mobac.StartMOBACdev
+The main class for starting MOBAC in IntelliJ is in module `mobac-run` class `mobac.StartMOBACdev`
 
 ## Guidelines for publishing custom builds and releases
 
@@ -81,11 +81,11 @@ Holds the implementations of all atlas creators (atlas output formats) provided 
 
 ### [mappacks](mappacks)
 
-This directory contains the different mappacks that are included in MOBAC releases. Each subfolder is an own mappack that will be in the end coompiled to a jar file. 
+This directory contains the different mappacks that are included in MOBAC releases. Each subfolder is an own mappack that will be in the end compiled to a jar file. 
 
 ### [mapevaluator](mapevaluator)
 
-MOBAC mapevaluator is a separate UI program that supports users developing custom XML and BSH map sources.   
+MOBAC Map Evaluator is a separate UI program that supports users developing custom XML and BSH map sources.   
 
 ## Participation
 
