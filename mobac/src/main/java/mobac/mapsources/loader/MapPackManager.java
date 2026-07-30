@@ -131,8 +131,8 @@ public class MapPackManager {
 					}
 				} catch (CertificateException e) {
 					Utilities.deleteFile(newMapPack);
-					log.error("Map pack certificate verification failed (" + newMapPack.getName()
-							+ ") installation aborted and file was deleted");
+					log.error("Map pack certificate verification failed ({}) installation aborted and file was deleted",
+							newMapPack.getName());
 				}
 			}
 		}
@@ -444,7 +444,7 @@ public class MapPackManager {
 				// name = name.replaceAll("\\\\", "/");
 				byte[] digest = md5.digest(data);
 				if (log.isTraceEnabled()) {
-					log.trace("Hashsum " + Hex.encodeHexString(digest) + " includes \"" + name + "\"");
+					log.trace("Hashsum {} includes \"{}\"", Hex.encodeHexString(digest), name);
 				}
 				md5Total.update(digest);
 				md5Total.update(name.getBytes());

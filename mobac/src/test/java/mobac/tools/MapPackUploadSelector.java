@@ -41,13 +41,13 @@ public class MapPackUploadSelector {
 				Utilities.deleteFile(newMapPack);
 			}
 
-			log.info("updateUrl: " + System.getProperty("mobac.updateurl"));
+			log.info("updateUrl: {}", System.getProperty("mobac.updateurl"));
 			Utilities.mkDirs(mapPackUpdateDir);
 			MapPackManager mpm = new MapPackManager(mapPackDir);
 			String md5sumList = mpm.downloadMD5SumList();
 			String[] changedMapPacks = mpm.searchForOutdatedMapPacks(md5sumList);
 			for (String mapPackName : changedMapPacks) {
-				log.info("Changed local map pack found: " + mapPackName);
+				log.info("Changed local map pack found: {}", mapPackName);
 				File mapPack = new File(mapPackDir, mapPackName);
 				try {
 					mpm.testMapPack(mapPack);

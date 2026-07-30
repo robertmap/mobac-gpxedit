@@ -79,7 +79,7 @@ public class TestTileServer extends Serve {
 		} catch (SocketTimeoutException e) {
 			// port is unused -> OK
 		} catch (Exception e) {
-			log.error("failed to stop other tile server instance on port " + port + ": " + e.getMessage());
+			log.error("failed to stop other tile server instance on port {}: {}", port, e.getMessage());
 		}
 	}
 

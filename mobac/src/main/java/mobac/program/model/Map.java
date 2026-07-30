@@ -273,7 +273,7 @@ public class Map
 
 		for (int i = 0; i < checks.length; i++) {
 			if (checks[i]) {
-				log.error("Problem detectected with map \"" + name + "\" check: " + i);
+				log.error("Problem detected with map \"{}\" check: {}", name, i);
 				result = true;
 			}
 		}

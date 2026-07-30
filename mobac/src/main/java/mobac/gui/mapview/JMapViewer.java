@@ -532,7 +532,7 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 		}
 
 		mapTileLayers.clear();
-		log.info("Map layer changed to: " + newMapSource);
+		log.info("Map layer changed to: {}", newMapSource);
 		mapTileLayers.add(new DefaultMapTileLayer(this, newMapSource));
 		if (mapGridLayer != null) {
 			mapTileLayers.add(mapGridLayer);

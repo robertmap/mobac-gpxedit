@@ -76,7 +76,7 @@ public class TrekBuddyTared extends TrekBuddy {
 			}
 			ta.writeEndofArchive();
 		} catch (IOException e) {
-			log.error("Failed writing tar file \"" + crFile.getPath() + "\"", e);
+			log.error("Failed writing tar file \"{}\"", crFile.getPath(), e);
 		}
 	}
 

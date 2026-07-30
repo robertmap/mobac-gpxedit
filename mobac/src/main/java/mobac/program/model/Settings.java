@@ -264,7 +264,7 @@ public class Settings {
 			JAXBContext context = JAXBContext.newInstance(Settings.class);
 			Unmarshaller um = context.createUnmarshaller();
 			um.setEventHandler((event) -> {
-				log.warn("Problem on loading settings.xml: " + event.getMessage());
+				log.warn("Problem on loading settings.xml: {}", event.getMessage());
 				return true;
 			});
 			instance = (Settings) um.unmarshal(FILE);

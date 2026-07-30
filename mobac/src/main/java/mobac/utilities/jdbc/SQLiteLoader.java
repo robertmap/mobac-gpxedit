@@ -80,7 +80,7 @@ public class SQLiteLoader {
 		try {
 			conn.close();
 		} catch (Exception e) {
-			log.error("Failed to close SQL connection: " + e.getMessage());
+			log.error("Failed to close SQL connection: {}", e.getMessage());
 		}
 	}
 

@@ -387,7 +387,7 @@ public class TileDownLoader {
 			contentType = contentType.toLowerCase();
 			if (!contentType.startsWith("image/")) {
 				if (log.isTraceEnabled() && contentType.startsWith("text/")) {
-					log.trace("Content (" + contentType + "): " + new String(data));
+					log.trace("Content ({}): {}", contentType, new String(data));
 				}
 				throw new DownloadFailedException(conn, data);
 			}

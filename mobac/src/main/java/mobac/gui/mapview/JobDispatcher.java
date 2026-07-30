@@ -88,7 +88,7 @@ public class JobDispatcher implements ThreadFactory, RejectedExecutionHandler {
 	}
 
 	public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
-		log.error("Map preview job rejected: " + r);
+		log.error("Map preview job rejected: {}", r);
 	}
 
 	public void addMapSourceListener(MapSourceListener listener) {

@@ -150,7 +150,7 @@ public class RunGPSAtlas extends AtlasCreator {
 		String cacheKey = cache + "-" + zoom + "-" + x + "-" + y;
 
 		if (availableTileList.contains(cacheKey)) {
-			log.warn("Map tile already in cache: " + cacheKey + " -> ignoring");
+			log.warn("Map tile already in cache: {} -> ignoring", cacheKey);
 			return false;
 		}
 
