@@ -16,17 +16,23 @@
  ******************************************************************************/
 package mobac.program.download;
 
+import mobac.program.model.Settings;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
+import org.apache.hc.client5.http.ssl.TlsSocketStrategy;
+import org.apache.hc.core5.pool.PoolConcurrencyPolicy;
+import org.apache.hc.core5.util.TimeValue;
 
 import javax.net.ssl.SSLContext;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
 public final class MobacPooledHttpClientManager {
+
+	private static final int DEFAULT_TIMEOUT_KEEPALIVE_SECONDS = 30;
 
 	private static final int MAX_TOTAL_CONNECTIONS = 200;
 	private static final int MAX_CONNECTIONS_PER_ROUTE = 50;
@@ -48,12 +54,18 @@ public final class MobacPooledHttpClientManager {
 	}
 
 	private static CloseableHttpClient createClient(SSLContext sslContext) {
+		TlsSocketStrategy tlsStrategy = ClientTlsStrategyBuilder.create().setSslContext(sslContext).buildClassic();
 		PoolingHttpClientConnectionManager connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
-				.setTlsSocketStrategy(ClientTlsStrategyBuilder.create().setSslContext(sslContext).buildClassic())
+				.setTlsSocketStrategy(tlsStrategy) //
+				.setPoolConcurrencyPolicy(PoolConcurrencyPolicy.LAX) //
 				.build();
 		connectionManager.setMaxTotal(MAX_TOTAL_CONNECTIONS);
 		connectionManager.setDefaultMaxPerRoute(MAX_CONNECTIONS_PER_ROUTE);
-		return HttpClients.custom().setConnectionManager(connectionManager).disableRedirectHandling()
-				.evictExpiredConnections().build();
+		return HttpClients.custom() //
+				.setConnectionManager(connectionManager) //
+				.disableRedirectHandling() //
+				.evictExpiredConnections() //
+				.evictIdleConnections(TimeValue.ofSeconds(DEFAULT_TIMEOUT_KEEPALIVE_SECONDS))
+				.setUserAgent(Settings.getInstance().getUserAgent()).build();
 	}
 }

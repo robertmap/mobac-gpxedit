@@ -31,21 +31,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSocketFactory;
 import java.io.IOException;
 
 public abstract class AbstractHttpMapSourceBase implements HttpMapSource {
 	protected static final SSLContext SSL_CONTEXT = MobacSSLHelper.createSSLContext(null);
-	protected static final SSLSocketFactory SSL_SOCKET_FACTORY = SSL_CONTEXT.getSocketFactory();
 
 	protected final Logger log = LoggerFactory.getLogger(this.getClass());
 
 	@Override
 	public void prepareRequest(ClassicRequestBuilder requestBuilder) {
 		Settings settings = Settings.getInstance();
-		if (requestBuilder.getFirstHeader("User-Agent") == null) {
-			requestBuilder.setHeader("User-Agent", settings.getUserAgent());
-		}
 		if (requestBuilder.getFirstHeader("Accept") == null) {
 			requestBuilder.setHeader("Accept", settings.getHttpAccept());
 		}
