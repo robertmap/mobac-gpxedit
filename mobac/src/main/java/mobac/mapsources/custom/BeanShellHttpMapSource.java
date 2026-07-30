@@ -32,17 +32,17 @@ import mobac.program.interfaces.MapSpace;
 import mobac.program.interfaces.ReloadableMapSource;
 import mobac.program.jaxb.ColorAdapter;
 import mobac.program.model.TileImageType;
-import mobac.utilities.Utilities;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.net.ssl.SSLSocketFactory;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import javax.net.ssl.SSLContext;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
@@ -71,7 +71,7 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 
 	private String displayName = null;
 
-	private SSLSocketFactory sslSocketFactory = AbstractHttpMapSource.SSL_SOCKET_FACTORY;
+	private SSLContext sslContext = AbstractHttpMapSource.SSL_CONTEXT;
 
 	public BeanShellHttpMapSource(String code, String bshMapName) throws EvalError {
 		super("", 0, 0, TileImageType.PNG, TileUpdate.None);
@@ -138,7 +138,7 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 		if (interpreter.get("trustedPublicKeyHash") instanceof String trustedPublicKeyHash) {
 			TreeSet<String> publicKeyHashes = new TreeSet<>();
 			publicKeyHashes.add(trustedPublicKeyHash.toLowerCase());
-			this.sslSocketFactory = MobacSSLHelper.createSSLSocketFactory(publicKeyHashes);
+			this.sslContext = MobacSSLHelper.createSSLContext(publicKeyHashes);
 		}
 
 		List<String> methodNames = Arrays.asList(interpreter.getNameSpace().getMethodNames());
@@ -166,32 +166,36 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 	}
 
 	@Override
-	public synchronized HttpURLConnection getTileUrlConnection(int zoom, int tilex, int tiley) throws IOException {
-		HttpURLConnection conn;
+	public synchronized ClassicRequestBuilder getTileRequest(int zoom, int tilex, int tiley) throws IOException {
 		try {
 			String url = getTileUrl(zoom, tilex, tiley);
-			conn = Utilities.openURL(url);
-		} catch (IOException e) {
-			throw e;
+			if (url == null) {
+				return null;
+			}
+			return ClassicRequestBuilder.get(url);
 		} catch (Exception e) {
 			log.error("", e);
 			throw new IOException(e);
 		}
-		if (hasAddHeadersMethod) {
-			try {
-				AddHeadersConnectionAdapter connAdapter = new AddHeadersConnectionAdapter(conn);
-				interpreter.getNameSpace().invokeMethod("addHeaders", new Object[]{connAdapter}, interpreter);
-			} catch (EvalError e) {
-				log.error("{}: {}", e.getClass(), e.getMessage(), e);
-				throw new IOException(e);
-			}
-		}
-		return conn;
 	}
 
 	@Override
-	protected SSLSocketFactory getSslSocketFactory() {
-		return this.sslSocketFactory;
+	protected synchronized void prepareTileRequest(ClassicRequestBuilder requestBuilder) {
+		if (!hasAddHeadersMethod) {
+			return;
+		}
+		try {
+			AddHeadersConnectionAdapter connAdapter = new AddHeadersConnectionAdapter(requestBuilder);
+			interpreter.getNameSpace().invokeMethod("addHeaders", new Object[]{connAdapter}, interpreter);
+		} catch (EvalError e) {
+			log.error("{}: {}", e.getClass(), e.getMessage(), e);
+			throw new RuntimeException(e);
+		}
+	}
+
+	@Override
+	protected SSLContext getSslContext() {
+		return this.sslContext;
 	}
 
 	@Override
@@ -223,7 +227,7 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 	}
 
 	public boolean testCode() throws IOException {
-		return (getTileUrlConnection(minZoom, 0, 0) != null);
+		return (getTileRequest(minZoom, 0, 0) != null);
 	}
 
 	public String getTileUrl(int zoom, int tilex, int tiley) {
@@ -287,14 +291,14 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 
 	public static class AddHeadersConnectionAdapter {
 
-		private final HttpURLConnection connection;
+		private final ClassicRequestBuilder requestBuilder;
 
-		private AddHeadersConnectionAdapter(HttpURLConnection connection) {
-			this.connection = connection;
+		private AddHeadersConnectionAdapter(ClassicRequestBuilder requestBuilder) {
+			this.requestBuilder = requestBuilder;
 		}
 
 		public void addRequestProperty(String key, String value) {
-			connection.addRequestProperty(key, value);
+			requestBuilder.addHeader(key, value);
 		}
 	}
 

@@ -17,45 +17,57 @@
 package mobac.mapsources;
 
 import mobac.program.download.MobacSSLHelper;
+import mobac.program.download.MobacPooledHttpClientManager;
 import mobac.program.interfaces.HttpMapSource;
 import mobac.program.interfaces.MapSourceListener;
 import mobac.program.model.Settings;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.ClassicHttpRequest;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
+import org.apache.hc.core5.util.Timeout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
-import java.net.HttpURLConnection;
-import java.net.ProtocolException;
+import java.io.IOException;
 
 public abstract class AbstractHttpMapSourceBase implements HttpMapSource {
-	protected static final SSLSocketFactory SSL_SOCKET_FACTORY = MobacSSLHelper.createSSLSocketFactory(null);
+	protected static final SSLContext SSL_CONTEXT = MobacSSLHelper.createSSLContext(null);
+	protected static final SSLSocketFactory SSL_SOCKET_FACTORY = SSL_CONTEXT.getSocketFactory();
 
 	protected final Logger log = LoggerFactory.getLogger(this.getClass());
 
 	@Override
-	public void prepareConnection(HttpURLConnection connection) throws ProtocolException {
-		if (connection instanceof HttpsURLConnection) {
-			((HttpsURLConnection) connection).setSSLSocketFactory(getSslSocketFactory());
-		}
-
+	public void prepareRequest(ClassicRequestBuilder requestBuilder) {
 		Settings settings = Settings.getInstance();
-
-		connection.setRequestMethod("GET");
-
-		connection.setConnectTimeout(1000 * settings.httpConnectionTimeout);
-		connection.setReadTimeout(1000 * settings.httpReadTimeout);
-		if (connection.getRequestProperty("User-agent") == null) {
-			connection.setRequestProperty("User-agent", settings.getUserAgent());
+		if (requestBuilder.getFirstHeader("User-Agent") == null) {
+			requestBuilder.setHeader("User-Agent", settings.getUserAgent());
 		}
-		connection.setRequestProperty("Accept", settings.getHttpAccept());
+		if (requestBuilder.getFirstHeader("Accept") == null) {
+			requestBuilder.setHeader("Accept", settings.getHttpAccept());
+		}
 		if (Thread.currentThread() instanceof MapSourceListener mapSourceListener) {
-			mapSourceListener.tileDownloadStarted(connection.getURL().toString());
+			mapSourceListener.tileDownloadStarted(String.valueOf(requestBuilder.getUri()));
 		}
 	}
 
-	protected SSLSocketFactory getSslSocketFactory() {
-		return SSL_SOCKET_FACTORY;
+	@Override
+	@SuppressWarnings("deprecation")
+	public CloseableHttpResponse executeRequest(ClassicHttpRequest request) throws IOException {
+		Settings settings = Settings.getInstance();
+		RequestConfig requestConfig = RequestConfig.custom()
+				.setConnectTimeout(Timeout.ofSeconds(settings.httpConnectionTimeout))
+				.setResponseTimeout(Timeout.ofSeconds(settings.httpReadTimeout)).build();
+		HttpClientContext context = HttpClientContext.create();
+		context.setRequestConfig(requestConfig);
+		return MobacPooledHttpClientManager.getClient(getSslContext()).execute(request, context);
+	}
+
+	protected SSLContext getSslContext() {
+		return SSL_CONTEXT;
 	}
 
 }

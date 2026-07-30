@@ -2,9 +2,9 @@
  OpenStreetMap Example
 **/
 
-name = "Custom_4uMaps"; // required internal name - do not use special characters not supported by your file-system 
+name = "Custom_BSH"; // required internal name - do not use special characters not supported by your file-system
 
-displayName = "OpenStreetMap 4UMaps.eu as custom map :!'#"; // optional name shown in MOBAC 
+displayName = "OpenStreetMap BSH custom map :!'#"; // optional name shown in MOBAC
 
 tileType = "png"; // required; valid values: "jpg" "png" or "gif" 
 
@@ -23,7 +23,7 @@ trustedPublicKeyHash = "c63cf835c6c40143249ad638aa2743a4b51700bb3935d88cfd7ec085
  This method is called for each tile: input parameters for this script: "zoom", "x" and "y"
 **/
 String getTileUrl( int zoom, int x, int y ) {
-   return "https://tileserver.4umaps.com/" + zoom + "/" + x + "/" + y + ".png";
+   return "https://tile.openstreetmap.org/" + zoom + "/" + x + "/" + y + ".png";
 } 
 
 /**

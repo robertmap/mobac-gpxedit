@@ -39,16 +39,15 @@ import mobac.program.model.MapSourceLoaderInfo;
 import mobac.program.model.TileImageType;
 import mobac.program.tilestore.TileStore;
 import mobac.program.tilestore.TileStoreEntry;
-import mobac.utilities.Utilities;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 
 import javax.imageio.ImageIO;
-import javax.net.ssl.SSLSocketFactory;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.net.HttpURLConnection;
+import javax.net.ssl.SSLContext;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -90,7 +89,7 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	@XmlList
 	private String[] serverParts = null;
 	private int currentServerPart = 0;
-	private SSLSocketFactory sslSocketFactory = SSL_SOCKET_FACTORY;
+	private SSLContext sslContext = SSL_CONTEXT;
 
 	private MapSourceLoaderInfo loaderInfo = null;
 
@@ -126,7 +125,7 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 
 	protected void afterUnmarshal(Unmarshaller u, Object parent) {
 		if (!trustedPublicKeys.isEmpty()) {
-			sslSocketFactory = MobacSSLHelper.createSSLSocketFactory(trustedPublicKeys);
+			sslContext = MobacSSLHelper.createSSLContext(trustedPublicKeys);
 		}
 	}
 
@@ -154,12 +153,13 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 		return tileType;
 	}
 
-	public HttpURLConnection getTileUrlConnection(int zoom, int tilex, int tiley) throws IOException {
+	@Override
+	public ClassicRequestBuilder getTileRequest(int zoom, int tilex, int tiley) throws IOException {
 		String url = getTileUrl(zoom, tilex, tiley);
 		if (url == null) {
 			return null;
 		}
-		return Utilities.openURL(url);
+		return ClassicRequestBuilder.get(url);
 	}
 
 	public String getTileUrl(int zoom, int tilex, int tiley) {
@@ -240,8 +240,8 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	}
 
 	@Override
-	protected SSLSocketFactory getSslSocketFactory() {
-		return sslSocketFactory;
+	protected SSLContext getSslContext() {
+		return sslContext;
 	}
 
 	@XmlTransient

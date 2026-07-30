@@ -18,12 +18,13 @@ package mobac.exceptions;
 
 import mobac.utilities.HtmlStrip;
 import mobac.utilities.imageio.ImageFormatDetector;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.HttpEntity;
 import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
@@ -40,13 +41,17 @@ public class DownloadFailedException extends IOException {
 	private final byte[] responseData;
 	private final boolean typeImage;
 
-	public DownloadFailedException(HttpURLConnection connection, byte[] responseData) throws IOException {
-		this(connection, responseData, null);
+	public DownloadFailedException(String requestUrl, CloseableHttpResponse response) throws IOException {
+		this(requestUrl, response, readResponseData(response), null);
 	}
 
-	public DownloadFailedException(HttpURLConnection connection, byte[] responseData, Throwable cause)
-			throws IOException {
-		this(ConnectionDetails.from(connection), responseData, cause);
+	public DownloadFailedException(String requestUrl, CloseableHttpResponse response, byte[] responseData) {
+		this(requestUrl, response, responseData, null);
+	}
+
+	public DownloadFailedException(String requestUrl, CloseableHttpResponse response, byte[] responseData,
+			Throwable cause) {
+		this(ConnectionDetails.from(requestUrl, response), responseData, cause);
 	}
 
 	private DownloadFailedException(ConnectionDetails connectionDetails, byte[] responseData, Throwable cause) {
@@ -54,6 +59,20 @@ public class DownloadFailedException extends IOException {
 		this.connectionDetails = connectionDetails;
 		this.responseData = responseData;
 		this.typeImage = ImageFormatDetector.getImageType(responseData) != null;
+	}
+
+	private static byte[] readResponseData(CloseableHttpResponse response) throws IOException {
+		HttpEntity entity = response.getEntity();
+		if (entity == null) {
+			return null;
+		}
+		try (var in = entity.getContent()) {
+			byte[] data = in.readAllBytes();
+			if (data.length == 0) {
+				return null;
+			}
+			return data;
+		}
 	}
 
 	private static String getErrorMessage(int responseCode, String redirectLocation) {
@@ -129,10 +148,17 @@ public class DownloadFailedException extends IOException {
 	private record ConnectionDetails(String url, int responseCode, String responseMessage, String contentType,
 			String redirectLocation) {
 
-		private static ConnectionDetails from(HttpURLConnection connection) throws IOException {
-			return new ConnectionDetails(String.valueOf(connection.getURL()), connection.getResponseCode(),
-					connection.getResponseMessage(), connection.getContentType(),
-					connection.getHeaderField("Location"));
+		private static ConnectionDetails from(String requestUrl, CloseableHttpResponse response) {
+			String contentType = null;
+			if (response.getFirstHeader("Content-Type") != null) {
+				contentType = response.getFirstHeader("Content-Type").getValue();
+			}
+			String location = null;
+			if (response.getFirstHeader("Location") != null) {
+				location = response.getFirstHeader("Location").getValue();
+			}
+			return new ConnectionDetails(requestUrl, response.getCode(), response.getReasonPhrase(), contentType,
+					location);
 		}
 	}
 

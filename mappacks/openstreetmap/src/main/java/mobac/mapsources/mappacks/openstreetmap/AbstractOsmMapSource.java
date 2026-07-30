@@ -20,8 +20,7 @@ import mobac.mapsources.AbstractHttpMapSource;
 import mobac.program.ProgramInfo;
 import mobac.program.interfaces.MapSourceTextAttribution;
 import mobac.program.model.TileImageType;
-
-import java.net.HttpURLConnection;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 
 public abstract class AbstractOsmMapSource extends AbstractHttpMapSource implements MapSourceTextAttribution {
 
@@ -38,9 +37,9 @@ public abstract class AbstractOsmMapSource extends AbstractHttpMapSource impleme
 	}
 
 	@Override
-	protected void prepareTileUrlConnection(HttpURLConnection conn) {
-		super.prepareTileUrlConnection(conn);
-		conn.setRequestProperty("User-agent", ProgramInfo.getUserAgent());
+	protected void prepareTileRequest(ClassicRequestBuilder requestBuilder) {
+		super.prepareTileRequest(requestBuilder);
+		requestBuilder.setHeader("User-Agent", ProgramInfo.getUserAgent());
 	}
 
 	public String getAttributionText() {

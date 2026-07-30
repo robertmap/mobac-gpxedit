@@ -28,12 +28,19 @@ import mobac.program.tilestore.TileStoreEntry;
 import mobac.utilities.Utilities;
 import mobac.utilities.imageio.ImageFormatDetector;
 import mobac.utilities.stream.ThrottledInputStream;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.ClassicHttpRequest;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
+import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class TileDownLoader {
 
@@ -44,11 +51,6 @@ public class TileDownLoader {
 		if (defaultReadTimeout == null) {
 			System.setProperty("sun.net.client.defaultReadTimeout", "15000");
 		}
-		System.setProperty("http.maxConnections", "20");
-
-		// Disable restricted headers: By default some headers can't be set
-		// see https://stackoverflow.com/questions/8335501
-		System.setProperty("sun.net.http.allowRestrictedHeaders", "true");
 	}
 
 	public static void init() {
@@ -153,30 +155,32 @@ public class TileDownLoader {
 		if (zoom < 0) {
 			throw new UnrecoverableDownloadException("Negative zoom!");
 		}
-		HttpURLConnection conn = mapSource.getTileUrlConnection(zoom, x, y);
-		if (conn == null) {
+		ClassicRequestBuilder requestBuilder = mapSource.getTileRequest(zoom, x, y);
+		if (requestBuilder == null) {
 			throw new UnrecoverableDownloadException(
 					"Tile x=" + x + " y=" + y + " zoom=" + zoom + " is not a valid tile in map source " + mapSource);
 		}
+		String requestUrl = String.valueOf(requestBuilder.getUri());
+		log.trace("Downloading {}", requestUrl);
+		mapSource.prepareRequest(requestBuilder);
+		ClassicHttpRequest request = requestBuilder.build();
 
-		log.trace("Downloading {}", conn.getURL());
-
-		mapSource.prepareConnection(conn);
-		conn.connect();
-
-		byte[] data = loadBodyDataInBuffer(conn);
-		int code = conn.getResponseCode();
-
-		if (code != HttpURLConnection.HTTP_OK) {
-			throw new DownloadFailedException(conn, data);
+		byte[] data;
+		String eTag;
+		long timeLastModified;
+		long timeExpires;
+		try (CloseableHttpResponse response = mapSource.executeRequest(request)) {
+			data = loadBodyDataInBuffer(requestUrl, response);
+			int code = response.getCode();
+			if (code != 200) {
+				throw new DownloadFailedException(requestUrl, response, data);
+			}
+			checkContentType(requestUrl, response, data);
+			checkContentLength(response, data);
+			eTag = getHeader(response, "ETag");
+			timeLastModified = parseHttpDateHeader(getHeader(response, "Last-Modified"));
+			timeExpires = parseHttpDateHeader(getHeader(response, "Expires"));
 		}
-
-		checkContentType(conn, data);
-		checkContentLength(conn, data);
-
-		String eTag = conn.getHeaderField("ETag");
-		long timeLastModified = conn.getLastModified();
-		long timeExpires = conn.getExpiration();
 
 		Utilities.checkForInterruption();
 		TileImageType imageType = ImageFormatDetector.getImageType(data);
@@ -216,62 +220,61 @@ public class TileDownLoader {
 			}
 			default :
 		}
-		HttpURLConnection conn = mapSource.getTileUrlConnection(zoom, x, y);
-		if (conn == null) {
+		ClassicRequestBuilder requestBuilder = mapSource.getTileRequest(zoom, x, y);
+		if (requestBuilder == null) {
 			throw new UnrecoverableDownloadException(
 					"Tile x=" + x + " y=" + y + " zoom=" + zoom + " is not a valid tile in map source " + mapSource);
 		}
+		String requestUrl = String.valueOf(requestBuilder.getUri());
 		log.trace("Checking {} {}", mapSource.getName(), tile);
-
-		mapSource.prepareConnection(conn);
+		mapSource.prepareRequest(requestBuilder);
 
 		boolean conditionalRequest = false;
 
 		switch (tileUpdate) {
 			case IfNoneMatch : {
 				if (tile.geteTag() != null) {
-					conn.setRequestProperty("If-None-Match", tile.geteTag());
+					requestBuilder.setHeader("If-None-Match", tile.geteTag());
 					conditionalRequest = true;
 				}
 				break;
 			}
 			case IfModifiedSince : {
 				if (tile.getTimeLastModified() > 0) {
-					conn.setIfModifiedSince(tile.getTimeLastModified());
+					requestBuilder.setHeader("If-Modified-Since", formatHttpDate(tile.getTimeLastModified()));
 					conditionalRequest = true;
 				}
 				break;
 			}
 			default :
 		}
-
-		conn.connect();
-
-		int code = conn.getResponseCode();
-
-		if (conditionalRequest && code == HttpURLConnection.HTTP_NOT_MODIFIED) {
-			// Data unchanged on server
-			if (Settings.getInstance().tileStoreEnabled) {
-				tile.update(conn.getExpiration());
-				TileStore.getInstance().putTile(tile, mapSource);
+		ClassicHttpRequest request = requestBuilder.build();
+		byte[] data;
+		String eTag;
+		long timeLastModified;
+		long timeExpires;
+		try (CloseableHttpResponse response = mapSource.executeRequest(request)) {
+			int code = response.getCode();
+			if (conditionalRequest && code == 304) {
+				if (Settings.getInstance().tileStoreEnabled) {
+					tile.update(parseHttpDateHeader(getHeader(response, "Expires")));
+					TileStore.getInstance().putTile(tile, mapSource);
+				}
+				if (log.isTraceEnabled()) {
+					log.trace("Data unchanged on server: {} {}", mapSource, tile);
+				}
+				return null;
 			}
-			if (log.isTraceEnabled()) {
-				log.trace("Data unchanged on server: {} {}", mapSource, tile);
+			data = loadBodyDataInBuffer(requestUrl, response);
+			if (code != 200) {
+				throw new DownloadFailedException(requestUrl, response, data);
 			}
-			return null;
+			checkContentType(requestUrl, response, data);
+			checkContentLength(response, data);
+			eTag = getHeader(response, "ETag");
+			timeLastModified = parseHttpDateHeader(getHeader(response, "Last-Modified"));
+			timeExpires = parseHttpDateHeader(getHeader(response, "Expires"));
 		}
-		byte[] data = loadBodyDataInBuffer(conn);
-
-		if (code != HttpURLConnection.HTTP_OK) {
-			throw new DownloadFailedException(conn, data);
-		}
-
-		checkContentType(conn, data);
-		checkContentLength(conn, data);
-
-		String eTag = conn.getHeaderField("ETag");
-		long timeLastModified = conn.getLastModified();
-		long timeExpires = conn.getExpiration();
 
 		Utilities.checkForInterruption();
 		TileImageType imageType = ImageFormatDetector.getImageType(data);
@@ -312,12 +315,15 @@ public class TileDownLoader {
 	 * @return
 	 * @throws IOException
 	 */
-	protected static byte[] loadBodyDataInBuffer(HttpURLConnection conn) throws IOException {
-		byte[] data = null;
-		try (InputStream input = conn.getInputStream()) {
+	protected static byte[] loadBodyDataInBuffer(String requestUrl, CloseableHttpResponse response) throws IOException {
+		HttpEntity entity = response.getEntity();
+		if (entity == null) {
+			return null;
+		}
+		byte[] data;
+		try (InputStream input = entity.getContent()) {
 			InputStream wrappedInput = input;
 			if (Thread.currentThread() instanceof MapSourceListener) {
-				// We only throttle atlas downloads, not downloads for the preview map
 				long bandwidthLimit = Settings.getInstance().getBandwidthLimit();
 				if (bandwidthLimit > 0) {
 					wrappedInput = new ThrottledInputStream(input);
@@ -325,19 +331,9 @@ public class TileDownLoader {
 			}
 			data = wrappedInput.readAllBytes();
 		} catch (IOException e) {
-			byte[] errData;
-			try (InputStream errorIn = conn.getErrorStream()) {
-				errData = errorIn.readAllBytes();
-				log.trace("Retrieved {} error bytes for a HTTP {} from {}", errData.length, conn.getResponseCode(),
-						conn.getURL());
-
-			} catch (Exception e1) {
-				log.debug("Error retrieving error stream content: {}", String.valueOf(e1));
-				errData = null;
-			}
-			throw new DownloadFailedException(conn, errData, e);
+			throw new DownloadFailedException(requestUrl, response, null, e);
 		}
-		log.trace("Retrieved {} bytes for a HTTP {}", data.length, conn.getResponseCode());
+		log.trace("Retrieved {} bytes for a HTTP {}", data.length, response.getCode());
 		if (data.length == 0) {
 			return null;
 		}
@@ -354,10 +350,13 @@ public class TileDownLoader {
 			log.warn("Tile age comparison not possible: tile in tilestore does not contain lastModified attribute");
 			return true;
 		}
-		HttpURLConnection conn = mapSource.getTileUrlConnection(tile.getZoom(), tile.getX(), tile.getY());
-		conn.setRequestMethod("HEAD");
-		conn.setRequestProperty("Accept", Settings.getInstance().getHttpAccept());
-		long newLastModified = conn.getLastModified();
+		ClassicRequestBuilder requestBuilder = ClassicRequestBuilder
+				.head(mapSource.getTileUrl(tile.getZoom(), tile.getX(), tile.getY()));
+		requestBuilder.setHeader("Accept", Settings.getInstance().getHttpAccept());
+		long newLastModified;
+		try (CloseableHttpResponse response = mapSource.executeRequest(requestBuilder.build())) {
+			newLastModified = parseHttpDateHeader(getHeader(response, "Last-Modified"));
+		}
 		if (newLastModified == 0) {
 			return true;
 		}
@@ -370,26 +369,29 @@ public class TileDownLoader {
 			log.warn("ETag check not possible: tile in tilestore does not contain ETag attribute");
 			return true;
 		}
-		HttpURLConnection conn = mapSource.getTileUrlConnection(tile.getZoom(), tile.getX(), tile.getY());
-		conn.setRequestMethod("HEAD");
-		conn.setRequestProperty("Accept", Settings.getInstance().getHttpAccept());
-		String onlineETag = conn.getHeaderField("ETag");
+		ClassicRequestBuilder requestBuilder = ClassicRequestBuilder
+				.head(mapSource.getTileUrl(tile.getZoom(), tile.getX(), tile.getY()));
+		requestBuilder.setHeader("Accept", Settings.getInstance().getHttpAccept());
+		String onlineETag;
+		try (CloseableHttpResponse response = mapSource.executeRequest(requestBuilder.build())) {
+			onlineETag = getHeader(response, "ETag");
+		}
 		if (onlineETag == null || onlineETag.isEmpty()) {
 			return true;
 		}
 		return (onlineETag.equals(eTag));
 	}
 
-	protected static void checkContentType(HttpURLConnection conn, byte[] data)
+	protected static void checkContentType(String requestUrl, CloseableHttpResponse response, byte[] data)
 			throws DownloadFailedException, IOException {
-		String contentType = conn.getContentType();
+		String contentType = getHeader(response, "Content-Type");
 		if (contentType != null) {
 			contentType = contentType.toLowerCase();
 			if (!contentType.startsWith("image/")) {
 				if (log.isTraceEnabled() && contentType.startsWith("text/")) {
-					log.trace("Content ({}): {}", contentType, new String(data));
+					log.trace("Content ({}): {}", contentType, data == null ? "" : new String(data));
 				}
-				throw new DownloadFailedException(conn, data);
+				throw new DownloadFailedException(requestUrl, response, data);
 			}
 		}
 	}
@@ -402,15 +404,43 @@ public class TileDownLoader {
 	 * @param data
 	 * @throws UnrecoverableDownloadException
 	 */
-	protected static void checkContentLength(HttpURLConnection conn, byte[] data)
+	protected static void checkContentLength(CloseableHttpResponse response, byte[] data)
 			throws UnrecoverableDownloadException {
-		int len = conn.getContentLength();
+		if (data == null) {
+			return;
+		}
+		long len = response.getEntity() == null ? -1 : response.getEntity().getContentLength();
 		if (len < 0) {
 			return;
 		}
 		if (data.length != len) {
 			throw new UnrecoverableDownloadException("Content length is not as declared by the server: retrived="
 					+ data.length + " bytes  expected-content-length=" + len + " bytes");
+		}
+	}
+
+	private static String getHeader(CloseableHttpResponse response, String name) {
+		if (response.getFirstHeader(name) == null) {
+			return null;
+		}
+		return response.getFirstHeader(name).getValue();
+	}
+
+	private static String formatHttpDate(long epochMillis) {
+		return DateTimeFormatter.RFC_1123_DATE_TIME
+				.format(Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneOffset.UTC));
+	}
+
+	private static long parseHttpDateHeader(String headerValue) {
+		if (headerValue == null || headerValue.isEmpty()) {
+			return 0;
+		}
+		try {
+			ZonedDateTime dateTime = ZonedDateTime.parse(headerValue, DateTimeFormatter.RFC_1123_DATE_TIME);
+			return dateTime.toInstant().toEpochMilli();
+		} catch (DateTimeParseException e) {
+			log.debug("Failed to parse HTTP date header {}: {}", headerValue, e.getMessage());
+			return 0;
 		}
 	}
 }

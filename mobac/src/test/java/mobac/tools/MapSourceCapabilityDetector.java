@@ -28,6 +28,9 @@ import mobac.program.model.EastNorthCoordinate;
 import mobac.program.model.Settings;
 import mobac.program.model.TileImageType;
 import mobac.utilities.imageio.ImageFormatDetector;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,14 +38,14 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.io.UnsupportedEncodingException;
 import java.lang.reflect.InvocationTargetException;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static mobac.tools.Cities.BERLIN;
 
@@ -59,8 +62,8 @@ public class MapSourceCapabilityDetector {
 	private final HttpMapSource mapSource;
 	private final EastNorthCoordinate coordinate;
 	private final int zoom;
-	private URL url;
-	private HttpURLConnection c;
+	private String url;
+	private Header[] headers = new Header[0];
 	private boolean eTagPresent = false;
 	private boolean expirationTimePresent = false;
 	private boolean lastModifiedTimePresent = false;
@@ -170,73 +173,47 @@ public class MapSourceCapabilityDetector {
 			int tilex = mapSpace.cLonToX(coordinate.lon, zoom) / mapSpace.getTileSize();
 			int tiley = mapSpace.cLatToY(coordinate.lat, zoom) / mapSpace.getTileSize();
 
-			c = mapSource.getTileUrlConnection(zoom, tilex, tiley);
-			url = c.getURL();
-			log.trace("Sample url: {}", c.getURL());
-			log.trace("Connecting...");
-			c.setReadTimeout(3000);
-			c.setRequestProperty("User-agent", ProgramInfo.getUserAgent());
-			c.setRequestProperty("Accept", Settings.getInstance().getHttpAccept());
-			c.connect();
-			log.debug("Connection established - response HTTP {}", c.getResponseCode());
-			if (c.getResponseCode() != 200) {
+			ClassicRequestBuilder requestBuilder = mapSource.getTileRequest(zoom, tilex, tiley);
+			if (requestBuilder == null) {
 				return;
 			}
+			mapSource.prepareRequest(requestBuilder);
+			String requestUrl = String.valueOf(requestBuilder.getUri());
+			url = requestUrl;
+			log.trace("Sample url: {}", requestUrl);
+			log.trace("Connecting...");
+			try (CloseableHttpResponse response = mapSource.executeRequest(requestBuilder.build())) {
+				log.debug("Connection established - response HTTP {}", response.getCode());
+				headers = response.getHeaders();
+				if (response.getCode() != 200) {
+					return;
+				}
 
-			// printHeaders();
+				byte[] content = response.getEntity() == null ? null : response.getEntity().getContent().readAllBytes();
+				TileImageType detectedContentType = ImageFormatDetector.getImageType(content);
 
-			byte[] content = c.getInputStream().readAllBytes();
-			TileImageType detectedContentType = ImageFormatDetector.getImageType(content);
+				String responseContentType = getHeaderValue(response, "Content-Type");
+				contentType = mapContentType(responseContentType);
+				if (detectedContentType != null && contentType.equals(detectedContentType.getFileExt())) {
+					contentType += " (verified)";
+				} else {
+					contentType += " (unverified)";
+				}
+				log.debug("Image format          : {}", contentType);
 
-			contentType = c.getContentType();
-			contentType = contentType.substring(6);
-			if ("png".equals(contentType)) {
-				contentType = "png";
-			} else if ("jpeg".equals(contentType)) {
-				contentType = "jpg";
-			} else {
-				contentType = "unknown: " + c.getContentType();
+				String eTag = getHeaderValue(response, "ETag");
+				eTagPresent = (eTag != null);
+				if (eTagPresent) {
+					testIfNoneMatch(content, eTag);
+				}
+
+				long exp = parseHttpDateHeader(getHeaderValue(response, "Expires"));
+				expirationTimePresent = (getHeaderValue(response, "expires") != null) && (exp != 0);
+				long modified = parseHttpDateHeader(getHeaderValue(response, "Last-Modified"));
+				lastModifiedTimePresent = (getHeaderValue(response, "last-modified") != null) && (modified != 0);
+
+				testIfModified();
 			}
-			if (contentType.equals(detectedContentType.getFileExt())) {
-				contentType += " (verified)";
-			} else {
-				contentType += " (unverified)";
-			}
-			log.debug("Image format          : {}", contentType);
-
-			String eTag = c.getHeaderField("ETag");
-			eTagPresent = (eTag != null);
-			if (eTagPresent) {
-				// log.debug("eTag : " + eTag);
-				testIfNoneMatch(content);
-			}
-			// else log.debug("eTag : -");
-
-			// long date = c.getDate();
-			// if (date == 0)
-			// log.debug("Date time : -");
-			// else
-			// log.debug("Date time : " + new Date(date));
-
-			long exp = c.getExpiration();
-			expirationTimePresent = (c.getHeaderField("expires") != null) && (exp != 0);
-			if (exp == 0) {
-				// log.debug("Expiration time : -");
-			} else {
-				// long diff = (exp - System.currentTimeMillis()) / 1000;
-				// log.debug("Expiration time : " + new Date(exp)
-				// + " => "
-				// + Utilities.formatDurationSeconds(diff));
-			}
-			long modified = c.getLastModified();
-			lastModifiedTimePresent = (c.getHeaderField("last-modified") != null) && (modified != 0);
-			// if (modified == 0)
-			// log.debug("Last modified time : not set");
-			// else
-			// log.debug("Last modified time : " + new
-			// Date(modified));
-
-			testIfModified();
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -244,8 +221,7 @@ public class MapSourceCapabilityDetector {
 		log.debug("\n");
 	}
 
-	private void testIfNoneMatch(byte[] content) throws Exception {
-		String eTag = c.getHeaderField("ETag");
+	private void testIfNoneMatch(byte[] content, String eTag) throws Exception {
 		MessageDigest md5 = MessageDigest.getInstance("MD5");
 		byte[] digest = md5.digest(content);
 		String hexDigest = getHexString(digest);
@@ -258,40 +234,78 @@ public class MapSourceCapabilityDetector {
 			log.debug("eTag content          : quoted md5 hex string");
 		}
 
-		HttpURLConnection c2 = (HttpURLConnection) url.openConnection();
-		c2.addRequestProperty("If-None-Match", eTag);
-		c2.connect();
-		int code = c2.getResponseCode();
-		boolean supported = (code == 304);
-		ifNoneMatchSupported = supported;
-		// System.out.print("If-None-Match response: ");
-		// log.debug(b2s(supported) + " - " + code + " (" +
-		// c2.getResponseMessage() + ")");
-		c2.disconnect();
+		ClassicRequestBuilder requestBuilder = ClassicRequestBuilder.get(url);
+		mapSource.prepareRequest(requestBuilder);
+		requestBuilder.setHeader("If-None-Match", eTag);
+		try (CloseableHttpResponse c2 = mapSource.executeRequest(requestBuilder.build())) {
+			int code = c2.getCode();
+			boolean supported = (code == 304);
+			ifNoneMatchSupported = supported;
+		}
 	}
 
 	private void testIfModified() throws IOException {
-		HttpURLConnection c2 = (HttpURLConnection) url.openConnection();
-		c2.setIfModifiedSince(System.currentTimeMillis() + 1000); // future date
-		c2.connect();
-		int code = c2.getResponseCode();
-		boolean supported = (code == 304);
-		ifModifiedSinceSupported = supported;
-		// System.out.print("If-Modified-Since : ");
-		// log.debug(b2s(supported) + " - " + code + " (" +
-		// c2.getResponseMessage() + ")");
+		ClassicRequestBuilder requestBuilder = ClassicRequestBuilder.get(url);
+		mapSource.prepareRequest(requestBuilder);
+		requestBuilder.setHeader("If-Modified-Since", formatHttpDate(System.currentTimeMillis() + 1000));
+		try (CloseableHttpResponse c2 = mapSource.executeRequest(requestBuilder.build())) {
+			int code = c2.getCode();
+			boolean supported = (code == 304);
+			ifModifiedSinceSupported = supported;
+		}
 	}
 
 	protected void printHeaders() {
 		log.trace("\nHeaders:");
-		for (Map.Entry<String, List<String>> entry : c.getHeaderFields().entrySet()) {
-			String key = entry.getKey();
-			for (String elem : entry.getValue()) {
-				if (key != null) {
-					log.debug("{} = ", key);
-				}
-				log.debug(elem);
+		for (Header header : headers) {
+			log.debug("{} = {}", header.getName(), header.getValue());
+		}
+	}
+
+	private static String getHeaderValue(CloseableHttpResponse response, String name) {
+		Header header = response.getFirstHeader(name);
+		if (header == null) {
+			return null;
+		}
+		return header.getValue();
+	}
+
+	private static String mapContentType(String contentTypeHeader) {
+		if (contentTypeHeader == null) {
+			return "unknown: null";
+		}
+		String contentType = contentTypeHeader.toLowerCase();
+		int semicolon = contentType.indexOf(';');
+		if (semicolon > 0) {
+			contentType = contentType.substring(0, semicolon);
+		}
+		if (contentType.startsWith("image/")) {
+			contentType = contentType.substring(6);
+			if ("png".equals(contentType)) {
+				return "png";
 			}
+			if ("jpeg".equals(contentType) || "jpg".equals(contentType)) {
+				return "jpg";
+			}
+		}
+		return "unknown: " + contentTypeHeader;
+	}
+
+	private static String formatHttpDate(long epochMillis) {
+		return DateTimeFormatter.RFC_1123_DATE_TIME
+				.format(java.time.Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneOffset.UTC));
+	}
+
+	private static long parseHttpDateHeader(String headerValue) {
+		if (headerValue == null || headerValue.isEmpty()) {
+			return 0;
+		}
+		try {
+			ZonedDateTime dateTime = ZonedDateTime.parse(headerValue, DateTimeFormatter.RFC_1123_DATE_TIME);
+			return dateTime.toInstant().toEpochMilli();
+		} catch (DateTimeParseException e) {
+			log.debug("Failed to parse HTTP date header {}: {}", headerValue, e.getMessage());
+			return 0;
 		}
 	}
 
