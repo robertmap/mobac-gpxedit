@@ -31,7 +31,6 @@ import mobac.program.jaxb.ColorAdapter;
 import mobac.program.model.MapSourceLoaderInfo;
 import mobac.program.model.TileImageType;
 import mobac.utilities.I18nUtils;
-import mobac.utilities.Utilities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -259,7 +258,7 @@ public class CustomLocalTileZipMapSource implements FileBasedMapSource {
 			entry = zip.getEntry(fileName);
 			if (entry != null) {
 				try (InputStream in = zip.getInputStream(entry)) {
-					return Utilities.getInputBytes(in);
+					return in.readAllBytes();
 				}
 			}
 		}

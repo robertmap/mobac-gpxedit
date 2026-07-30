@@ -27,7 +27,6 @@ import mobac.program.interfaces.MapSpace;
 import mobac.program.model.EastNorthCoordinate;
 import mobac.program.model.Settings;
 import mobac.program.model.TileImageType;
-import mobac.utilities.Utilities;
 import mobac.utilities.imageio.ImageFormatDetector;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -186,7 +185,7 @@ public class MapSourceCapabilityDetector {
 
 			// printHeaders();
 
-			byte[] content = Utilities.getInputBytes(c.getInputStream());
+			byte[] content = c.getInputStream().readAllBytes();
 			TileImageType detectedContentType = ImageFormatDetector.getImageType(content);
 
 			contentType = c.getContentType();

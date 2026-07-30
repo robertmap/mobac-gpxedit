@@ -24,7 +24,6 @@ import mobac.program.interfaces.MapSpace;
 import mobac.program.model.EastNorthCoordinate;
 import mobac.program.model.Settings;
 import mobac.tools.Cities;
-import mobac.utilities.Utilities;
 import mobac.utilities.imageio.ImageFormatDetector;
 
 import java.net.HttpURLConnection;
@@ -78,7 +77,7 @@ public class MapSourceTestCase extends TestCase {
 			if (c.getResponseCode() != 200) {
 				throw new MapSourceTestFailedException(mapSource, c);
 			}
-			byte[] imageData = Utilities.getInputBytes(c.getInputStream());
+			byte[] imageData = c.getInputStream().readAllBytes();
 			if (imageData.length == 0) {
 				throw new MapSourceTestFailedException(mapSource, "Image data empty", c);
 			}

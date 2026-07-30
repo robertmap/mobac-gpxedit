@@ -243,15 +243,14 @@ public class MapPackManager {
 			}
 			// Case HTTP_OK
 			try (InputStream in = conn.getInputStream()) {
-				data = Utilities.getInputBytes(in);
+				data = in.readAllBytes();
 			}
 		} finally {
 			conn.disconnect();
 		}
 		Settings.getInstance().mapSourcesUpdate.etag = conn.getHeaderField("ETag");
 		log.debug("New md5 file retrieved");
-		String md5sumList = new String(data);
-		return md5sumList;
+		return new String(data);
 	}
 
 	/**
@@ -439,7 +438,7 @@ public class MapPackManager {
 				md5.reset();
 				byte[] data;
 				try (InputStream in = zip.getInputStream(entry)) {
-					data = Utilities.getInputBytes(in);
+					data = in.readAllBytes();
 				}
 				// name = name.replaceAll("\\\\", "/");
 				byte[] digest = md5.digest(data);

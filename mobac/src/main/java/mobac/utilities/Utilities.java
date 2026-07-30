@@ -436,29 +436,6 @@ public class Utilities {
 	}
 
 	/**
-	 * Fully reads data from <tt>in</tt> to an internal buffer until the end of in
-	 * has been reached. Then the buffer is returned.
-	 *
-	 * @param in
-	 *            data source to be read
-	 * @return buffer all data available in in
-	 * @throws IOException
-	 */
-	public static byte[] getInputBytes(InputStream in) throws IOException {
-		int initialBufferSize = in.available();
-		if (initialBufferSize <= 0) {
-			initialBufferSize = 32768;
-		}
-		ByteArrayOutputStream buffer = new ByteArrayOutputStream(initialBufferSize);
-		byte[] b = new byte[4096];
-		int ret = 0;
-		while ((ret = in.read(b)) >= 0) {
-			buffer.write(b, 0, ret);
-		}
-		return buffer.toByteArray();
-	}
-
-	/**
 	 * Fully reads data from <tt>in</tt> the read data is discarded.
 	 *
 	 * @param in
@@ -586,7 +563,7 @@ public class Utilities {
 			throw new IOException("Invalid HTTP response: " + responseCode + " for url " + conn.getURL());
 		}
 		try (InputStream in = conn.getInputStream()) {
-			return Utilities.getInputBytes(in);
+			return in.readAllBytes();
 		}
 	}
 

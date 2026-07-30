@@ -323,11 +323,11 @@ public class TileDownLoader {
 					wrappedInput = new ThrottledInputStream(input);
 				}
 			}
-			data = Utilities.getInputBytes(wrappedInput);
+			data = wrappedInput.readAllBytes();
 		} catch (IOException e) {
 			byte[] errData;
 			try (InputStream errorIn = conn.getErrorStream()) {
-				errData = Utilities.getInputBytes(errorIn);
+				errData = errorIn.readAllBytes();
 				log.trace("Retrieved {} error bytes for a HTTP {} from {}", errData.length, conn.getResponseCode(),
 						conn.getURL());
 

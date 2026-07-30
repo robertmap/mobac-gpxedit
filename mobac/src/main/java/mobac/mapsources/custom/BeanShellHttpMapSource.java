@@ -224,7 +224,7 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 			return super.getTileData(zoom, x, y, loadMethod);
 		} catch (Exception e) {
 			if (ignoreError) {
-				log.error("Ignored error: {}", e.toString());
+				log.error("getTileData ignored error: {}", e.toString());
 				return null;
 			}
 			throw e;

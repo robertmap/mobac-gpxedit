@@ -238,7 +238,7 @@ public class MapSourceCapabilityDetector {
 
 			// printHeaders();
 
-			byte[] content = Utilities.getInputBytes(c.getInputStream());
+			byte[] content = c.getInputStream().readAllBytes();
 			TileImageType detectedContentType = ImageFormatDetector.getImageType(content);
 
 			contentType = c.getContentType();
