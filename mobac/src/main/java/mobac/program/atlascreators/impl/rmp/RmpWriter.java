@@ -45,7 +45,7 @@ public class RmpWriter {
 	/**
 	 * Max file size: 2147483647 bytes = 2047,99 MiB
 	 */
-	public static final long MAX_FILE_SIZE = 0xffffffffl;
+	public static final long MAX_FILE_SIZE = 0xffffffffL;
 
 	private static final Logger log = LoggerFactory.getLogger(RmpWriter.class);
 
@@ -91,7 +91,7 @@ public class RmpWriter {
 	public void writeFileEntry(RmpFileEntry entry) throws IOException, InterruptedException {
 		EntryInfo info = new EntryInfo();
 		info.name = entry.getFileName();
-		info.extendsion = entry.getFileExtension();
+		info.extension = entry.getFileExtension();
 		info.offset = rmpOutputFile.getFilePointer();
 		entry.writeFileContent(entryOut);
 		info.length = rmpOutputFile.getFilePointer() - info.offset;
@@ -108,7 +108,7 @@ public class RmpWriter {
 	public void prepareFileEntry(RmpFileEntry entry) throws IOException, InterruptedException {
 		EntryInfo info = new EntryInfo();
 		info.name = entry.getFileName();
-		info.extendsion = entry.getFileExtension();
+		info.extension = entry.getFileExtension();
 		long pos = rmpOutputFile.getFilePointer();
 		info.offset = pos;
 		CountingOutputStream cout = new CountingOutputStream(NullOutputStream.INSTANCE);
@@ -130,7 +130,7 @@ public class RmpWriter {
 		long pos = rmpOutputFile.getFilePointer();
 		EntryInfo info = new EntryInfo();
 		info.name = entry.getFileName();
-		info.extendsion = entry.getFileExtension();
+		info.extension = entry.getFileExtension();
 		int index = entries.indexOf(info);
 		if (index < 0) {
 			throw new RuntimeException("Index for entry not found");
@@ -155,7 +155,7 @@ public class RmpWriter {
 	}
 
 	private void throwRmpTooLarge() throws IOException {
-		throw new IOException("RMP file size exeeds 2GiB! The RMP file format does not support that.");
+		throw new IOException("RMP file size exceeds 2GiB! The RMP file format does not support that.");
 	}
 
 	/**
@@ -193,7 +193,7 @@ public class RmpWriter {
 			log.trace("Entry: {}", entryInfo);
 			/* --- Write directory entry --- */
 			RmpTools.writeFixedString(cout, entryInfo.name, 9);
-			RmpTools.writeFixedString(cout, entryInfo.extendsion, 7);
+			RmpTools.writeFixedString(cout, entryInfo.extension, 7);
 			RmpTools.writeValue(cout, entryInfo.offset, 4);
 			RmpTools.writeValue(cout, entryInfo.length, 4);
 		}
@@ -218,20 +218,20 @@ public class RmpWriter {
 
 	private static class EntryInfo {
 		String name;
-		String extendsion;
+		String extension;
 		long offset;
 		long length;
 
 		@Override
 		public String toString() {
-			return "\"" + name + "." + extendsion + "\" offset=" + offset + " length=" + length;
+			return "\"" + name + "." + extension + "\" offset=" + offset + " length=" + length;
 		}
 
 		@Override
 		public int hashCode() {
 			final int prime = 31;
 			int result = 1;
-			result = prime * result + ((extendsion == null) ? 0 : extendsion.hashCode());
+			result = prime * result + ((extension == null) ? 0 : extension.hashCode());
 			result = prime * result + ((name == null) ? 0 : name.hashCode());
 			return result;
 		}
@@ -248,11 +248,11 @@ public class RmpWriter {
 				return false;
 			}
 			EntryInfo other = (EntryInfo) obj;
-			if (extendsion == null) {
-				if (other.extendsion != null) {
+			if (extension == null) {
+				if (other.extension != null) {
 					return false;
 				}
-			} else if (!extendsion.equals(other.extendsion)) {
+			} else if (!extension.equals(other.extension)) {
 				return false;
 			}
 			if (name == null) {

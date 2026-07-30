@@ -43,6 +43,7 @@ public class MetaDataHeader {
 	private final byte[] headerBytes;
 	private final int headerSize;
 
+	@SuppressWarnings("deprecated")
 	public MetaDataHeader(File fileAQMmap) throws IOException {
 		try (CountingInputStream in = new CountingInputStream(
 				new BufferedInputStream(new FileInputStream(fileAQMmap)))) {
@@ -52,10 +53,11 @@ public class MetaDataHeader {
 			}
 			int len = readZeroTerminatedIntegerString(in);
 			headerBytes = in.readNBytes(len);
-			headerSize = in.getCount();
+			headerSize = (int) in.getByteCount();
 		}
 	}
 
+	@SuppressWarnings("deprecated")
 	public static int readZeroTerminatedIntegerString(InputStream in) throws IOException {
 		String s = readZeroTerminatedString(in);
 		try {

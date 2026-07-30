@@ -94,7 +94,7 @@ public class OSUtilities {
 			}
 			final Pattern pattern = Pattern.compile(".*-release");
 			List<Path> releaseFileList = Files.walk(etcDir)
-					.filter(f -> pattern.matcher(f.getFileName().toString()).matches()).collect(Collectors.toList());
+					.filter(f -> pattern.matcher(f.getFileName().toString()).matches()).toList();
 			if (releaseFileList.isEmpty()) {
 				return null;
 			}
