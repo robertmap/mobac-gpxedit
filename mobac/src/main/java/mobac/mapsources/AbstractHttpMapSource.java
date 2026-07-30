@@ -121,8 +121,8 @@ public abstract class AbstractHttpMapSource extends AbstractHttpMapSourceBase {
 				return null;
 			}
 			byte[] data = entry.getData();
-			if (Thread.currentThread() instanceof MapSourceListener) {
-				((MapSourceListener) Thread.currentThread()).tileDownloaded(data.length);
+			if (Thread.currentThread() instanceof MapSourceListener mapSourceListener) {
+				mapSourceListener.tileDownloaded(data.length);
 			}
 			return data;
 		} else if (loadMethod == LoadMethod.SOURCE) {

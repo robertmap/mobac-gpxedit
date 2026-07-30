@@ -113,8 +113,8 @@ public class LineNumberedBorder extends AbstractBorder {
 	 */
 	public Insets getBorderInsets(Component c, Insets insets) {
 		// if c is not a JTextArea...nothing is done...
-		if (c instanceof JTextArea) {
-			int width = lineNumberWidth((JTextArea) c);
+		if (c instanceof JTextArea jta) {
+			int width = lineNumberWidth(jta);
 			if (location == LEFT_SIDE) {
 				insets.left = width;
 			} else {

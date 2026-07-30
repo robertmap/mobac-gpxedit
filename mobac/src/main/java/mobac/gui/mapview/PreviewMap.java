@@ -281,8 +281,7 @@ public class PreviewMap extends JMapViewer {
 				g.drawRect(x_min, y_min, w, h);
 			}
 		}
-		if (mapSource instanceof MapSourceTextAttribution) {
-			MapSourceTextAttribution ta = (MapSourceTextAttribution) mapSource;
+		if (mapSource instanceof MapSourceTextAttribution ta) {
 			String attributionText = ta.getAttributionText();
 			if (attributionText != null) {
 				Rectangle2D stringBounds = g.getFontMetrics().getStringBounds(attributionText, g);
@@ -508,8 +507,8 @@ public class PreviewMap extends JMapViewer {
 	 */
 	public void refreshMap() {
 		tileCache.clear();
-		if (mapSource instanceof RefreshableMapSource) {
-			((RefreshableMapSource) mapSource).refresh();
+		if (mapSource instanceof RefreshableMapSource refreshableMapSource) {
+			refreshableMapSource.refresh();
 		}
 		repaint();
 	}

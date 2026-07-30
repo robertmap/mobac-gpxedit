@@ -124,8 +124,8 @@ public class Profile implements Comparable<Profile> {
 
 	private static boolean checkAtlasObject(Object o) {
 		boolean result = false;
-		if (o instanceof AtlasObject) {
-			result |= ((AtlasObject) o).checkData();
+		if (o instanceof AtlasObject atlas) {
+			result |= atlas.checkData();
 		}
 		if (o instanceof Iterable<?>) {
 			Iterable<?> it = (Iterable<?>) o;

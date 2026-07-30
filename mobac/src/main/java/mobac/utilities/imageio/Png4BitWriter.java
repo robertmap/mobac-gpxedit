@@ -169,12 +169,10 @@ public class Png4BitWriter {
 
 		ColorModel cm = image.getColorModel();
 
-		if (!(cm instanceof IndexColorModel)) {
+		if (!(cm instanceof IndexColorModel palette)) {
 			throw new UnsupportedOperationException(
 					"Image format not compatible: color model is " + cm.getClass().getSimpleName());
 		}
-		IndexColorModel palette = (IndexColorModel) cm;
-
 		dos.write(SIGNATURE);
 		try (PngChunk cIHDR = new PngChunk(IHDR)) {
 			cIHDR.writeInt(width);

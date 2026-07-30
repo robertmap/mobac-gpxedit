@@ -59,8 +59,8 @@ public class JProfilesComboBox extends JComboBox<Profile> {
 	 */
 	public Profile getSelectedProfile() {
 		Object selItem = getSelectedItem();
-		if (selItem instanceof Profile) {
-			return (Profile) selItem;
+		if (selItem instanceof Profile selProfile) {
+			return selProfile;
 		}
 		return null;
 

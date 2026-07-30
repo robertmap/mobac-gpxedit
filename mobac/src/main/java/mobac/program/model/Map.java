@@ -299,8 +299,8 @@ public class Map
 		try {
 			Map map = (Map) this.clone();
 			map.layer = (Layer) newLayer;
-			if (mapSource instanceof CloneableMapSource) {
-				map.mapSource = ((CloneableMapSource) mapSource).clone();
+			if (mapSource instanceof CloneableMapSource cloneableMapSource) {
+				map.mapSource = cloneableMapSource.clone();
 			} else {
 				map.mapSource = mapSource;
 			}

@@ -61,8 +61,8 @@ public class MapSourcesTestSuite extends TestSuite {
 			if (mapSource instanceof DebugMapSource || mapSource instanceof LocalhostTestSource) {
 				continue;
 			}
-			if (mapSource instanceof AbstractMultiLayerMapSource) {
-				for (MapSource ms : (AbstractMultiLayerMapSource) mapSource) {
+			if (mapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
+				for (MapSource ms : multiLayerMapSource) {
 					addMapSourcesTestCase(ms);
 				}
 			} else {

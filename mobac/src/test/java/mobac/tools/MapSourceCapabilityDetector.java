@@ -129,7 +129,7 @@ public class MapSourceCapabilityDetector {
 
 	public static List<MapSourceCapabilityDetector> testMapSource(HttpMapSource mapSource,
 			EastNorthCoordinate coordinate) {
-		if (!(mapSource instanceof HttpMapSource)) {
+		if (mapSource == null) {
 			throw new RuntimeException("Not an HTTP map source: " + mapSource.getName());
 		}
 		ArrayList<MapSourceCapabilityDetector> result = new ArrayList<>();

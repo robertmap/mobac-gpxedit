@@ -28,8 +28,7 @@ public class DebugShowMapTileGrid implements ActionListener {
 	public void actionPerformed(ActionEvent e) {
 		PreviewMap previewMap = MainGUI.getMainGUI().previewMap;
 		previewMap.setTileGridVisible(!previewMap.isTileGridVisible());
-		if (e.getSource() instanceof JCheckBoxMenuItem) {
-			JCheckBoxMenuItem m = (JCheckBoxMenuItem) e.getSource();
+		if (e.getSource() instanceof JCheckBoxMenuItem m) {
 			m.setSelected(previewMap.isTileGridVisible());
 		}
 	}

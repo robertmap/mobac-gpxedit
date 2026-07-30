@@ -222,8 +222,8 @@ public class MapSelection {
 		long width = max.x - min.x + 1;
 		long height = max.y - min.y + 1;
 		long tileCount = width * height;
-		if (mapSource instanceof AbstractMultiLayerMapSource) {
-			int mapLayerCount = ((AbstractMultiLayerMapSource) mapSource).getLayerMapSources().length;
+		if (mapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
+			int mapLayerCount = multiLayerMapSource.getLayerMapSources().length;
 			tileCount *= mapLayerCount;
 		}
 		return tileCount;
@@ -235,8 +235,8 @@ public class MapSelection {
 		long width = max.x - min.x + 1;
 		long height = max.y - min.y + 1;
 		long tileCount = width * height;
-		if (mapSource instanceof AbstractMultiLayerMapSource) {
-			int mapLayerCount = ((AbstractMultiLayerMapSource) mapSource).getLayerMapSources().length;
+		if (mapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
+			int mapLayerCount = multiLayerMapSource.getLayerMapSources().length;
 			tileCount *= mapLayerCount;
 		}
 		return new long[]{tileCount, width, height};

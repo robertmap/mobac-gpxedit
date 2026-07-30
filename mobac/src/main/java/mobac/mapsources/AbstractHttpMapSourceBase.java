@@ -49,8 +49,8 @@ public abstract class AbstractHttpMapSourceBase implements HttpMapSource {
 			connection.setRequestProperty("User-agent", settings.getUserAgent());
 		}
 		connection.setRequestProperty("Accept", settings.getHttpAccept());
-		if (Thread.currentThread() instanceof MapSourceListener) {
-			((MapSourceListener) Thread.currentThread()).tileDownloadStarted(connection.getURL().toString());
+		if (Thread.currentThread() instanceof MapSourceListener mapSourceListener) {
+			mapSourceListener.tileDownloadStarted(connection.getURL().toString());
 		}
 	}
 

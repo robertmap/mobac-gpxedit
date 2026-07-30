@@ -64,8 +64,7 @@ public class MetaDataHeader {
 			return Integer.parseInt(s);
 		} catch (NumberFormatException e) {
 			String msg = "Can not parseInt for string: \"" + s + "\"";
-			if (in instanceof CountingInputStream) {
-				CountingInputStream cin = (CountingInputStream) in;
+			if (in instanceof CountingInputStream cin) {
 				msg += " string end at " + cin.getByteCount();
 			}
 			throw new IOException(msg);

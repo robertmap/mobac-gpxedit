@@ -30,6 +30,7 @@ import mobac.program.model.MapPolygon;
 import javax.swing.event.TreeModelEvent;
 import javax.swing.event.TreeModelListener;
 import javax.swing.event.TreeSelectionListener;
+import javax.swing.tree.TreePath;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Polygon;
@@ -51,7 +52,11 @@ public class MapAreaHighlightingLayer implements MapLayer, TreeModelListener {
 
 	public MapAreaHighlightingLayer(JAtlasTree tree) {
 		this.tree = tree;
-		object = (AtlasObject) tree.getSelectionPath().getLastPathComponent();
+		TreePath selPath = tree.getSelectionPath();
+		if (selPath == null) {
+			return;
+		}
+		object = (AtlasObject) selPath.getLastPathComponent();
 		MainGUI.getMainGUI().previewMap.repaint();
 		treeListener = (event) -> {
 			try {
@@ -70,9 +75,9 @@ public class MapAreaHighlightingLayer implements MapLayer, TreeModelListener {
 		MapLayer ml;
 		while (mapLayers.hasNext()) {
 			ml = mapLayers.next();
-			if (ml instanceof MapAreaHighlightingLayer) {
+			if (ml instanceof MapAreaHighlightingLayer mapAreaHighlightingLayer) {
 				mapLayers.remove();
-				((MapAreaHighlightingLayer) ml).unregisterTreeListener();
+				mapAreaHighlightingLayer.unregisterTreeListener();
 			}
 		}
 	}
@@ -85,14 +90,14 @@ public class MapAreaHighlightingLayer implements MapLayer, TreeModelListener {
 		if (object == null) {
 			return;
 		}
-		if (object instanceof AtlasInterface) {
-			for (LayerInterface layer : (AtlasInterface) object) {
+		if (object instanceof AtlasInterface atlas) {
+			for (LayerInterface layer : atlas) {
 				for (MapInterface map : layer) {
 					paintMap(map, g, zoom, minX, minY, maxX, maxY);
 				}
 			}
-		} else if (object instanceof LayerInterface) {
-			for (MapInterface map : (LayerInterface) object) {
+		} else if (object instanceof LayerInterface layer) {
+			for (MapInterface map : layer) {
 				paintMap(map, g, zoom, minX, minY, maxX, maxY);
 			}
 		} else {
@@ -101,8 +106,8 @@ public class MapAreaHighlightingLayer implements MapLayer, TreeModelListener {
 	}
 
 	protected void paintMap(MapInterface map, Graphics2D g, int zoom, int minX, int minY, int maxX, int maxY) {
-		if (map instanceof MapPolygon) {
-			paintMapPolygon((MapPolygon) map, g, zoom, minX, minY, maxX, maxY);
+		if (map instanceof MapPolygon mapPolygon) {
+			paintMapPolygon(mapPolygon, g, zoom, minX, minY, maxX, maxY);
 		} else {
 			paintMapRectangle(map, g, zoom, minX, minY, maxX, maxY);
 		}

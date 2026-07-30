@@ -272,10 +272,9 @@ public class Tile {
 
 	@Override
 	public boolean equals(Object obj) {
-		if (!(obj instanceof Tile)) {
+		if (!(obj instanceof Tile tile)) {
 			return false;
 		}
-		Tile tile = (Tile) obj;
 		return (xtile == tile.xtile) && (ytile == tile.ytile) && (zoom == tile.zoom);
 	}
 

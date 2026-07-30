@@ -145,8 +145,7 @@ public class Logging {
 		Iterator<Appender<ILoggingEvent>> it = logger.iteratorForAppenders();
 		while (it.hasNext()) {
 			Appender<ILoggingEvent> appender = it.next();
-			if (appender instanceof FileAppender) {
-				FileAppender<ILoggingEvent> fileAppender = (FileAppender<ILoggingEvent>) appender;
+			if (appender instanceof FileAppender<ILoggingEvent> fileAppender) {
 				return fileAppender.getFile();
 			}
 		}

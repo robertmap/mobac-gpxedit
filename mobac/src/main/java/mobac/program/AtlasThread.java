@@ -105,11 +105,10 @@ public class AtlasThread extends Thread
 		if (mapSource instanceof FileBasedMapSource) {
 			return map.calculateTilesToDownload();
 		}
-		if (mapSource instanceof AbstractMultiLayerMapSource) {
+		if (mapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
 			long result = 0;
-			AbstractMultiLayerMapSource mlMapSource = (AbstractMultiLayerMapSource) mapSource;
-			long tilesPerLayer = map.calculateTilesToDownload() / mlMapSource.getLayerMapSources().length;
-			for (MapSource ms : mlMapSource) {
+			long tilesPerLayer = map.calculateTilesToDownload() / multiLayerMapSource.getLayerMapSources().length;
+			for (MapSource ms : multiLayerMapSource) {
 				// check all layers if they are file-based
 				if (ms instanceof FileBasedMapSource) {
 					result += tilesPerLayer;
@@ -286,8 +285,8 @@ public class AtlasThread extends Thread
 
 		atlasProgress.initMapDownload(map);
 
-		if (map.getMapSource() instanceof InitializableMapSource) {
-			((InitializableMapSource) map.getMapSource()).initialize();
+		if (map.getMapSource() instanceof InitializableMapSource initializableMapSource) {
+			initializableMapSource.initialize();
 		}
 
 		if (currentThread().isInterrupted()) {

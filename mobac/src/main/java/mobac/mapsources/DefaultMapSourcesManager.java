@@ -132,16 +132,16 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	}
 
 	public void addMapSource(MapSource mapSource) {
-		if (mapSource instanceof StandardMapSourceLayer) {
-			mapSource = ((StandardMapSourceLayer) mapSource).getMapSource();
+		if (mapSource instanceof StandardMapSourceLayer standardMapSourceLayer) {
+			mapSource = standardMapSourceLayer.getMapSource();
 		}
 		allAvailableMapSources.put(mapSource.getName(), mapSource);
-		if (mapSource instanceof AbstractMultiLayerMapSource) {
-			for (MapSource multiLayerMapSource : ((AbstractMultiLayerMapSource) mapSource)) {
-				if (multiLayerMapSource instanceof StandardMapSourceLayer) {
-					multiLayerMapSource = ((StandardMapSourceLayer) multiLayerMapSource).getMapSource();
+		if (mapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
+			for (MapSource layerMapSource : multiLayerMapSource) {
+				if (layerMapSource instanceof StandardMapSourceLayer standardMapSourceLayer) {
+					layerMapSource = standardMapSourceLayer.getMapSource();
 				}
-				MapSource old = allAvailableMapSources.put(multiLayerMapSource.getName(), multiLayerMapSource);
+				MapSource old = allAvailableMapSources.put(layerMapSource.getName(), layerMapSource);
 				if (old != null) {
 					allAvailableMapSources.put(old.getName(), old);
 					if (mapSource.equals(old)) {
@@ -179,9 +179,9 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 		Vector<MapSource> all = getAllMapSources();
 		TreeSet<MapSource> uniqueSources = new TreeSet<>(Comparator.comparing(MapSource::getName));
 		for (MapSource ms : all) {
-			if (ms instanceof AbstractMultiLayerMapSource) {
-				for (MapSource lms : ((AbstractMultiLayerMapSource) ms)) {
-					uniqueSources.add(lms);
+			if (ms instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
+				for (MapSource layerMapSource : multiLayerMapSource) {
+					uniqueSources.add(layerMapSource);
 				}
 			} else {
 				uniqueSources.add(ms);

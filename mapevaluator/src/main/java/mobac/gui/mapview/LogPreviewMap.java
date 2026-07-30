@@ -143,8 +143,8 @@ public class LogPreviewMap extends PreviewMap {
 			drawStringBG(g, "y=" + tiley, gx + 4, gy += 16);
 			String tileUrl = null;
 			try {
-				if (mapSource instanceof HttpMapSource) {
-					tileUrl = ((HttpMapSource) mapSource).getTileUrl(zoom, tilex, tiley);
+				if (mapSource instanceof HttpMapSource httpMapSource) {
+					tileUrl = httpMapSource.getTileUrl(zoom, tilex, tiley);
 				}
 				if (tileUrl != null) {
 					URI uri = Utilities.parseURI(tileUrl);

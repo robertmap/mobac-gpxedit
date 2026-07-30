@@ -157,10 +157,10 @@ public class PngXxlWriter {
 			if (db.getNumBanks() > 1) {
 				throw new UnsupportedDataTypeException("Image data has more than one data bank");
 			}
-			if (db instanceof DataBufferByte) {
-				curLine = ((DataBufferByte) db).getData();
-			} else if (db instanceof DataBufferInt) {
-				int[] intLine = ((DataBufferInt) db).getData();
+			if (db instanceof DataBufferByte dbb) {
+				curLine = dbb.getData();
+			} else if (db instanceof DataBufferInt dbi) {
+				int[] intLine = dbi.getData();
 				int c = 0;
 				for (int pixel : intLine) {
 					curLine[c++] = (byte) (pixel >> 16 & 0xFF);

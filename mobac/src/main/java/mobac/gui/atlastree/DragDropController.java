@@ -150,26 +150,27 @@ public class DragDropController {
 				Point pt = dtde.getLocation();
 				DropTargetContext dtc = dtde.getDropTargetContext();
 				JTree tree = (JTree) dtc.getComponent();
-				TreePath parentpath = tree.getClosestPathForLocation(pt.x, pt.y);
-				TreeNode targetNode = (TreeNode) parentpath.getLastPathComponent();
+				TreePath parentPath = tree.getClosestPathForLocation(pt.x, pt.y);
+				TreeNode targetNode = (TreeNode) parentPath.getLastPathComponent();
 
 				if (targetNode.equals(sourceNode) || targetNode.getParent().equals(sourceNode)) {
 					dtde.rejectDrop();
 					return;
 				}
 				AtlasTreeModel atlasTreeModel = (AtlasTreeModel) atlasTree.getModel();
-				if (sourceNode instanceof LayerInterface && targetNode instanceof LayerInterface) {
-					mergeLayers(atlasTreeModel, (LayerInterface) sourceNode, (LayerInterface) targetNode);
+				if (sourceNode instanceof LayerInterface sourceLayer
+						&& targetNode instanceof LayerInterface targetLayer) {
+					mergeLayers(atlasTreeModel, sourceLayer, targetLayer);
 				}
 
 				if (targetNode instanceof MapInterface) {
 					// We can not make a map child of another map
-					// -> use it's layer instead
+					// -> use its layer instead
 					targetNode = targetNode.getParent();
 				}
 
-				if (sourceNode instanceof MapInterface && targetNode instanceof LayerInterface) {
-					moveMap(atlasTreeModel, (MapInterface) sourceNode, (LayerInterface) targetNode);
+				if (sourceNode instanceof MapInterface map && targetNode instanceof LayerInterface layer) {
+					moveMap(atlasTreeModel, map, layer);
 				}
 
 			} catch (Exception e) {

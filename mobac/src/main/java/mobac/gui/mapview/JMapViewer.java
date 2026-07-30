@@ -522,8 +522,7 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 			setZoom(newMapSource.getMaxZoom());
 		}
 
-		if (newMapSource instanceof MapSourceInitialDisplayPosition) {
-			MapSourceInitialDisplayPosition vp = (MapSourceInitialDisplayPosition) newMapSource;
+		if (newMapSource instanceof MapSourceInitialDisplayPosition vp) {
 			if (vp.getInitialDisplayPositionX() != 0) {
 				setZoom(newMapSource.getMinZoom());
 				setDisplayPosition(new Point(0, 0), vp.getInitialDisplayPositionX(), vp.getInitialDisplayPositionY(),

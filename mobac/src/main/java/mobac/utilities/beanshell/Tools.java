@@ -94,20 +94,20 @@ public class Tools {
 
 	@MethodDescription("Get the configured directory java.io.File object")
 	public static File getDirectory(String dirType) {
-        return switch (dirType) {
-            case "atlasProfilesDir" -> DirectoryManager.atlasProfilesDir;
-            case "currentDir" -> DirectoryManager.currentDir;
-            case "mapSourcesDir" -> DirectoryManager.mapSourcesDir;
-            case "programDir" -> DirectoryManager.programDir;
-            case "tempDir" -> DirectoryManager.tempDir;
-            case "tileStoreDir" -> DirectoryManager.tileStoreDir;
-            case "toolsDir" -> DirectoryManager.toolsDir;
-            case "userAppDataDir" -> DirectoryManager.mobacUserAppDataDir;
-            case "userHomeDir" -> DirectoryManager.userHomeDir;
-            case "userSettingsDir" -> DirectoryManager.userSettingsDir;
-            default -> throw new IllegalArgumentException("Invalid dirtype argument: \"" + dirType + "\"");
-        };
-    }
+		return switch (dirType) {
+			case "atlasProfilesDir" -> DirectoryManager.atlasProfilesDir;
+			case "currentDir" -> DirectoryManager.currentDir;
+			case "mapSourcesDir" -> DirectoryManager.mapSourcesDir;
+			case "programDir" -> DirectoryManager.programDir;
+			case "tempDir" -> DirectoryManager.tempDir;
+			case "tileStoreDir" -> DirectoryManager.tileStoreDir;
+			case "toolsDir" -> DirectoryManager.toolsDir;
+			case "userAppDataDir" -> DirectoryManager.mobacUserAppDataDir;
+			case "userHomeDir" -> DirectoryManager.userHomeDir;
+			case "userSettingsDir" -> DirectoryManager.userSettingsDir;
+			default -> throw new IllegalArgumentException("Invalid dirtype argument: \"" + dirType + "\"");
+		};
+	}
 
 	@MethodDescription("Open an dialog box and display the message (useful for debugging, available since MOBAc 2.2.2)")
 	public static void alert(Object message) {

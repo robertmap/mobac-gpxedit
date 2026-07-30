@@ -84,13 +84,15 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 			throw new MapSourceInitializationException(
 					"Invalid map source definition: multiple regional or base maps defined.");
 		}
-		if (!(regionalMapSource instanceof FileBasedMapSource)) {
+		MapSource firstRegionalMapSource = regionalMapSource.get(0);
+		MapSource firstBaseMapSource = baseMapSource.get(0);
+		if (!(firstRegionalMapSource instanceof FileBasedMapSource regionalFileBasedMapSource)) {
 			throw new MapSourceInitializationException(
 					"Invalid regional map file format. Only file based local maps are supported!");
 		}
-		((InitializableMapSource) regionalMapSource).initialize();
-		if (baseMapSource instanceof InitializableMapSource) {
-			((InitializableMapSource) baseMapSource).initialize();
+		regionalFileBasedMapSource.initialize();
+		if (firstBaseMapSource instanceof InitializableMapSource initializableMapSource) {
+			initializableMapSource.initialize();
 		}
 	}
 

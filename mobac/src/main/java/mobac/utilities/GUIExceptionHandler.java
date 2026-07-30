@@ -192,8 +192,7 @@ public class GUIExceptionHandler implements Thread.UncaughtExceptionHandler, Exc
 				sb.append("\n\n" + additionalInfo);
 			}
 
-			if (t instanceof ExceptionExtendedInfo) {
-				ExceptionExtendedInfo ei = (ExceptionExtendedInfo) t;
+			if (t instanceof ExceptionExtendedInfo ei) {
 				sb.append("\n");
 				sb.append(ei.getExtendedInfo());
 			}

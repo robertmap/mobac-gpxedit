@@ -311,8 +311,8 @@ public class MapEvaluator extends JFrame {
 			if (!fileNameField.getText().trim().isEmpty()) {
 				mapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
 			}
-			if (mapSource instanceof InitializableMapSource) {
-				((InitializableMapSource) mapSource).initialize();
+			if (mapSource instanceof InitializableMapSource initializableMapSource) {
+				initializableMapSource.initialize();
 			}
 			previewMap.setMapSource(mapSource, true);
 			previewMap.refreshMap();

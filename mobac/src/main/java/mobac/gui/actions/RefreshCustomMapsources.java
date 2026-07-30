@@ -100,9 +100,8 @@ public class RefreshCustomMapsources implements ActionListener {
 						| MapSourceInitializationException e) {
 					log.error("Failed to reload map source: {}", e.getMessage(), e);
 				}
-				if (mapSource instanceof FileBasedMapSource) {
-					FileBasedMapSource fbms = (FileBasedMapSource) mapSource;
-					fbms.reinitialize();
+				if (mapSource instanceof FileBasedMapSource fileBasedMapSource) {
+					fileBasedMapSource.reinitialize();
 					dataRefreshed = true;
 				}
 				if (reloaded || dataRefreshed) {

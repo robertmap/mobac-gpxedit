@@ -114,8 +114,8 @@ public class JTileStoreCoveragePanel extends JCollapsiblePanel implements MapEve
 		zoomCombo.setMaximumRowCount(10);
 		zoomCombo.setSelectedItem(selZoom);
 		MapSource[] layers;
-		if (newMapSource instanceof AbstractMultiLayerMapSource) {
-			layers = ((AbstractMultiLayerMapSource) newMapSource).getLayerMapSources();
+		if (newMapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
+			layers = multiLayerMapSource.getLayerMapSources();
 			layerSelector.setEnabled(true);
 		} else {
 			layers = new MapSource[]{newMapSource};
