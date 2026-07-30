@@ -36,7 +36,7 @@ public class DownloadFailedException extends IOException {
 
 	private static final Pattern CHARSET = Pattern.compile("charset=([a-zA-Z0-9_\\-]+)", Pattern.CASE_INSENSITIVE);
 
-	private final HttpURLConnection connection;
+	private final ConnectionDetails connectionDetails;
 	private final byte[] responseData;
 	private final boolean typeImage;
 
@@ -46,29 +46,26 @@ public class DownloadFailedException extends IOException {
 
 	public DownloadFailedException(HttpURLConnection connection, byte[] responseData, Throwable cause)
 			throws IOException {
-		super(getErrorMessage(connection), cause);
-		this.connection = connection;
+		this(ConnectionDetails.from(connection), responseData, cause);
+	}
+
+	private DownloadFailedException(ConnectionDetails connectionDetails, byte[] responseData, Throwable cause) {
+		super(getErrorMessage(connectionDetails.responseCode, connectionDetails.redirectLocation), cause);
+		this.connectionDetails = connectionDetails;
 		this.responseData = responseData;
 		this.typeImage = ImageFormatDetector.getImageType(responseData) != null;
 	}
 
-	private static String getErrorMessage(HttpURLConnection connection) throws IOException {
-		String msg = "HTTP error: " + connection.getResponseCode();
-		if (connection.getResponseCode() == 301) {
-			String location = connection.getHeaderField("Location");
-			if (location != null) {
-				msg += " new url=" + location + " current url=";
-			}
+	private static String getErrorMessage(int responseCode, String redirectLocation) {
+		String msg = "HTTP error: " + responseCode;
+		if (responseCode == 301 && redirectLocation != null) {
+			msg += " new url=" + redirectLocation + " current url=";
 		}
 		return msg;
 	}
 
 	public int getHttpResponseCode() {
-		try {
-			return connection.getResponseCode();
-		} catch (IOException e) {
-			return -1;
-		}
+		return connectionDetails.responseCode;
 	}
 
 	public boolean isTypeImage() {
@@ -81,7 +78,7 @@ public class DownloadFailedException extends IOException {
 
 	public String generateResponseErrorText() {
 		try {
-			String contentType = Objects.requireNonNullElse(connection.getContentType(), "");
+			String contentType = Objects.requireNonNullElse(this.connectionDetails.contentType, "");
 			String payload = "";
 
 			if (responseData != null
@@ -112,12 +109,12 @@ public class DownloadFailedException extends IOException {
 					payload = payload.replaceAll("<[^>]+>", " "); // remove all tags
 					payload = payload.replaceAll("( *\\r?\\n *)+", "\n"); // simplify new-lines
 					payload = payload.replaceAll("[ ]{2,}", " "); // simplify spaces
-					log.debug(payload);
+					log.debug("HTML text response: {}", payload);
 				}
 				payload = "\n" + payload;
 			}
-			return connection.getURL() + "\n" + "> " + connection.getResponseCode() + " "
-					+ connection.getResponseMessage() + "\ncontent type: " + connection.getContentType() + payload;
+			return connectionDetails.url + "\n" + "> " + connectionDetails.responseCode + " "
+					+ connectionDetails.responseMessage + "\ncontent type: " + connectionDetails.contentType + payload;
 		} catch (Exception e) {
 			log.error("Failed to generate response error text", e);
 			return "Unknown error " + e.getClass().getSimpleName() + "\n" + e.getMessage();
@@ -126,7 +123,17 @@ public class DownloadFailedException extends IOException {
 
 	@Override
 	public String getMessage() {
-		return super.getMessage() + " " + connection.getURL();
+		return super.getMessage() + " " + connectionDetails.url;
+	}
+
+	private record ConnectionDetails(String url, int responseCode, String responseMessage, String contentType,
+			String redirectLocation) {
+
+		private static ConnectionDetails from(HttpURLConnection connection) throws IOException {
+			return new ConnectionDetails(String.valueOf(connection.getURL()), connection.getResponseCode(),
+					connection.getResponseMessage(), connection.getContentType(),
+					connection.getHeaderField("Location"));
+		}
 	}
 
 }
