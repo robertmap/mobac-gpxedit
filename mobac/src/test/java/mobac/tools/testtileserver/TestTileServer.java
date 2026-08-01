@@ -17,6 +17,7 @@
 package mobac.tools.testtileserver;
 
 import Acme.Serve.Serve;
+import mobac.tools.testtileserver.servlets.AbstractTileGeneratorServlet;
 import mobac.tools.testtileserver.servlets.AbstractTileServlet;
 import mobac.tools.testtileserver.servlets.JpgTileGeneratorServlet;
 import mobac.tools.testtileserver.servlets.PngFileTileServlet;
@@ -30,14 +31,23 @@ import javax.servlet.Servlet;
 import javax.swing.JOptionPane;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.util.Properties;
+import java.util.zip.Deflater;
 
 /**
  * <p>
  * Provides a dummy HTTP server that returns a png for each request.
  * </p>
+ * <p>
+ * By default, JPEG images are returned. If the request path starts with "/png"
+ * PNG images are returned instead.
+ * <p>
+ * For more image parameters via request parameters see
+ * {@link AbstractTileGeneratorServlet} {@link JpgTileGeneratorServlet} and
+ * {@link PngTileGeneratorServlet}.
  *
  * @author r_x
  */
@@ -76,7 +86,7 @@ public class TestTileServer extends Serve {
 				Thread.sleep(1000);
 			}
 			c.disconnect();
-		} catch (SocketTimeoutException e) {
+		} catch (SocketTimeoutException | ConnectException e) {
 			// port is unused -> OK
 		} catch (Exception e) {
 			log.error("failed to stop other tile server instance on port {}: {}", port, e.getMessage());
@@ -105,7 +115,8 @@ public class TestTileServer extends Serve {
 		server.addServlet("/shutdown", new ShutdownServlet(server));
 		AbstractTileServlet tileServlet;
 		if (generatePngForEachRequest) {
-			int pngCompression = Integer.getInteger("TestHttpServer.generatedPNGcompression", 1);
+			int pngCompression = Integer.getInteger("TestHttpServer.generatedPNGcompression",
+					Deflater.DEFAULT_COMPRESSION);
 			tileServlet = new PngTileGeneratorServlet(pngCompression);
 		} else {
 			int imageNum = Integer.getInteger("TestHttpServer.staticImage", 0);
@@ -116,6 +127,8 @@ public class TestTileServer extends Serve {
 		tileServlet.setDelay(delay);
 		// server.setTileServlet(tileServlet);
 
+		server.addServlet("/jpg", new JpgTileGeneratorServlet(90));
+		server.addServlet("/png", new PngTileGeneratorServlet(Deflater.DEFAULT_COMPRESSION));
 		server.addServlet("/", new JpgTileGeneratorServlet(90));
 
 		stopOtherTileServer(port);

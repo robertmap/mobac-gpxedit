@@ -44,9 +44,12 @@ public class PngFileTileServlet extends AbstractTileServlet {
 	public void init() throws ServletException {
 		super.init();
 		String image = IMAGE_NAMES[imageNum];
-		try (InputStream in = this.getClass().getResourceAsStream("images/" + image)) {
-			fileContent = new byte[in.available()];
-			in.read(fileContent);
+		String path = "images/" + image;
+		try (InputStream in = this.getClass().getResourceAsStream(path)) {
+			if (in == null) {
+				throw new RuntimeException("Resource image not found: " + path);
+			}
+			fileContent = in.readAllBytes();
 			log.info("Static png file {} loaded successfully", image);
 		} catch (IOException e) {
 			log.error(e.getMessage());
