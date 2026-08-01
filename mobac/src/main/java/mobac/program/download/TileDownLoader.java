@@ -28,6 +28,7 @@ import mobac.program.tilestore.TileStoreEntry;
 import mobac.utilities.Utilities;
 import mobac.utilities.imageio.ImageFormatDetector;
 import mobac.utilities.stream.ThrottledInputStream;
+import org.apache.commons.codec.binary.Hex;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.HttpEntity;
@@ -41,6 +42,7 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
 
 public class TileDownLoader {
 
@@ -173,7 +175,11 @@ public class TileDownLoader {
 		Utilities.checkForInterruption();
 		TileImageType imageType = ImageFormatDetector.getImageType(data);
 		if (imageType == null) {
-			throw new UnrecoverableDownloadException("The returned image is of unknown format");
+			String msg = "The returned image is of unknown format";
+			if (data != null) {
+				msg += " - magic: " + Arrays.toString(Hex.encodeHex(data, 0, Math.min(4, data.length), true));
+			}
+			throw new UnrecoverableDownloadException(msg);
 		}
 		if (useTileStore) {
 			TileStore.getInstance().putTileData(data, x, y, zoom, mapSource, timeLastModified, timeExpires, eTag);

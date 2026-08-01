@@ -26,7 +26,6 @@ import mobac.program.ProgramInfo;
 import mobac.program.commandline.CommandLineEmpty;
 import mobac.program.commandline.CreateAtlas;
 import mobac.program.commandline.PrintPublicKeyHash;
-import mobac.program.download.TileDownLoader;
 import mobac.program.interfaces.CommandLineAction;
 import mobac.program.model.Settings;
 import mobac.program.tilestore.TileStore;
