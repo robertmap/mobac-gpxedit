@@ -46,18 +46,6 @@ public class TileDownLoader {
 
 	private static final Logger log = LoggerFactory.getLogger(TileDownLoader.class);
 
-	static {
-		Object defaultReadTimeout = System.getProperty("sun.net.client.defaultReadTimeout");
-		if (defaultReadTimeout == null) {
-			System.setProperty("sun.net.client.defaultReadTimeout", "15000");
-		}
-	}
-
-	public static void init() {
-		// This method is empty. It is just for enforcing execution of the static code
-		// block above
-	}
-
 	public static byte[] getImage(int x, int y, int zoom, HttpMapSource mapSource)
 			throws IOException, InterruptedException, UnrecoverableDownloadException {
 
@@ -307,11 +295,12 @@ public class TileDownLoader {
 	}
 
 	/**
-	 * Reads all available data from the input stream of <code>conn</code> and
+	 * Reads all available data from the input stream of <code>response</code> and
 	 * returns it as byte array. If no input data is available the method returns
 	 * <code>null</code>.
 	 *
-	 * @param conn
+	 * @param requestUrl
+	 * @param response
 	 * @return
 	 * @throws IOException
 	 */
@@ -400,7 +389,7 @@ public class TileDownLoader {
 	 * Check if the retrieved data length is equal to the header value
 	 * Content-Length
 	 *
-	 * @param conn
+	 * @param response
 	 * @param data
 	 * @throws UnrecoverableDownloadException
 	 */

@@ -59,7 +59,6 @@ public class Main {
 			GUIExceptionHandler.installToolkitEventQueueProxy();
 			// Logging.logSystemProperties();
 			ImageIO.setUseCache(false);
-			TileDownLoader.init();
 
 			EnvironmentSetup.checkFileSetup();
 			Settings.loadOrQuit();
