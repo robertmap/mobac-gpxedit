@@ -48,26 +48,38 @@ public abstract class AbstractTileGeneratorServlet extends AbstractTileServlet {
 
 	private static final Logger LOG = LoggerFactory.getLogger(AbstractTileGeneratorServlet.class);
 
-	private static final byte[] COLORS = {0, //
+	private static final byte[] COLORS_SOLID = {0, //
 			(byte) 0xff, (byte) 0xff, (byte) 0xff, // white
 			(byte) 0xff, (byte) 0x00, (byte) 0x00 // red
 	};
 
-	private static final IndexColorModel COLOR_MODEL = new IndexColorModel(8, 2, COLORS, 1, false);
+	private static final byte[] COLORS_TRANSPARENT = {0, //
+			(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x00, // transparent
+			(byte) 0xff, (byte) 0x00, (byte) 0x00, (byte) 0xff // red
+	};
+
+	private static final IndexColorModel COLOR_MODEL_SOLID = new IndexColorModel(8, 2, COLORS_SOLID, 1, false);
+	private static final IndexColorModel COLOR_MODEL_TRANSPARENT = new IndexColorModel(8, 2, COLORS_TRANSPARENT, 1,
+			true);
 
 	private static final Font FONT_SMALL = new Font("Sans Serif", Font.BOLD, 12);
 
-	protected BufferedImage generateImage(HttpServletRequest request) {
+	protected BufferedImage generateImage(HttpServletRequest request, boolean transparent) {
 		int imageType = getImageType(request);
 		BufferedImage tile;
 		if (imageType == BufferedImage.TYPE_BYTE_INDEXED) {
-			tile = new BufferedImage(256, 256, imageType, COLOR_MODEL);
+			tile = new BufferedImage(256, 256, imageType, transparent ? COLOR_MODEL_TRANSPARENT : COLOR_MODEL_SOLID);
 		} else {
 			tile = new BufferedImage(256, 256, imageType);
 		}
+
 		Graphics2D g2 = tile.createGraphics();
 		try {
-			g2.setColor(Color.WHITE);
+			if (transparent) {
+				g2.setColor(new Color(0, 0, 0, 0));
+			} else {
+				g2.setColor(Color.WHITE);
+			}
 			g2.fillRect(0, 0, 255, 255);
 			g2.setColor(Color.RED);
 			g2.drawRect(0, 0, 255, 255);
@@ -95,8 +107,9 @@ public abstract class AbstractTileGeneratorServlet extends AbstractTileServlet {
 
 	private int getImageType(HttpServletRequest request) {
 		String imageType = request.getParameter("imageType");
+		int def = BufferedImage.TYPE_BYTE_INDEXED;
 		if (imageType == null) {
-			return BufferedImage.TYPE_BYTE_INDEXED;
+			return def;
 		}
 		imageType = imageType.toLowerCase();
 		switch (imageType) {
@@ -109,7 +122,7 @@ public abstract class AbstractTileGeneratorServlet extends AbstractTileServlet {
 			case "4byte_abgr" :
 				return BufferedImage.TYPE_4BYTE_ABGR;
 			default :
-				return BufferedImage.TYPE_BYTE_INDEXED;
+				return def;
 		}
 	}
 

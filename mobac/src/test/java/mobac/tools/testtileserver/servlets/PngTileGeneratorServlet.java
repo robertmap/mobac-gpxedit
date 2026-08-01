@@ -51,10 +51,11 @@ public class PngTileGeneratorServlet extends AbstractTileGeneratorServlet {
 	@Override
 	protected void generateTile(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		boolean transparent = Boolean.parseBoolean(request.getParameter("transparent"));
-		BufferedImage tile = generateImage(request);
+		BufferedImage tile = generateImage(request, transparent);
 		response.setContentType("image/png");
 		ByteArrayOutputStream bout = new ByteArrayOutputStream(16000);
-		Png4BitWriter.writeImage(bout, tile, deflaterCompressionLevel, transparent, request.getRequestURL().toString());
+		String url = request.getRequestURL() + request.getQueryString();
+		Png4BitWriter.writeImage(bout, tile, deflaterCompressionLevel, transparent, url);
 		byte[] buf = bout.toByteArray();
 		response.setContentLength(buf.length);
 		response.getOutputStream().write(buf);

@@ -47,7 +47,7 @@ public class JpgTileGeneratorServlet extends AbstractTileGeneratorServlet {
 
 	@Override
 	protected void generateTile(HttpServletRequest request, HttpServletResponse response) throws IOException {
-		BufferedImage tile = generateImage(request);
+		BufferedImage tile = generateImage(request, false);
 		response.setContentType("image/jpeg");
 		try (ByteArrayOutputStream bout = new ByteArrayOutputStream(32000)) {
 			synchronized (jpgWriter) {
