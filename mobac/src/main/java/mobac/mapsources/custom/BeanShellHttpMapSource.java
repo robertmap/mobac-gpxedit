@@ -233,7 +233,8 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 	public String getTileUrl(int zoom, int tilex, int tiley) {
 		try {
 			// interpreter.eval() doesn't seem to be thread safe
-			// interpreter.getNameSpace().invokeMethod() doesn't make problems so there is a good chance that it is thread safe.
+			// interpreter.getNameSpace().invokeMethod() doesn't make problems so there is a
+			// good chance that it is thread safe.
 			return (String) interpreter.getNameSpace().invokeMethod("getTileUrl", new Object[]{zoom, tilex, tiley},
 					interpreter);
 		} catch (EvalError e) {
