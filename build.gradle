@@ -15,12 +15,14 @@ version = '2.4.0-beta2'
 
 def gitBranchName = 'N/A'
 def gitCommitHash = 'N/A'
+def gitCommitFullHash = 'N/A'
 def gitCommitTime = 'N/A'
 
 
 try {
     def git = grgit.open(dir: project.rootDir)
     gitBranchName = git.branch.current().name
+    gitCommitFullHash = git.head().id
     gitCommitHash = git.head().abbreviatedId
     gitCommitTime = git.head().dateTime.format('yyyy-MM-dd HH:mm:ss')
 } catch (Exception ignored) {
@@ -32,6 +34,7 @@ println("GIT branch $gitBranchName commit $gitCommitHash on ${gitCommitTime}")
 
 project.ext.gitBranchName = gitBranchName
 project.ext.gitCommitHash = gitCommitHash
+project.ext.gitCommitFullHash = gitCommitFullHash
 project.ext.gitCommitTime = gitCommitTime
 
 

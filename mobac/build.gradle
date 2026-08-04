@@ -47,6 +47,7 @@ processResources {
         def props = new Properties()
         props.setProperty("mobac.gitBranchName", rootProject.gitBranchName)
         props.setProperty("mobac.gitCommitHash", rootProject.gitCommitHash)
+        props.setProperty("mobac.gitCommitFullHash", rootProject.gitCommitFullHash)
         props.setProperty("mobac.gitCommitTime", rootProject.gitCommitTime)
         props.setProperty("mobac.version", rootProject.version.toString())
         new File(targetDir, "mobac-rev.properties").withWriter { props.store(it, null) }
@@ -59,7 +60,7 @@ jar {
         attributes 'Main-Class': application.mainClass
         attributes 'Version': project.rootProject.version
         attributes "GitBranch": providers.gradleProperty("gitBranchName")
-        attributes "GitCommitHash": providers.gradleProperty("gitCommitHash")
+        attributes "GitCommitHash": providers.gradleProperty("gitCommitFullHash")
         attributes "GitCommitTime": providers.gradleProperty("gitCommitTime")
         attributes 'Build-Timestamp': new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ").format(new Date())
 
