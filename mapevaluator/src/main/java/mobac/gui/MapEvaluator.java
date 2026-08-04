@@ -1,6 +1,7 @@
 package mobac.gui;
 
 import bsh.EvalError;
+import mobac.exceptions.MapSourceInitializationException;
 import mobac.gui.actions.HelpAction;
 import mobac.gui.components.LineNumberedPaper;
 import mobac.gui.mapview.LogPreviewMap;
@@ -87,6 +88,14 @@ public class MapEvaluator extends JFrame {
 			referenceMapSource = reference;
 		} else {
 			referenceMapSource = manager.getDefaultMapSource();
+		}
+
+		if (referenceMapSource instanceof InitializableMapSource initializableMapSource) {
+			try {
+				initializableMapSource.initialize();
+			} catch (MapSourceInitializationException e) {
+				throw new RuntimeException(e);
+			}
 		}
 
 		chooserDir = DirectoryManager.mapSourcesDir;
@@ -325,13 +334,13 @@ public class MapEvaluator extends JFrame {
 
 	private void executeBeanShellCode(String code) {
 		try {
-			BeanShellHttpMapSource testMapSource = new MapEvaluatorBeanShellHttpMapSource(code);
-			if (testMapSource.testCode()) {
+			BeanShellHttpMapSource bshMapSource = new MapEvaluatorBeanShellHttpMapSource(code);
+			if (bshMapSource.testCode()) {
 				if (!fileNameField.getText().trim().isEmpty()) {
-					testMapSource
+					bshMapSource
 							.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
 				}
-				previewMap.setMapSource(testMapSource);
+				previewMap.setMapSource(bshMapSource);
 				return;
 			}
 			JOptionPane.showMessageDialog(this, "Error in custom code: result is null", "Error in custom code",
