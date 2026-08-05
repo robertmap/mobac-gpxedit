@@ -233,7 +233,7 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 
 	@Override
 	public MapSource getDefaultMapSource() {
-		MapSource ms = getSourceByName("4uMaps");// DEFAULT;
+		MapSource ms = getSourceByName("DefaultMapSource");// DEFAULT;
 		if (ms != null) {
 			return ms;
 		}
