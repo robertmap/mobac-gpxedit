@@ -69,6 +69,7 @@ public class CustomMapsforge extends MapsforgeMapSource implements ReloadableMap
 		if (initialized) {
 			return;
 		}
+		this.initialized = true;
 		xmlRenderThemeFileName = xmlRenderThemeFileName.trim();
 
 		// The custom map xml file used for loading this map
