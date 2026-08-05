@@ -87,6 +87,7 @@ public class MapEvaluator extends JFrame {
 		} else {
 			referenceMapSource = manager.getDefaultMapSource();
 		}
+		previewMap.setMapSource(referenceMapSource);
 
 		chooserDir = DirectoryManager.mapSourcesDir;
 
