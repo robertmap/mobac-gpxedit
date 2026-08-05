@@ -58,12 +58,17 @@ public class CustomMapsforge extends MapsforgeMapSource implements ReloadableMap
 	@XmlElement(defaultValue = "20")
 	private int maxZoom = 20;
 
+	private boolean initialized = false;
+
 	public CustomMapsforge() {
 		super();
 	}
 
 	@Override
 	public void initialize() throws MapSourceInitializationException {
+		if (initialized) {
+			return;
+		}
 		xmlRenderThemeFileName = xmlRenderThemeFileName.trim();
 
 		// The custom map xml file used for loading this map
@@ -112,7 +117,7 @@ public class CustomMapsforge extends MapsforgeMapSource implements ReloadableMap
 	@Override
 	public void applyChangesFrom(CustomMapsforge reloadedMapSource) throws MapSourceInitializationException {
 		if (!name.equals(reloadedMapSource.getName())) {
-			throw new MapSourceInitializationException("The map name has changed");
+			throw new MapSourceInitializationException(this, "The map name has changed");
 		}
 		mapFileNames = reloadedMapSource.mapFileNames;
 		xmlRenderThemeFileName = reloadedMapSource.xmlRenderThemeFileName;

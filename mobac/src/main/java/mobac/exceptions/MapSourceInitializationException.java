@@ -16,21 +16,27 @@
  ******************************************************************************/
 package mobac.exceptions;
 
+import mobac.program.interfaces.MapSource;
+
 public class MapSourceInitializationException extends Exception {
 
-	public MapSourceInitializationException() {
+	public MapSourceInitializationException(MapSource mapSource, String message) {
+		super(getExceptionMessage(mapSource, message));
 	}
 
-	public MapSourceInitializationException(String message) {
-		super(message);
+	public MapSourceInitializationException(MapSource mapSource, Throwable cause) {
+		super(getExceptionMessage(mapSource, cause != null ? cause.getMessage() : null), cause);
 	}
 
-	public MapSourceInitializationException(Throwable cause) {
-		super(cause);
+	public MapSourceInitializationException(MapSource mapSource, String message, Throwable cause) {
+		super(getExceptionMessage(mapSource, message), cause);
 	}
 
-	public MapSourceInitializationException(String message, Throwable cause) {
-		super(message, cause);
+	public static String getExceptionMessage(MapSource mapSource, String msg) {
+		String result = mapSource.getClass().getSimpleName() + ": " + mapSource.getName();
+		if (msg != null) {
+			result += " - " + msg;
+		}
+		return result;
 	}
-
 }

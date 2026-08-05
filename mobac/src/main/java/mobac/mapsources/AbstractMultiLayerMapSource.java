@@ -82,8 +82,8 @@ public abstract class AbstractMultiLayerMapSource implements InitializableMapSou
 		maxZoom = PreviewMap.MAX_ZOOM;
 		minZoom = 0;
 		for (MapSource ms : mapSources) {
-			if (ms instanceof InitializableMapSource) {
-				((InitializableMapSource) ms).initialize();
+			if (ms instanceof InitializableMapSource initializableMapSource) {
+				initializableMapSource.initialize();
 			}
 			maxZoom = Math.min(maxZoom, ms.getMaxZoom());
 			minZoom = Math.max(minZoom, ms.getMinZoom());

@@ -17,16 +17,26 @@
 package mobac.gui.actions;
 
 import mobac.exceptions.AtlasTestException;
+import mobac.exceptions.MapSourceInitializationException;
 import mobac.gui.atlastree.JAtlasTree;
 import mobac.program.AtlasThread;
 import mobac.program.interfaces.AtlasInterface;
+import mobac.program.interfaces.InitializableMapSource;
+import mobac.program.interfaces.MapInterface;
+import mobac.program.interfaces.MapSource;
 import mobac.utilities.I18nUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.JOptionPane;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.List;
+import java.util.stream.Stream;
 
 public class AtlasCreate implements ActionListener {
+
+	private static final Logger LOG = LoggerFactory.getLogger(AtlasCreate.class);
 
 	private final JAtlasTree jAtlasTree;
 
@@ -43,6 +53,25 @@ public class AtlasCreate implements ActionListener {
 			// able to modify settings of maps, layers and the atlas itself
 			// while the AtlasThread works on that atlas reference
 			AtlasInterface atlasToCreate = jAtlasTree.getAtlas().deepClone();
+			List<MapSource> mapSourceList = atlasToCreate.childrenStream().flatMap(node -> {
+				if (node instanceof MapInterface map) {
+					return Stream.of(map.getMapSource());
+				}
+				return Stream.empty();
+			}).distinct().toList();
+
+			try {
+				LOG.debug("Initializing map sources: {}", mapSourceList);
+				for (MapSource mapSource : mapSourceList) {
+					if (mapSource instanceof InitializableMapSource initializableMapSource) {
+						initializableMapSource.initialize();
+					}
+				} ;
+			} catch (MapSourceInitializationException e) {
+				JOptionPane.showMessageDialog(null, "<html>" + e.getMessage() + "</html>",
+						I18nUtils.localizedStringForKey("msg_convert_incompatible_format"), JOptionPane.ERROR_MESSAGE);
+				return;
+			}
 			Thread atlasThread = new AtlasThread(atlasToCreate);
 			atlasThread.start();
 		} catch (AtlasTestException e) {

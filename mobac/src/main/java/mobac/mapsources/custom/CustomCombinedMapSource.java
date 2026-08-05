@@ -75,19 +75,19 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 	@Override
 	public void initialize() throws MapSourceInitializationException {
 		if (regionalMapSource.isEmpty()) {
-			throw new MapSourceInitializationException("Regional map missing");
+			throw new MapSourceInitializationException(this, "Regional map missing");
 		}
 		if (baseMapSource.isEmpty()) {
-			throw new MapSourceInitializationException("Base map missing");
+			throw new MapSourceInitializationException(this, "Base map missing");
 		}
 		if ((regionalMapSource.size() > 1) || baseMapSource.size() > 1) {
-			throw new MapSourceInitializationException(
+			throw new MapSourceInitializationException(this,
 					"Invalid map source definition: multiple regional or base maps defined.");
 		}
 		MapSource firstRegionalMapSource = regionalMapSource.get(0);
 		MapSource firstBaseMapSource = baseMapSource.get(0);
 		if (!(firstRegionalMapSource instanceof FileBasedMapSource regionalFileBasedMapSource)) {
-			throw new MapSourceInitializationException(
+			throw new MapSourceInitializationException(this,
 					"Invalid regional map file format. Only file based local maps are supported!");
 		}
 		regionalFileBasedMapSource.initialize();

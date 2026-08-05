@@ -246,13 +246,13 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 	@Override
 	public void applyChangesFrom(BeanShellHttpMapSource reloadedMapSource) throws MapSourceInitializationException {
 		if (!name.equals(reloadedMapSource.getName())) {
-			throw new MapSourceInitializationException("The map name has changed");
+			throw new MapSourceInitializationException(this, "The map name has changed");
 		}
 		this.code = reloadedMapSource.code;
 		try {
 			prepareInterpreter(code);
 		} catch (EvalError e) {
-			throw new MapSourceInitializationException(e);
+			throw new MapSourceInitializationException(this, e);
 		}
 	}
 

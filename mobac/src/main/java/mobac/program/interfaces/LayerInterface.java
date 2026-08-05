@@ -17,6 +17,7 @@
 package mobac.program.interfaces;
 
 import javax.swing.tree.TreeNode;
+import java.util.stream.Stream;
 
 public interface LayerInterface extends AtlasObject, Iterable<MapInterface>, CapabilityDeletable, TreeNode {
 
@@ -32,4 +33,8 @@ public interface LayerInterface extends AtlasObject, Iterable<MapInterface>, Cap
 
 	LayerInterface deepClone(AtlasInterface atlas);
 
+	/**
+	 * @return A stream of all maps in this layer
+	 */
+	Stream<? extends AtlasObject> childrenStream();
 }

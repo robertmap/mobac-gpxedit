@@ -107,7 +107,7 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	@Override
 	public void applyChangesFrom(CustomMapSource reloadedMapSource) throws MapSourceInitializationException {
 		if (!name.equals(reloadedMapSource.getName())) {
-			throw new MapSourceInitializationException("The map name has changed");
+			throw new MapSourceInitializationException(this, "The map name has changed");
 		}
 
 		minZoom = reloadedMapSource.minZoom;

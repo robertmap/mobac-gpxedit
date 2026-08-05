@@ -18,6 +18,8 @@ package mobac.program.interfaces;
 
 import mobac.program.model.AtlasOutputFormat;
 
+import java.util.stream.Stream;
+
 public interface AtlasInterface extends AtlasObject, Iterable<LayerInterface> {
 
 	/**
@@ -45,4 +47,9 @@ public interface AtlasInterface extends AtlasObject, Iterable<LayerInterface> {
 	int getVersion();
 
 	AtlasInterface deepClone();
+
+	/**
+	 * @return a recursive stream of all layers ad maps in this atlas
+	 */
+	Stream<? extends AtlasObject> childrenStream();
 }

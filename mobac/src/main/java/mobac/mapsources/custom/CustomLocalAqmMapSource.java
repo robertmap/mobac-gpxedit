@@ -150,6 +150,9 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 
 	@Override
 	public void initialize() throws MapSourceInitializationException {
+		if (this.map != null) {
+			return; // map already initialized
+		}
 		if (!sourceFile.isFile()) {
 			JOptionPane.showMessageDialog(null,
 					String.format(I18nUtils.localizedStringForKey("msg_custom_map_invalid_source_aqm"), name,
@@ -161,7 +164,7 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 		try {
 			this.map = new AqmMap(sourceFile);
 		} catch (IOException e) {
-			throw new MapSourceInitializationException(e);
+			throw new MapSourceInitializationException(this, e);
 		}
 		this.minZoom = map.minZoom;
 		this.maxZoom = map.maxZoom;

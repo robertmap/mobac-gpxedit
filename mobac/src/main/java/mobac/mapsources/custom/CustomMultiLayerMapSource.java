@@ -74,7 +74,7 @@ public class CustomMultiLayerMapSource extends AbstractMultiLayerMapSource
 	@Override
 	public void applyChangesFrom(CustomMultiLayerMapSource reloadedMapSource) throws MapSourceInitializationException {
 		if (!name.equals(reloadedMapSource.getName())) {
-			throw new MapSourceInitializationException("The map name has changed");
+			throw new MapSourceInitializationException(this, "The map name has changed");
 		}
 		this.layers = reloadedMapSource.layers;
 		this.layersAlpha = reloadedMapSource.layersAlpha;

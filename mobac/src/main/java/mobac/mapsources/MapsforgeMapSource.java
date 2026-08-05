@@ -138,7 +138,7 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 	public void initialize() throws MapSourceInitializationException {
 		for (File mapFile : mapFileList) {
 			if (!mapFile.exists()) {
-				throw new MapSourceInitializationException("File does not exist: " + mapFile.getAbsolutePath());
+				throw new MapSourceInitializationException(this, "File does not exist: " + mapFile.getAbsolutePath());
 			}
 		}
 		reinitialize();

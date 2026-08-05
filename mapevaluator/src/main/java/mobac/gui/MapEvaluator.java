@@ -1,7 +1,6 @@
 package mobac.gui;
 
 import bsh.EvalError;
-import mobac.exceptions.MapSourceInitializationException;
 import mobac.gui.actions.HelpAction;
 import mobac.gui.components.LineNumberedPaper;
 import mobac.gui.mapview.LogPreviewMap;
@@ -12,7 +11,6 @@ import mobac.mapsources.loader.CustomMapSourceLoader;
 import mobac.program.DirectoryManager;
 import mobac.program.ProgramInfo;
 import mobac.program.interfaces.HttpMapSource;
-import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.model.EastNorthCoordinate;
 import mobac.program.model.MapSourceLoaderInfo;
@@ -88,14 +86,6 @@ public class MapEvaluator extends JFrame {
 			referenceMapSource = reference;
 		} else {
 			referenceMapSource = manager.getDefaultMapSource();
-		}
-
-		if (referenceMapSource instanceof InitializableMapSource initializableMapSource) {
-			try {
-				initializableMapSource.initialize();
-			} catch (MapSourceInitializationException e) {
-				throw new RuntimeException(e);
-			}
 		}
 
 		chooserDir = DirectoryManager.mapSourcesDir;
@@ -319,9 +309,6 @@ public class MapEvaluator extends JFrame {
 			MapSource mapSource = xmlLoader.loadCustomMapSource(in);
 			if (!fileNameField.getText().trim().isEmpty()) {
 				mapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
-			}
-			if (mapSource instanceof InitializableMapSource initializableMapSource) {
-				initializableMapSource.initialize();
 			}
 			previewMap.setMapSource(mapSource, true);
 			previewMap.refreshMap();

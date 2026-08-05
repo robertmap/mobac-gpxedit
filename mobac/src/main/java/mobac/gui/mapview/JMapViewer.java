@@ -18,11 +18,13 @@ package mobac.gui.mapview;
 
 //License: GPL. Copyright 2008 by Jan Peter Stotz
 
+import mobac.exceptions.MapSourceInitializationException;
 import mobac.gui.mapview.interfaces.MapLayer;
 import mobac.gui.mapview.interfaces.MapTileLayer;
 import mobac.gui.mapview.interfaces.TileLoaderListener;
 import mobac.gui.mapview.layer.DefaultMapTileLayer;
 import mobac.gui.mapview.layer.MapGridLayer;
+import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.interfaces.MapSourceInitialDisplayPosition;
 import mobac.program.interfaces.MapSpace;
@@ -513,6 +515,13 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 			throw new RuntimeException(String.format(
 					"Invalid minimum zoom level defined in map source %s is %d - minimum allowed zoom: %d",
 					newMapSource.getName(), newMapSource.getMinZoom(), MIN_ZOOM));
+		}
+		if (newMapSource instanceof InitializableMapSource initializableMapSource) {
+			try {
+				initializableMapSource.initialize();
+			} catch (MapSourceInitializationException e) {
+				throw new RuntimeException(e);
+			}
 		}
 		this.mapSource = newMapSource;
 		zoomSlider.setMinimum(newMapSource.getMinZoom());
