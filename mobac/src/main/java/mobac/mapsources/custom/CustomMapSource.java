@@ -159,6 +159,8 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 		if (url == null) {
 			return null;
 		}
+		// remove white-space like new-line and tab that may be present e.g. in CDATA sections of custom XML map sources
+		url = url.trim();
 		return ClassicRequestBuilder.get(url);
 	}
 
