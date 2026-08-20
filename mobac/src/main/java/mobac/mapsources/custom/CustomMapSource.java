@@ -124,6 +124,11 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	}
 
 	protected void afterUnmarshal(Unmarshaller u, Object parent) {
+		if (url != null) {
+			// remove white-space like spaces, new-line, tab characters that may be present
+			// before and after the url or in CDATA sections of custom XML map sources.
+			url = url.trim();
+		}
 		if (!trustedPublicKeys.isEmpty()) {
 			sslContext = MobacSSLHelper.createSSLContext(trustedPublicKeys);
 		}
@@ -159,8 +164,6 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 		if (url == null) {
 			return null;
 		}
-		// remove white-space like new-line and tab that may be present e.g. in CDATA sections of custom XML map sources
-		url = url.trim();
 		return ClassicRequestBuilder.get(url);
 	}
 
