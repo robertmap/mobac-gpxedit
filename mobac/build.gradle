@@ -10,7 +10,7 @@ application {
 }
 
 dependencies {
-    def mapsforgeVersion = '0.29.0'
+    def mapsforgeVersion = '0.30.0'
     // def mapsforgeVersion = 'master-SNAPSHOT'
 
     implementation "com.github.mapsforge.mapsforge:mapsforge-core:${mapsforgeVersion}"
