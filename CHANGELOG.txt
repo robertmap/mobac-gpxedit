@@ -23,11 +23,17 @@
  ~ Changed the tile download HTTP client from Java HttpUrlConnection to Apache
      Commons HttpClient 5.6 to improve reusing of HTTP connections. This
      improves speed and stability.
+ ~ Custom XML map sources: validate map source names for disallowed characters.
+     This prevents security problems for atlas formats that use the map source
+     name for file names or directory names.
+ + Custom XML map sources can have a <displayName> entry to specify a
+    display name for the map source that is different from the map source name.
+    Display names are not limited regarding allowed characters and can contain
+    spaces and special characters.
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
      Java 17+ (#383)
- ~ Custom map sources: validate map source names for disallowed characters
  - Map source "4uMaps" removed (service discontinued)
 
 2.3.2 (2023-09-29)
