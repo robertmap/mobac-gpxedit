@@ -40,7 +40,7 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * Alpine Quest Map : http://alpinequest.net/ Developer :
+ * Alpine Quest Map : https://alpinequest.net/ Developer :
  * ph-t@users.sourceforge.net
  */
 
@@ -49,14 +49,22 @@ import java.io.IOException;
 public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourceInitialDisplayPosition {
 
 	private final MapSpace mapSpace = MapSpaceFactory.getInstance(256, true); // todo créer avec les données AQM
+
 	@XmlElement(nillable = false, defaultValue = "CustomLocalAQMfile")
 	private String name = "CustomLocalAQMfile";
+
+	@XmlElement()
+	private String displayName;
+
 	private int minZoom;
 	private int maxZoom;
+
 	@XmlElement(required = true)
 	private File sourceFile = null;
+
 	@XmlElement(required = false)
 	private TileImageType tileImageType = TileImageType.JPG;
+
 	@XmlElement(defaultValue = "#000000")
 	@XmlJavaTypeAdapter(ColorAdapter.class)
 	private Color backgroundColor = Color.BLACK;
@@ -100,6 +108,9 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 
 	@Override
 	public String toString() {
+		if (displayName != null) {
+			return displayName;
+		}
 		return name;
 	}
 

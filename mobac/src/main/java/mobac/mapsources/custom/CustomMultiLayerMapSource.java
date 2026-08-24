@@ -59,6 +59,9 @@ public class CustomMultiLayerMapSource extends AbstractMultiLayerMapSource
 			@XmlElement(name = "localImageFile", type = CustomLocalImageFileMapSource.class)})
 	protected List<CustomMapSource> layers = new ArrayList<>();
 
+	@XmlElement()
+	private String displayName;
+
 	@XmlList()
 	protected List<Float> layersAlpha = new ArrayList<>();
 
@@ -120,5 +123,13 @@ public class CustomMultiLayerMapSource extends AbstractMultiLayerMapSource
 		}
 
 		return layersAlpha.get(layerIndex);
+	}
+
+	@Override
+	public String toString() {
+		if (displayName != null) {
+			return displayName;
+		}
+		return name;
 	}
 }

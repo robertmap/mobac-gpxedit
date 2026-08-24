@@ -59,8 +59,11 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 			@XmlElement(name = "localImageFile", type = CustomLocalImageFileMapSource.class)})
 	protected ArrayList<MapSource> baseMapSource = new ArrayList<>();
 
-	@XmlElement
+	@XmlElement(nillable = false)
 	protected String name;
+
+	@XmlElement()
+	private String displayName;
 
 	@XmlElement(defaultValue = "#000000")
 	@XmlJavaTypeAdapter(ColorAdapter.class)
@@ -141,6 +144,14 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 
 	@Override
 	public String getName() {
+		return name;
+	}
+
+	@Override
+	public String toString() {
+		if (displayName != null) {
+			return displayName;
+		}
 		return name;
 	}
 

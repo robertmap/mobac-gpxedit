@@ -96,6 +96,9 @@ public class CustomLocalImageFileMapSource
 	@XmlElement(nillable = false, defaultValue = "CustomImage")
 	private String name = "Custom";
 
+	@XmlElement()
+	private String displayName;
+
 	@XmlElement(nillable = false, defaultValue = "0")
 	private int minZoom = PreviewMap.MIN_ZOOM;
 
@@ -305,9 +308,11 @@ public class CustomLocalImageFileMapSource
 
 	@Override
 	public String toString() {
+		if (displayName != null) {
+			return displayName;
+		}
 		return name;
 	}
-
 	public MapSpace getMapSpace() {
 		return mapSpace;
 	}

@@ -64,8 +64,10 @@ public class CustomLocalTileFilesMapSource implements FileBasedMapSource {
 	@XmlElement(nillable = false, defaultValue = "CustomLocal")
 	private String name = "Custom";
 
-	private int minZoom = PreviewMap.MIN_ZOOM;
+	@XmlElement()
+	private String displayName;
 
+	private int minZoom = PreviewMap.MIN_ZOOM;
 	private int maxZoom = PreviewMap.MAX_ZOOM;
 
 	@XmlElement(required = true)
@@ -277,6 +279,9 @@ public class CustomLocalTileFilesMapSource implements FileBasedMapSource {
 
 	@Override
 	public String toString() {
+		if (displayName != null) {
+			return displayName;
+		}
 		return name;
 	}
 

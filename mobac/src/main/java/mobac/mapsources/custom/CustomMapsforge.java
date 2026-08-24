@@ -46,6 +46,9 @@ public class CustomMapsforge extends MapsforgeMapSource implements ReloadableMap
 	@XmlElement(nillable = false, defaultValue = "MapsforgeCustom")
 	private String name = "MapsforgeCustom";
 
+	@XmlElement()
+	private String displayName;
+
 	@XmlElement(name = "mapFile")
 	private String[] mapFileNames;
 
@@ -143,6 +146,9 @@ public class CustomMapsforge extends MapsforgeMapSource implements ReloadableMap
 
 	@Override
 	public String toString() {
+		if (displayName != null) {
+			return displayName;
+		}
 		return name;
 	}
 
