@@ -26,30 +26,41 @@ import mobac.program.model.PaperSize.Format;
 @XmlRootElement
 public class SettingsPaperAtlas implements Cloneable {
 
-	public static final int
+	public static final int COMPRESSION_DEFAULT = 6;
+	public static final int COMPRESSION_MAX = 9;
+	public static final int COMPRESSION_MIN = 0;
+	public static final int CROP_DEFAULT = 15;
+	public static final int CROP_MAX = 100;
+	public static final int CROP_MIN = 0;
+	public static final int DPI_DEFAULT = 96;
+	public static final int DPI_MAX = 300;
+	public static final int DPI_MIN = 72;
 
-	COMPRESSION_DEFAULT = 6, COMPRESSION_MAX = 9, COMPRESSION_MIN = 0,
-
-			CROP_DEFAULT = 15, CROP_MAX = 100, CROP_MIN = 0,
-
-			DPI_DEFAULT = 96, DPI_MAX = 300, DPI_MIN = 72;
-
-	public static final double
-
-	MARGIN_DEFAULT = 22.6d, MARGIN_MAX = 144d, MARGIN_MIN = 0.0d,
-
-			OVERLAP_DEFAULT = 28.2d, OVERLAP_MIN = 0d, OVERLAP_MAX = 144d,
-
-			PAPER_SIZE_MAX = 16384d, PAPER_SIZE_MIN = 1d;
+	public static final double MARGIN_DEFAULT = 22.6d;
+	public static final double MARGIN_MAX = 144d;
+	public static final double MARGIN_MIN = 0.0d;
+	public static final double OVERLAP_DEFAULT = 28.2d;
+	public static final double OVERLAP_MIN = 0d;
+	public static final double OVERLAP_MAX = 144d;
+	public static final double PAPER_SIZE_MAX = 16384d;
+	public static final double PAPER_SIZE_MIN = 1d;
 
 	public static final PaperSize PAPER_SIZE_DEFAULT = new PaperSize(Format.A4, false);
 
-	public int compression = COMPRESSION_DEFAULT, crop = CROP_DEFAULT, dpi = DPI_DEFAULT;
+	public int compression = COMPRESSION_DEFAULT;
+	public int crop = CROP_DEFAULT;
+	public int dpi = DPI_DEFAULT;
 
-	public double marginBottom = MARGIN_DEFAULT, marginLeft = MARGIN_DEFAULT, marginRight = MARGIN_DEFAULT,
-			marginTop = MARGIN_DEFAULT, overlap = OVERLAP_DEFAULT;
+	public double marginBottom = MARGIN_DEFAULT;
+	public double marginLeft = MARGIN_DEFAULT;
+	public double marginRight = MARGIN_DEFAULT;
+	public double marginTop = MARGIN_DEFAULT;
+	public double overlap = OVERLAP_DEFAULT;
 
-	public boolean compass = true, pageNumbers = true, scaleBar = true, wgsEnabled = true;
+	public boolean compass = true;
+	public boolean pageNumbers = true;
+	public boolean scaleBar = true;
+	public boolean wgsEnabled = true;
 
 	@XmlElement(defaultValue = "A4")
 	@XmlJavaTypeAdapter(PaperSizeAdapter.class)
