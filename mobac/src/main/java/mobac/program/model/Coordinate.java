@@ -24,19 +24,30 @@ public class Coordinate {
 	public static final int DEGREE = MINUTE * 60;
 
 	public static int doubleToInt(double value) {
-		int degree = (int) value;
-		int minute = (int) ((value -= degree) * 60d);
-		int second = (int) ((value -= minute) * 60d);
-		int millisecond = (int) ((value - second) * 1000d);
-		return degree * DEGREE + minute * MINUTE + second * SECOND + millisecond * MILLISECOND;
+		int sign = value < 0 ? -1 : 1;
+		double absValue = Math.abs(value);
+		int degree = (int) absValue;
+		double minuteValue = (absValue - degree) * 60d;
+		int minute = (int) minuteValue;
+		double secondValue = (minuteValue - minute) * 60d;
+		int second = (int) secondValue;
+		int millisecond = (int) ((secondValue - second) * 1000d);
+		int coordinate = degree * DEGREE + minute * MINUTE + second * SECOND + millisecond * MILLISECOND;
+		return sign * coordinate;
 	}
 
 	public static double intToDouble(int value) {
-		double degree = (double) value / DEGREE;
-		double minute = (double) (value %= DEGREE) / MINUTE;
-		double second = (double) (value %= MINUTE) / SECOND;
-		double millisecond = (double) (value % SECOND) / MILLISECOND;
-		return degree + minute / 60d + second / 3600d + millisecond / 3600000d;
+		int sign = value < 0 ? -1 : 1;
+		int absValue = Math.abs(value);
+		int degree = absValue / DEGREE;
+		absValue %= DEGREE;
+		int minute = absValue / MINUTE;
+		absValue %= MINUTE;
+		int second = absValue / SECOND;
+		int millisecond = absValue % SECOND;
+
+		double coordinate = degree + minute / 60d + second / 3600d + millisecond / 3600000d;
+		return sign * coordinate;
 	}
 
 	public static int getDegree(int value) {
