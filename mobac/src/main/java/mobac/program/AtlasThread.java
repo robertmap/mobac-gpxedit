@@ -146,7 +146,7 @@ public class AtlasThread extends Thread
 		atlasProgress.setDownloadControllerListener(this);
 		try {
 			createAtlas();
-			LOG.info("Atlas creation finished");
+			LOG.info("Atlas creation finished: {} atlas \"{}\"", atlas.getOutputFormat(), atlas.getName());
 			if (quitMobacAfterAtlasCreation) {
 				System.exit(0);
 			}
@@ -162,16 +162,18 @@ public class AtlasThread extends Thread
 						JOptionPane.ERROR_MESSAGE);
 				atlasProgress.closeWindow();
 			});
-			LOG.error("Out of memory: ", e);
+			LOG.error("Out of memory: {} atlas \"{}\"", atlas.getOutputFormat(), atlas.getName(), e);
 		} catch (InterruptedException e) {
 			SwingUtilities.invokeLater(() -> {
 				JOptionPane.showMessageDialog(null, I18nUtils.localizedStringForKey("msg_atlas_download_abort"),
 						I18nUtils.localizedStringForKey("Information"), JOptionPane.INFORMATION_MESSAGE);
 				atlasProgress.closeWindow();
 			});
-			LOG.info("Atlas creation was interrupted by user");
+			LOG.info("Atlas creation was interrupted by user: {} atlas \"{}\"", atlas.getOutputFormat(),
+					atlas.getName());
 		} catch (Exception e) {
-			LOG.error("Atlas creation aborted because of an error: ", e);
+			LOG.error("Atlas creation aborted because of an error: {} atlas \"{}\": ", atlas.getOutputFormat(),
+					atlas.getName(), e);
 			GUIExceptionHandler.showExceptionDialog(e);
 		}
 		System.gc();
