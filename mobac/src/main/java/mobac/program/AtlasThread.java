@@ -62,13 +62,13 @@ public class AtlasThread extends Thread
 
 	private static final Logger LOG = LoggerFactory.getLogger(AtlasThread.class);
 	private static int threadNum = 0;
-	private File customAtlasDir = null;
+	private File customAtlasDir;
 	private boolean quitMobacAfterAtlasCreation = false;
-	private DownloadJobProducerThread downloadJobProducerThread = null;
+	private DownloadJobProducerThread downloadJobProducerThread;
 	private JobDispatcher downloadJobDispatcher;
 	private final AtlasProgress atlasProgress; // The GUI showing the progress
 	private final AtlasInterface atlas;
-	private AtlasCreator atlasCreator = null;
+	private final AtlasCreator atlasCreator;
 	private final PauseResumeHandler pauseResumeHandler;
 	private int activeDownloads = 0;
 	private int jobsCompleted = 0;
@@ -181,6 +181,7 @@ public class AtlasThread extends Thread
 			try {
 				Thread.sleep(5000);
 			} catch (InterruptedException e) {
+				// ignore
 			}
 			System.exit(1);
 		}
@@ -228,6 +229,7 @@ public class AtlasThread extends Thread
 				for (MapInterface map : layer) {
 					try {
 						while (!createMap(map)) {
+							// nothing to do
 						}
 					} catch (InterruptedException e) {
 						throw e; // User has aborted
@@ -241,8 +243,8 @@ public class AtlasThread extends Thread
 						int a = JOptionPane.showOptionDialog(null,
 								I18nUtils.localizedStringForKey("dlg_download_erro_head") + e.getMessage() + "\n["
 										+ e.getClass().getSimpleName() + "]\n\n",
-								I18nUtils.localizedStringForKey("Error"), 0, JOptionPane.ERROR_MESSAGE, null, options,
-								options[0]);
+								I18nUtils.localizedStringForKey("Error"), JOptionPane.YES_NO_OPTION,
+								JOptionPane.ERROR_MESSAGE, null, options, options[0]);
 						switch (a) {
 							case 2 : // show error report
 								GUIExceptionHandler.processException(e);
@@ -298,10 +300,8 @@ public class AtlasThread extends Thread
 		// Prepare the tile store directory
 		// ts.prepareTileStore(map.getMapSource());
 
-		/***
-		 * In this section of code below, tiles for Atlas is being downloaded and saved
-		 * in the temporary layer tar file in the system temp directory.
-		 **/
+		// In this section of code below, tiles for Atlas is being downloaded and saved
+		// in the temporary layer tar file in the system temp directory.
 		int zoom = map.getZoom();
 
 		final int tileCount = (int) map.calculateTilesToDownload();
@@ -339,7 +339,7 @@ public class AtlasThread extends Thread
 								I18nUtils.localizedStringForKey("Abort")};
 						int answer = JOptionPane.showOptionDialog(atlasProgress,
 								I18nUtils.localizedStringForKey("dlg_download_errors_todo_msg"),
-								I18nUtils.localizedStringForKey("dlg_download_errors_todo"), 0,
+								I18nUtils.localizedStringForKey("dlg_download_errors_todo"), JOptionPane.YES_NO_OPTION,
 								JOptionPane.QUESTION_MESSAGE, null, answers, answers[0]);
 						failedMessageAnswered = true;
 						switch (answer) {
