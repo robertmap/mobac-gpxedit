@@ -62,9 +62,6 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 	@XmlElement(nillable = false)
 	protected String name;
 
-	@XmlElement()
-	private String displayName;
-
 	@XmlElement(defaultValue = "#000000")
 	@XmlJavaTypeAdapter(ColorAdapter.class)
 	protected Color backgroundColor = Color.BLACK;
@@ -149,9 +146,6 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 
 	@Override
 	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
 		return name;
 	}
 

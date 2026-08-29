@@ -53,9 +53,6 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 	@XmlElement(nillable = false, defaultValue = "CustomLocalAQMfile")
 	private String name = "CustomLocalAQMfile";
 
-	@XmlElement()
-	private String displayName;
-
 	private int minZoom;
 	private int maxZoom;
 
@@ -108,9 +105,6 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 
 	@Override
 	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
 		return name;
 	}
 

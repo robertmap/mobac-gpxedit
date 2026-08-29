@@ -45,7 +45,6 @@ public class BeanShellMapSourceLoader {
 		for (File f : customMapSourceFiles) {
 			try {
 				BeanShellHttpMapSource mapSource = BeanShellHttpMapSource.load(f);
-				MapSourceLoaderUtils.testMapSourceName(mapSource.getName());
 				log.trace("BeanShell map source loaded: {} from file \"{}\"", mapSource, f.getName());
 				mapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, f));
 				mapSourcesManager.addMapSource(mapSource);

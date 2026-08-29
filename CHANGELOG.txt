@@ -23,15 +23,13 @@
  ~ Changed the tile download HTTP client from Java HttpUrlConnection to Apache
      Commons HttpClient 5.6 to improve reusing of HTTP connections. This
      improves speed and stability.
- ~ Custom XML map sources: validate map source names for disallowed characters.
-     This prevents security problems for atlas formats that use the map source
-     name for file names or directory names.
- + Custom XML map sources can have a <displayName> entry to specify a
-     display name for the map source that is different from the map source name.
-     Display names are not limited regarding allowed characters and can contain
-     spaces and special characters.
  ! Fix problem with shown WGS labels in paper atlas format. This was caused by
      defect calculation in the central Coordinate conversion code.
+ ~ Atlas format that use map source names for file names or directory names now
+     sanitize the map source name to prevent security problems.
+     Affected atlas formats: OSMTracker tile storage, Osmdroid ZIP, GPS Sports
+     Tracker, Mobile Trail Explorer, Mobile Trail Explorer Cache, Run.GPS Atlas
+     (cache key)
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
@@ -244,7 +242,7 @@
  + Updated xerial SQLite library that comes with MOBAC to v1.3.15-M1.
 
 1.9.14 (2013-07-29)
- ~ Custom SQlite map sources can now be specified using a relative path
+ ~ Custom SQLite map sources can now be specified using a relative path
  ~ BackCountry Navigator format updated - now SQLite based atlases are created
  + Japanese translation added (thanks to "u/ta-ka") [patch #33]
  ! Not translated tooltip corrected [patch #34]
@@ -319,7 +317,7 @@
 1.9.6 (2012-04-02)
  + New settings.xml option: <garminCustomMaxMapCount>
  + New atlas format: TomTom raster
- - Map source removed: Openstreetmap Osmarenderer (project has been retired)
+ - Map source removed: OpenStreetMap Osmarenderer (project has been retired)
  ! Paper atlas: Disabling compass in settings was ineffective 
  + New map source: OpenStreetMap 4uMaps.eu (Europe)
  + backgroundColor option for customMultiLayerMapSource
@@ -364,7 +362,7 @@
 
 1.9.1 (2011-09-09) 
  ! Opening settings dialog: ClassCastException on Linux/OpenJDK
- ! Custom SQlite atlas as map source fixed for atlas formats AndNav, 
+ ! Custom SQLite atlas as map source fixed for atlas formats AndNav,
     BackCountry Navigator and Osmand 
  + Background color for BeanShell map sources can be specified by adding
     backgroundColor = "#ffffff"; 
@@ -523,7 +521,7 @@
     This allows to combine existing map sources with new overlays.
  + BeanShell map sources can be used if placed in the "mapsources" 
     subdirectory
- + All direcories used by MOBAC can be pre-configured via file 
+ + All directories used by MOBAC can be pre-configured via file
     directories.ini in the MOBAC program directory
  + CustomMap: new parameter: ignoreErrors and backGroundColor can have
     alpha transparency parameter
@@ -656,7 +654,7 @@
  ! Loading and saving of GPX failed
  
  1.6: (2009-10-27)
- + Loading & saving of GPX 1.1 files (way- track- and routepoints are displayed
+ + Loading & saving of GPX 1.1 files (way- track- and route-points are displayed
     as overlay) 
  + GPX 1.0 files are automatically transformed to GPX 1.1 file on load 
  + Route and tracks are painted as connected line   
@@ -716,7 +714,7 @@
  + added map source Microsoft Maps China (Ditu)
  
  ~ Fixed url and name of Cykloatlas (fixes also bug #2755108)
- ~ Updated url of Google Map Maker & Earth
+ ~ Updated url of Google Maps Maker & Earth
  ~ Fixed tar creation which had problems with default charset on some systems  
  ~ Changed the color depth selector to an output format selector 
  ~ OSM Hiking map moved to new server - url adapted
@@ -738,7 +736,7 @@
  ~ Maximum map size reduced to 32767 (1 pixel less)
  ~ Atlas output format can now be specified: Tared or untared atlas. The created atlas 
     is always created in the folder "atlases" - the folder "atlasestared" is no longer used.
- ~ "ozi" / "tac_tmp" directory no longer used. Instead one temporary tar file per map 
+ ~ "ozi" / "tac_tmp" directory no longer used. Instead, one temporary tar file per map
     layer is created (and later deleted) in the default system temp directory
  ~ fixed GoogleMapMaker map source
 
@@ -838,7 +836,7 @@
  + Added a possibility to select to download tiles from either ditu.google.com 
     or maps.google.com
   
- ! Fixed hard coded look and feel, which resulted in an 
+ ! Fixed hard coded look and feel, which resulted in a
     javax.swing.UnsupportedLookAndFeelException at other environments then Windows
  
  
