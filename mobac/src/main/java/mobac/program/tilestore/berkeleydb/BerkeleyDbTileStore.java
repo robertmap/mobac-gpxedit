@@ -37,6 +37,7 @@ import mobac.utilities.Utilities;
 import mobac.utilities.file.DeleteFileFilter;
 import mobac.utilities.file.DirInfoFileFilter;
 import mobac.utilities.file.DirectoryFileFilter;
+import mobac.utilities.file.FileSecurity;
 
 import java.awt.Point;
 import java.awt.image.BufferedImage;
@@ -74,7 +75,6 @@ public class BerkeleyDbTileStore extends TileStore {
 		super();
 		acquireTileStoreLock();
 		tileDbMap = new TreeMap<>();
-
 		envConfig = new EnvironmentConfig();
 		envConfig.setTransactional(false);
 		envConfig.setLocking(true);
@@ -180,7 +180,7 @@ public class BerkeleyDbTileStore extends TileStore {
 				if (db == null) {
 					db = new TileDatabase(storeName);
 					db.lastAccess = System.currentTimeMillis();
-					tileDbMap.put(mapSource.getName(), db);
+					tileDbMap.put(storeName, db);
 				}
 				return db;
 			}
@@ -242,7 +242,7 @@ public class BerkeleyDbTileStore extends TileStore {
 		try {
 			db = getTileDatabase(mapSource);
 			if (db != null) {
-				log.trace("Saved {} {}", mapSource.getName(), tile);
+				log.trace("putTileData: saved {} {}", mapSource.getName(), tile);
 				db.put(tile);
 			}
 		} catch (Exception e) {
@@ -257,7 +257,7 @@ public class BerkeleyDbTileStore extends TileStore {
 		try {
 			db = getTileDatabase(mapSource);
 			if (db != null) {
-				log.trace("Saved {} {}", mapSource.getName(), tile);
+				log.trace("putTile: saved {} {}", mapSource.getName(), tile);
 				db.put((TileDbEntry) tile);
 			}
 		} catch (Exception e) {
@@ -268,7 +268,11 @@ public class BerkeleyDbTileStore extends TileStore {
 
 	public boolean contains(int x, int y, int zoom, MapSource mapSource) {
 		try {
-			return getTileDatabase(mapSource).contains(new TileDbKey(x, y, zoom));
+			TileDatabase tileDb = getTileDatabase(mapSource);
+			if (tileDb == null) {
+				return false;
+			}
+			return tileDb.contains(new TileDbKey(x, y, zoom));
 		} catch (DatabaseException e) {
 			log.error("", e);
 			return false;
@@ -335,11 +339,10 @@ public class BerkeleyDbTileStore extends TileStore {
 	 */
 	public int getNrOfTiles(String mapSourceName) {
 		try {
-			File storeDir = getStoreDir(mapSourceName);
-			if (!storeDir.isDirectory()) {
-				return 0;
-			}
 			try (TileDatabase db = getTileDatabase(mapSourceName)) {
+				if (db == null) {
+					return 0;
+				}
 				return (int) db.entryCount();
 			}
 		} catch (DatabaseException e) {
@@ -403,7 +406,7 @@ public class BerkeleyDbTileStore extends TileStore {
 	 * @return
 	 */
 	protected File getStoreDir(MapSource mapSource) {
-		return getStoreDir(mapSource.getName());
+		return getStoreDir(FileSecurity.sanitizeMapSourceName(mapSource.getName()));
 	}
 
 	/**
