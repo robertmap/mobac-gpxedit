@@ -29,7 +29,9 @@
  + Custom XML map sources can have a <displayName> entry to specify a
      display name for the map source that is different from the map source name.
      Display names are not limited regarding allowed characters and can contain
-     spaces and special characters.
+     spaces and special characters. In case multiple map sources try to use the
+     same display name, MOBAC will automatically rename the second map source
+     to avoid conflicts.
  ! Fix problem with shown WGS labels in paper atlas format. This was caused by
      defect calculation in the central Coordinate conversion code.
 
