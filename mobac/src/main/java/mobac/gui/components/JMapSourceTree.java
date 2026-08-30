@@ -18,6 +18,8 @@
 package mobac.gui.components;
 
 import mobac.mapsources.AbstractMultiLayerMapSource;
+import mobac.mapsources.MapsforgeMapSource;
+import mobac.mapsources.impl.DebugMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.HttpMapSource;
 import mobac.program.interfaces.MapSource;
@@ -484,8 +486,10 @@ public class JMapSourceTree extends JTree {
 		private final ImageIcon debugIcon;
 		private final ImageIcon folderOpenedIcon;
 		private final ImageIcon folderClosedIcon;
+		private final ImageIcon mapsForgeIcon;
 
 		public CustomIconRenderer() {
+			mapsForgeIcon = new ImageIcon(Utilities.getResourceImageUrl("icon_mapsforge_ms.png"));
 			multiLayerIcon = new ImageIcon(Utilities.getResourceImageUrl("icon_multilayer_ms.png"));
 			fileBasedIcon = new ImageIcon(Utilities.getResourceImageUrl("icon_filebased_ms.png"));
 			httpIcon = new ImageIcon(Utilities.getResourceImageUrl("icon_http_ms.png"));
@@ -521,7 +525,11 @@ public class JMapSourceTree extends JTree {
 
 			// Giving a appropriate icon to each category of MapSource (taken from node's
 			// userObject)
-			if (treeNodeObject instanceof AbstractMultiLayerMapSource) {
+			if (treeNodeObject instanceof DebugMapSource) {
+				setIcon(debugIcon);
+			} else if (treeNodeObject instanceof MapsforgeMapSource) {
+				setIcon(mapsForgeIcon);
+			} else if (treeNodeObject instanceof AbstractMultiLayerMapSource) {
 				setIcon(multiLayerIcon);
 			} else if (treeNodeObject instanceof FileBasedMapSource) {
 				setIcon(fileBasedIcon);
