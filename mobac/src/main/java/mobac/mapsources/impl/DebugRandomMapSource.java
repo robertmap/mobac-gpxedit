@@ -75,7 +75,7 @@ public class DebugRandomMapSource implements MapSource {
 	}
 
 	@Override
-	public String toString() {
+	public String getDisplayName() {
 		return "Debug Random";
 	}
 
@@ -139,11 +139,6 @@ public class DebugRandomMapSource implements MapSource {
 
 	@Override
 	public void setLoaderInfo(MapSourceLoaderInfo loaderInfo) {
-	}
-
-	@Override
-	public String getDisplayName() {
-		return null;
 	}
 
 	@Override

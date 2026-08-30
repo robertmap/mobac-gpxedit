@@ -35,7 +35,7 @@ public class DebugLocalMapSource extends DebugMapSource implements FileBasedMapS
 	}
 
 	@Override
-	public String toString() {
+	public String getDisplayName() {
 		return "Debug (local)";
 	}
 

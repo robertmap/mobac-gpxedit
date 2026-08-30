@@ -77,7 +77,7 @@ public class DebugTransparentLocalMapSource implements MapSource, FileBasedMapSo
 	}
 
 	@Override
-	public String toString() {
+	public String getDisplayName() {
 		return "Debug Transparent (local)";
 	}
 
@@ -140,11 +140,6 @@ public class DebugTransparentLocalMapSource implements MapSource, FileBasedMapSo
 
 	@Override
 	public void setLoaderInfo(MapSourceLoaderInfo loaderInfo) {
-	}
-
-	@Override
-	public String getDisplayName() {
-		return null;
 	}
 
 	@Override
