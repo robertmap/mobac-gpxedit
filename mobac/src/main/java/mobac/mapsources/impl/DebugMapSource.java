@@ -112,6 +112,15 @@ public class DebugMapSource implements MapSource {
 	}
 
 	@Override
+	public String getDisplayName() {
+		return null;
+	}
+
+	@Override
+	public void setDisplayName(String displayName) {
+	}
+
+	@Override
 	public String toString() {
 		return getName();
 	}

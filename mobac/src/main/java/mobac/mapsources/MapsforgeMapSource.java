@@ -20,6 +20,7 @@ import jakarta.xml.bind.annotation.XmlElement;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.NotImplementedException;
 import mobac.exceptions.UnrecoverableDownloadException;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MercatorPower2MapSpace;
 import mobac.program.interfaces.CloneableMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
@@ -77,7 +78,12 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 @SuppressWarnings("CanBeFinal")
-public class MapsforgeMapSource implements MapSource, FileBasedMapSource, RefreshableMapSource, CloneableMapSource {
+public class MapsforgeMapSource extends AbstractMapSource
+		implements
+			MapSource,
+			FileBasedMapSource,
+			RefreshableMapSource,
+			CloneableMapSource {
 
 	private static final Logger LOG = LoggerFactory.getLogger(MapsforgeMapSource.class);
 
@@ -319,11 +325,6 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 		this.loaderInfo = loaderInfo;
 	}
 
-	@Override
-	public String toString() {
-		return name;
-	}
-
 	/**
 	 * Clone the Mapsforge map source but clear the label cache. This prevents
 	 * rendering problems with defect labels.
@@ -413,4 +414,5 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 			return result;
 		}
 	}
+
 }

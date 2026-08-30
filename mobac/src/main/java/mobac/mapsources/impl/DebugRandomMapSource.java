@@ -140,4 +140,14 @@ public class DebugRandomMapSource implements MapSource {
 	@Override
 	public void setLoaderInfo(MapSourceLoaderInfo loaderInfo) {
 	}
+
+	@Override
+	public String getDisplayName() {
+		return null;
+	}
+
+	@Override
+	public void setDisplayName(String displayName) {
+		// ignore
+	}
 }

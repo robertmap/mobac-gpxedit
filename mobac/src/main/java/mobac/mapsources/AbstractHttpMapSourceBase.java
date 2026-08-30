@@ -16,6 +16,7 @@
  ******************************************************************************/
 package mobac.mapsources;
 
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.program.download.MobacSSLHelper;
 import mobac.program.download.MobacPooledHttpClientManager;
 import mobac.program.interfaces.HttpMapSource;
@@ -33,7 +34,7 @@ import org.slf4j.LoggerFactory;
 import javax.net.ssl.SSLContext;
 import java.io.IOException;
 
-public abstract class AbstractHttpMapSourceBase implements HttpMapSource {
+public abstract class AbstractHttpMapSourceBase extends AbstractMapSource implements HttpMapSource {
 	protected static final SSLContext SSL_CONTEXT = MobacSSLHelper.createSSLContext(null);
 
 	protected final Logger log = LoggerFactory.getLogger(this.getClass());

@@ -23,6 +23,7 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.TileException;
 import mobac.gui.mapview.PreviewMap;
 import mobac.mapsources.MapSourceTools;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.MapSpace;
@@ -52,7 +53,7 @@ import java.util.zip.ZipFile;
 
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "localTileZip")
-public class CustomLocalTileZipMapSource implements FileBasedMapSource {
+public class CustomLocalTileZipMapSource extends AbstractMapSource implements FileBasedMapSource {
 
 	private static final Logger log = LoggerFactory.getLogger(CustomLocalTileZipMapSource.class);
 	private final MapSpace mapSpace = MapSpaceFactory.getInstance(256, true);
@@ -297,14 +298,6 @@ public class CustomLocalTileZipMapSource implements FileBasedMapSource {
 	}
 
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
 		return name;
 	}
 

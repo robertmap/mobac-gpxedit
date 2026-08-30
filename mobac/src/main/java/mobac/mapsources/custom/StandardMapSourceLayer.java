@@ -119,6 +119,16 @@ public class StandardMapSourceLayer implements MapSource, InitializableMapSource
 	}
 
 	@Override
+	public String getDisplayName() {
+		return mapSource.getDisplayName();
+	}
+
+	@Override
+	public void setDisplayName(String displayName) {
+		// ignore
+	}
+
+	@Override
 	public boolean equals(Object obj) {
 		return mapSource.equals(obj);
 	}

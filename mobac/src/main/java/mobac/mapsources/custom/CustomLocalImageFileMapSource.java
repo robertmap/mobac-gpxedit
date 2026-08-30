@@ -23,6 +23,7 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.TileException;
 import mobac.gui.mapview.PreviewMap;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.MapSpace;
@@ -68,7 +69,7 @@ import java.io.IOException;
  */
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "localImageFile")
-public class CustomLocalImageFileMapSource
+public class CustomLocalImageFileMapSource extends AbstractMapSource
 		implements
 			FileBasedMapSource,
 			ReloadableMapSource<CustomLocalImageFileMapSource> {
@@ -95,9 +96,6 @@ public class CustomLocalImageFileMapSource
 
 	@XmlElement(nillable = false, defaultValue = "CustomImage")
 	private String name = "Custom";
-
-	@XmlElement()
-	private String displayName;
 
 	@XmlElement(nillable = false, defaultValue = "0")
 	private int minZoom = PreviewMap.MIN_ZOOM;
@@ -306,13 +304,6 @@ public class CustomLocalImageFileMapSource
 		return name;
 	}
 
-	@Override
-	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
-		return name;
-	}
 	public MapSpace getMapSpace() {
 		return mapSpace;
 	}

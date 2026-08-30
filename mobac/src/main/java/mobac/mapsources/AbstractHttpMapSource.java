@@ -163,11 +163,6 @@ public abstract class AbstractHttpMapSource extends AbstractHttpMapSourceBase {
 		return name;
 	}
 
-	@Override
-	public String toString() {
-		return name;
-	}
-
 	public TileImageType getTileImageType() {
 		return tileType;
 	}

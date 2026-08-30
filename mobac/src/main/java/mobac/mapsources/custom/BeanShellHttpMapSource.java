@@ -69,8 +69,6 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 
 	private boolean ignoreError = false;
 
-	private String displayName = null;
-
 	private SSLContext sslContext = AbstractHttpMapSource.SSL_CONTEXT;
 
 	public BeanShellHttpMapSource(String code, String bshMapName) throws EvalError {
@@ -273,14 +271,6 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 
 	@Override
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
 		return name;
 	}
 

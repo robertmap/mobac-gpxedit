@@ -96,6 +96,16 @@ public class SimpleMapSource implements MapSource {
 	}
 
 	@Override
+	public String getDisplayName() {
+		return null;
+	}
+
+	@Override
+	public void setDisplayName(String displayName) {
+		throw new RuntimeException("Setting display name is not supported");
+	}
+
+	@Override
 	public String toString() {
 		return "";
 	}

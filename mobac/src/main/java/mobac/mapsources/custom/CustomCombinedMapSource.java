@@ -23,6 +23,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.TileException;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSource;
@@ -38,7 +39,7 @@ import java.util.ArrayList;
 
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "combined")
-public class CustomCombinedMapSource implements InitializableMapSource {
+public class CustomCombinedMapSource extends AbstractMapSource implements InitializableMapSource {
 
 	@XmlElementWrapper(name = "regionalMapSource")
 	@XmlElements({@XmlElement(name = "mapSource", type = StandardMapSourceLayer.class),
@@ -61,9 +62,6 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 
 	@XmlElement(nillable = false)
 	protected String name;
-
-	@XmlElement()
-	private String displayName;
 
 	@XmlElement(defaultValue = "#000000")
 	@XmlJavaTypeAdapter(ColorAdapter.class)
@@ -144,14 +142,6 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 
 	@Override
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
 		return name;
 	}
 

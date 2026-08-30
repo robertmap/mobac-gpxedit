@@ -74,9 +74,6 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	@XmlElement(nillable = false, defaultValue = "Custom")
 	private String name = "Custom";
 
-	@XmlElement()
-	private String displayName;
-
 	@XmlElement(defaultValue = "0")
 	private int minZoom = 0;
 
@@ -242,18 +239,6 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 		}
 		return ImageIO.read(new ByteArrayInputStream(data));
 
-	}
-
-	public String getDisplayName() {
-		return displayName;
-	}
-
-	@Override
-	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
-		return name;
 	}
 
 	public MapSpace getMapSpace() {

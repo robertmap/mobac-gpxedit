@@ -16,10 +16,12 @@
  ******************************************************************************/
 package mobac.mapsources;
 
+import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.TileException;
 import mobac.gui.mapview.PreviewMap;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.interfaces.MapSpace;
@@ -40,11 +42,16 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
-public abstract class AbstractMultiLayerMapSource implements InitializableMapSource, Iterable<MapSource> {
+public abstract class AbstractMultiLayerMapSource extends AbstractMapSource
+		implements
+			InitializableMapSource,
+			Iterable<MapSource> {
 
 	protected final Logger log = LoggerFactory.getLogger(this.getClass());
 
+	@XmlElement()
 	protected String name = "";
+
 	protected TileImageType tileType = TileImageType.PNG;
 	protected MapSource[] mapSources;
 
@@ -184,11 +191,6 @@ public abstract class AbstractMultiLayerMapSource implements InitializableMapSou
 
 	public TileImageType getTileImageType() {
 		return tileType;
-	}
-
-	@Override
-	public String toString() {
-		return getName();
 	}
 
 	public Iterator<MapSource> iterator() {

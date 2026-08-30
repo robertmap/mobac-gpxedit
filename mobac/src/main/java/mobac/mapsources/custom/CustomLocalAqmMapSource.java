@@ -22,6 +22,7 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.TileException;
 import mobac.mapsources.custom.aqm.AqmMap;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSourceInitialDisplayPosition;
@@ -46,15 +47,15 @@ import java.io.IOException;
 
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "localAQMfile")
-public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourceInitialDisplayPosition {
+public class CustomLocalAqmMapSource extends AbstractMapSource
+		implements
+			InitializableMapSource,
+			MapSourceInitialDisplayPosition {
 
 	private final MapSpace mapSpace = MapSpaceFactory.getInstance(256, true); // todo créer avec les données AQM
 
 	@XmlElement(nillable = false, defaultValue = "CustomLocalAQMfile")
 	private String name = "CustomLocalAQMfile";
-
-	@XmlElement()
-	private String displayName;
 
 	private int minZoom;
 	private int maxZoom;
@@ -103,14 +104,6 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 
 	@Override
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
 		return name;
 	}
 
