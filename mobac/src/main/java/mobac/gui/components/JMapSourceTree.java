@@ -240,40 +240,6 @@ public class JMapSourceTree extends JTree {
 	}
 
 	/**
-	 * This method searches for an index of a MapSource with a requested name
-	 *
-	 * @param mapSourceName
-	 *            - name of a sought MapSource
-	 * @return index of found MapSource or -1 in case nothing was found
-	 */
-	private int getMapSourceIndexByName(String mapSourceName) {
-		for (int i = 0; i < mapSources.size(); i++) {
-			MapSource mapSource = mapSources.get(i);
-			String mapSourceAsString = mapSource.toString();
-			if (mapSourceAsString.equals(mapSourceName)) {
-				return i;
-			}
-		}
-		return -1;
-	}
-
-	/**
-	 * This method searches for a MapSource object with a requested name
-	 *
-	 * @param mapSourceName
-	 *            - name of a sought MapSource
-	 * @return found MapSource object or null otherwise
-	 */
-	private MapSource getMapSourceByName(String mapSourceName) {
-		int mapSourceIndex = getMapSourceIndexByName(mapSourceName);
-
-		if (mapSourceIndex == -1) {
-			return null;
-		}
-		return this.mapSources.get(mapSourceIndex);
-	}
-
-	/**
 	 * This method searches for a TreePath of a requested MapSouce
 	 *
 	 * @param mapSource
@@ -364,14 +330,12 @@ public class JMapSourceTree extends JTree {
 	 */
 	public boolean selectClickedMapSource() {
 		if (getSelectionPath() != null) {
-			String selectedTreeElement = getSelectionPath().getLastPathComponent().toString();
-			MapSource foundMapSource = getMapSourceByName(selectedTreeElement);
-			if (foundMapSource == null) {
-				// React if a non-MapSource node was clicked
-				setSelectionPath(findTreePathOfMapSource(previouslySelectedMapSource));
+			Object userObject = ((ComparableTreeNode) getSelectionPath().getLastPathComponent()).getUserObject();
+			if (userObject instanceof MapSource clickedMapSource) {
+				return selectMapSource(clickedMapSource);
 			} else {
-				// A mapSource type was clicked
-				return selectMapSource(foundMapSource);
+				// React if a non-MapSource (folder) node was clicked
+				setSelectionPath(findTreePathOfMapSource(previouslySelectedMapSource));
 			}
 		}
 		return false;
