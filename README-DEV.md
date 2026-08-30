@@ -22,12 +22,12 @@ If you want to get your hands on the latest source code of Mobile Atlas Creator 
 There you will find the latest sources of Mobile Atlas Creator in form of a Gradle project which can be imported for example into IntelliJ. All sources, tools and build files are included in this repository. Java libraries are automatically retrieved from Maven central repository.
 
 This GIT repository only contains MOBAC source code after 27th December 2020 (first gradle based version, later released as version 2.2.0).
-Older versions designed to be compiled using Apache Ant and the code of *Trekbuddy Atlas Creator* (TAC), 
+Older versions designed to be compiled using Apache Ant and the code of *TrekBuddy Atlas Creator* (TAC), 
 the predecessor of MOBAC, are available in the project [Subversion repository](https://sourceforge.net/p/mobac/code/HEAD/tree/).  
 
 ## Building Mobile Atlas Creator
 
-If you want to compile MOBAC, an installation of Java Development Tools (JDK) is required. Using OpenJDK version 8 or 11 is recommended. For building MOBAC use the provided gradlew command-line script:
+If you want to compile MOBAC, an installation of Java Development Tools (JDK) is required. Using OpenJDK version 17 or 21 is recommended. For building MOBAC use the provided gradlew command-line script:
 
     # Linux/MacOS:
     ./gradlew dist
@@ -63,7 +63,7 @@ Place the map source code in directory `/mappacks/mymappack/src/main/java/mobac/
 
 Additionally, you have to create a text file named mobac.program.interfaces.MapSource inside the directory `src/main/resources/META-INF/services/`. This file contains a list of class names (full class name including the package name, one per line) that should be loaded by MOBAC as map source.
 
-Background: During the build process this file will be included into the map-pack jar as `META-INF/services/mobac.program.interfaces.MapSource` so that it can be found by the [ServiceLoader](http://download.oracle.com/javase/8/docs/api/java/util/ServiceLoader.html).
+Background: During the build process this file will be included into the map-pack jar as `META-INF/services/mobac.program.interfaces.MapSource` so that it can be found by the [ServiceLoader](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ServiceLoader.html).
 
 ## Source code overview - important packages
 

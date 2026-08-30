@@ -74,7 +74,7 @@ Mobile Atlas Creator creates atlases for several applications. For example [Trek
 
 ## Requirements
 
-This application requires that a Java SE Runtime Environment 11 or higher is installed on the computer.
+This application requires that a Java SE Runtime Environment 17 or higher is installed on the computer.
 
 If you have the choice between different Java Runtimes you should prefer the Java Runtime provided by Sun/Oracle. Especially the OpenJDK has some bugs regarding MOBAC and tends to crash on certain situations.
 
