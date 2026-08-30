@@ -18,7 +18,7 @@ package mobac.mapsources;
 
 import mobac.program.interfaces.MapSource;
 
-import java.util.Vector;
+import java.util.List;
 
 public abstract class MapSourcesManager {
 
@@ -30,7 +30,7 @@ public abstract class MapSourcesManager {
 
 	public abstract void addMapSource(MapSource mapSource);
 
-	public abstract Vector<MapSource> getAllMapSources();
+	public abstract List<MapSource> getAllMapSources();
 
 	/**
 	 * Returns all {@link MapSource} used implementations that represent a map layer
@@ -40,15 +40,15 @@ public abstract class MapSourcesManager {
 	 *
 	 * @return
 	 */
-	public abstract Vector<MapSource> getAllLayerMapSources();
+	public abstract List<MapSource> getAllLayerMapSources();
 
-	public abstract Vector<MapSource> getEnabledOrderedMapSources();
+	public abstract List<MapSource> getEnabledOrderedMapSources();
 
 	public abstract MapSource getDefaultMapSource();
 
 	public abstract MapSource getSourceByName(String name);
 
-	public abstract Vector<MapSource> getDisabledMapSources();
+	public abstract List<MapSource> getDisabledMapSources();
 
 	/**
 	 * All means all visible map sources to the user plus all layers of multi-layer
@@ -56,7 +56,7 @@ public abstract class MapSourcesManager {
 	 *
 	 * @return
 	 */
-	public abstract Vector<MapSource> getAllAvailableMapSources();
+	public abstract List<MapSource> getAllAvailableMapSources();
 
 	public void reloadMapSources() {
 

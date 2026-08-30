@@ -53,7 +53,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Vector;
 import java.util.concurrent.TimeUnit;
 
 import static mobac.gui.MainGUI.LEFT_PANEL_MIN_SIZE;
@@ -143,10 +142,10 @@ public class Settings {
 	public String gpxFileChooserDir = "";
 	@XmlElementWrapper(name = "mapSourcesDisabled")
 	@XmlElement(name = "mapSource")
-	public Vector<String> mapSourcesDisabled = new Vector<>();
+	public List<String> mapSourcesDisabled = new ArrayList<>();
 	@XmlElementWrapper(name = "mapSourcesEnabled")
 	@XmlElement(name = "mapSource")
-	public Vector<String> mapSourcesEnabled = new Vector<>();
+	public List<String> mapSourcesEnabled = new ArrayList<>();
 	public transient UnitSystem unitSystem = UnitSystem.Metric;
 	public boolean ignoreDlErrors = false;
 	public String elementName;
@@ -506,7 +505,7 @@ public class Settings {
 
 		@XmlElementWrapper(name = "collapsedPanels")
 		@XmlElement(name = "collapsedPanel")
-		public Vector<String> collapsedPanels = new Vector<>();
+		public List<String> collapsedPanels = new ArrayList<>();
 	}
 
 	public static class MapSourcesUpdate {

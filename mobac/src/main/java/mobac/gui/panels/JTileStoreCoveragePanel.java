@@ -21,12 +21,14 @@ import mobac.gui.mapview.PreviewMap;
 import mobac.gui.mapview.controller.JMapController;
 import mobac.gui.mapview.interfaces.MapEventListener;
 import mobac.gui.mapview.layer.TileStoreCoverageLayer;
+import mobac.gui.models.MobacComboBoxModel;
 import mobac.mapsources.AbstractMultiLayerMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.model.MercatorPixelCoordinate;
 import mobac.utilities.GBC;
 import mobac.utilities.I18nUtils;
 
+import javax.swing.ComboBoxModel;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -34,6 +36,8 @@ import javax.swing.JLabel;
 import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.List;
+import java.util.stream.IntStream;
 
 public class JTileStoreCoveragePanel extends JCollapsiblePanel implements MapEventListener, ActionListener {
 
@@ -104,24 +108,20 @@ public class JTileStoreCoveragePanel extends JCollapsiblePanel implements MapEve
 		if (selZoom == null) {
 			selZoom = 8;
 		}
-		int zoomLevels = Math.max(0, newMapSource.getMaxZoom() - newMapSource.getMinZoom() + 1);
-		Integer[] items = new Integer[zoomLevels];
-		int zoom = newMapSource.getMinZoom();
-		for (int i = 0; i < items.length; i++) {
-			items[i] = zoom++;
-		}
-		zoomCombo.setModel(new DefaultComboBoxModel<>(items));
+		List<Integer> zoomLevels = IntStream.rangeClosed(newMapSource.getMinZoom(), newMapSource.getMaxZoom()).boxed()
+				.toList();
+		zoomCombo.setModel(new MobacComboBoxModel<>(zoomLevels));
 		zoomCombo.setMaximumRowCount(10);
 		zoomCombo.setSelectedItem(selZoom);
-		MapSource[] layers;
+		ComboBoxModel<MapSource> layersModel;
 		if (newMapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
-			layers = multiLayerMapSource.getLayerMapSources();
+			layersModel = new DefaultComboBoxModel<>(multiLayerMapSource.getLayerMapSources());
 			layerSelector.setEnabled(true);
 		} else {
-			layers = new MapSource[]{newMapSource};
+			layersModel = new DefaultComboBoxModel<>(new MapSource[]{newMapSource});
 			layerSelector.setEnabled(false);
 		}
-		layerSelector.setModel(new DefaultComboBoxModel<>(layers));
+		layerSelector.setModel(layersModel);
 		layerSelector.setSelectedIndex(0);
 	}
 

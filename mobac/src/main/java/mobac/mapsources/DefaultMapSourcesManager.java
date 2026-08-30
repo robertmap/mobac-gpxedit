@@ -35,11 +35,12 @@ import org.slf4j.LoggerFactory;
 import javax.swing.JOptionPane;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.TreeSet;
-import java.util.Vector;
 
 public class DefaultMapSourcesManager extends MapSourcesManager {
 
@@ -165,18 +166,18 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	}
 
 	@Override
-	public Vector<MapSource> getAllAvailableMapSources() {
-		return new Vector<>(allMapSources.values());
+	public List<MapSource> getAllAvailableMapSources() {
+		return new ArrayList<>(allMapSources.values());
 	}
 
 	@Override
-	public Vector<MapSource> getAllMapSources() {
-		return new Vector<>(allMapSources.values());
+	public List<MapSource> getAllMapSources() {
+		return new ArrayList<>(allMapSources.values());
 	}
 
 	@Override
-	public Vector<MapSource> getAllLayerMapSources() {
-		Vector<MapSource> all = getAllMapSources();
+	public List<MapSource> getAllLayerMapSources() {
+		List<MapSource> all = getAllMapSources();
 		TreeSet<MapSource> uniqueSources = new TreeSet<>(Comparator.comparing(MapSource::getName));
 		for (MapSource ms : all) {
 			if (ms instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
@@ -187,14 +188,14 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 				uniqueSources.add(ms);
 			}
 		}
-		return new Vector<>(uniqueSources);
+		return new ArrayList<>(uniqueSources);
 	}
 
 	@Override
-	public Vector<MapSource> getEnabledOrderedMapSources() {
-		Vector<MapSource> mapSources = new Vector<>(allMapSources.size());
+	public List<MapSource> getEnabledOrderedMapSources() {
+		List<MapSource> mapSources = new ArrayList<>(allMapSources.size());
 
-		Vector<String> enabledMapSources = Settings.getInstance().mapSourcesEnabled;
+		List<String> enabledMapSources = Settings.getInstance().mapSourcesEnabled;
 		TreeSet<String> notEnabledMapSources = new TreeSet<>(allMapSources.keySet());
 		enabledMapSources.forEach(notEnabledMapSources::remove);
 		for (String mapSourceName : enabledMapSources) {
@@ -219,9 +220,9 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	}
 
 	@Override
-	public Vector<MapSource> getDisabledMapSources() {
-		Vector<String> disabledMapSources = Settings.getInstance().mapSourcesDisabled;
-		Vector<MapSource> mapSources = new Vector<>(disabledMapSources.size());
+	public List<MapSource> getDisabledMapSources() {
+		List<String> disabledMapSources = Settings.getInstance().mapSourcesDisabled;
+		List<MapSource> mapSources = new ArrayList<>(disabledMapSources.size());
 		for (String mapSourceName : disabledMapSources) {
 			MapSource ms = getSourceByName(mapSourceName);
 			if (ms != null) {

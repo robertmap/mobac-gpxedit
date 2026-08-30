@@ -20,7 +20,8 @@ import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 import java.awt.Point;
 import java.awt.Polygon;
-import java.util.Vector;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Required {@link XmlAdapter} implementation for serializing a {@link Polygon}
@@ -29,7 +30,7 @@ public class PolygonAdapter extends XmlAdapter<PolygonType, Polygon> {
 
 	@Override
 	public PolygonType marshal(Polygon polygon) {
-		Vector<Point> points = new Vector<>(polygon.npoints);
+		List<Point> points = new ArrayList<>(polygon.npoints);
 		for (int i = 0; i < polygon.npoints; i++) {
 			Point p = new Point(polygon.xpoints[i], polygon.ypoints[i]);
 			points.add(p);

@@ -42,8 +42,9 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.io.Serial;
 import java.util.Enumeration;
-import java.util.Vector;
+import java.util.List;
 
 /**
  * @author Maksym "elmuSSo" Kondej
@@ -52,18 +53,19 @@ import java.util.Vector;
  *         a JTree structure
  */
 public class JMapSourceTree extends JTree {
+	// private final Logger log = LoggerFactory.getLogger(JMapSourceTree.class);
 
 	// Specifying a class which will determine if a node is a folder
 	static final Class<String> folderClass = String.class;
-	// private final Logger log = LoggerFactory.getLogger(JMapSourceTree.class);
+	@Serial
 	private static final long serialVersionUID = 1L;
 	private static final Color mapSourceInTreeHighlightColor = new Color(230, 245, 255);
 	private final ComparableTreeNode rootNode = new ComparableTreeNode("Maps sources root");
 	private final DefaultTreeModel treeModel = new DefaultTreeModel(rootNode);
-	private Vector<MapSource> mapSources;
+	private List<MapSource> mapSources;
 	private MapSource selectedMapSource, previouslySelectedMapSource;
 
-	public JMapSourceTree(Vector<MapSource> enabledOrderedMapSources) {
+	public JMapSourceTree(List<MapSource> enabledOrderedMapSources) {
 		super();
 		// Setting a cell renderer which will provide proper icons behavior
 		setCellRenderer(new CustomIconRenderer());
@@ -148,7 +150,7 @@ public class JMapSourceTree extends JTree {
 	 * @param enabledOrderedMapSources
 	 *            - list of all MapSources that must be put into a tree.
 	 */
-	public void initialize(Vector<MapSource> enabledOrderedMapSources) {
+	public void initialize(List<MapSource> enabledOrderedMapSources) {
 		mapSources = enabledOrderedMapSources;
 		resetTree();
 		generateTreeModel();
@@ -384,7 +386,7 @@ public class JMapSourceTree extends JTree {
 	 * Selects a next MapSource from internal list of MapSources
 	 */
 	public boolean selectNextMapSource() {
-		if (mapSources.lastElement().equals(selectedMapSource)) {
+		if (mapSources.getLast().equals(selectedMapSource)) {
 			return false;
 		} else {
 			int indexOfSelectedMapSource = mapSources.indexOf(selectedMapSource);
@@ -396,7 +398,7 @@ public class JMapSourceTree extends JTree {
 	 * Selects a previous MapSource from internal list of MapSources
 	 */
 	public boolean selectPreviousMapSource() {
-		if (mapSources.firstElement().equals(selectedMapSource)) {
+		if (mapSources.getFirst().equals(selectedMapSource)) {
 			return false;
 		} else {
 			int indexOfSelectedMapSource = mapSources.indexOf(selectedMapSource);
@@ -454,6 +456,9 @@ public class JMapSourceTree extends JTree {
 			return "";
 		}
 		TreePath curPath = getPathForLocation(event.getX(), event.getY());
+		if (curPath == null) {
+			return null;
+		}
 		Object lastPathComponent = curPath.getLastPathComponent();
 		if (lastPathComponent == null) {
 			return null;
@@ -470,6 +475,7 @@ public class JMapSourceTree extends JTree {
 	 * CustomIconRenderer was created to manage icons within a tree
 	 */
 	static class CustomIconRenderer extends DefaultTreeCellRenderer {
+		@Serial
 		private static final long serialVersionUID = 1L;
 
 		private final ImageIcon multiLayerIcon;
@@ -534,6 +540,7 @@ public class JMapSourceTree extends JTree {
 	 * alphabetic order and placing folder nodes above other types of nodes.
 	 */
 	static class ComparableTreeNode extends DefaultMutableTreeNode implements Comparable<DefaultMutableTreeNode> {
+		@Serial
 		private static final long serialVersionUID = 1L;
 
 		public ComparableTreeNode(MapSource mapSource) {

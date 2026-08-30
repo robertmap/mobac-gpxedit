@@ -20,39 +20,38 @@ import mobac.utilities.I18nUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Vector;
+import javax.swing.ComboBoxModel;
+import javax.swing.DefaultComboBoxModel;
+import java.util.List;
 
 public class JTileSizeCombo extends JIntCombo {
 
 	public static final int MIN = 50;
 	public static final int MAX = 8192;
 	private static final long serialVersionUID = 1L;
-	private static final Vector<Integer> TILE_SIZE_VALUES;
-
-	static Integer DEFAULT;
+	private static final Integer DEFAULT = 256;
+	private static final ComboBoxModel<Integer> TILE_SIZE_VALUES = getTileSizeValues();
 
 	private static final Logger log = LoggerFactory.getLogger(JTileSizeCombo.class);
 
-	static {
-		DEFAULT = 256;
-		TILE_SIZE_VALUES = new Vector<>();
-		TILE_SIZE_VALUES.addElement(64);
-		TILE_SIZE_VALUES.addElement(128);
-		TILE_SIZE_VALUES.addElement(DEFAULT);
-		TILE_SIZE_VALUES.addElement(512);
-		TILE_SIZE_VALUES.addElement(768);
-		TILE_SIZE_VALUES.addElement(1024);
-		TILE_SIZE_VALUES.addElement(1536);
-		for (int i = 2048; i <= MAX; i += 1024) {
-			TILE_SIZE_VALUES.addElement(i);
+	private static ComboBoxModel<Integer> getTileSizeValues() {
+		DefaultComboBoxModel<Integer> tileSizeValues = new DefaultComboBoxModel<>();
+
+		for (Integer value : List.of(64, 128, DEFAULT, 512, 768, 1024, 1536, 2048, 3072, 4096, 5120, 6144, 7168,
+				8192)) {
+			tileSizeValues.addElement(value);
 		}
+		for (int i = 2048; i <= MAX; i += 1024) {
+			tileSizeValues.addElement(i);
+		}
+		return tileSizeValues;
 	}
 
 	public JTileSizeCombo() {
 		super(TILE_SIZE_VALUES, DEFAULT);
 		setEditable(true);
 		setEditor(new Editor());
-		setMaximumRowCount(TILE_SIZE_VALUES.size());
+		setMaximumRowCount(TILE_SIZE_VALUES.getSize());
 		setSelectedItem(DEFAULT);
 	}
 

@@ -21,7 +21,8 @@ import mobac.mapsources.impl.LocalhostTestSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.model.TileImageType;
 
-import java.util.Vector;
+import java.util.Collections;
+import java.util.List;
 
 public class TestMapSourcesManager extends MapSourcesManager {
 
@@ -44,14 +45,12 @@ public class TestMapSourcesManager extends MapSourcesManager {
 	}
 
 	@Override
-	public Vector<MapSource> getAllMapSources() {
-		Vector<MapSource> v = new Vector<>(1);
-		v.add(theMapSource);
-		return v;
+	public List<MapSource> getAllMapSources() {
+		return List.of(theMapSource);
 	}
 
 	@Override
-	public Vector<MapSource> getAllLayerMapSources() {
+	public List<MapSource> getAllLayerMapSources() {
 		return getAllMapSources();
 	}
 
@@ -61,13 +60,13 @@ public class TestMapSourcesManager extends MapSourcesManager {
 	}
 
 	@Override
-	public Vector<MapSource> getEnabledOrderedMapSources() {
+	public List<MapSource> getEnabledOrderedMapSources() {
 		return getAllMapSources();
 	}
 
 	@Override
-	public Vector<MapSource> getDisabledMapSources() {
-		return new Vector<>();
+	public List<MapSource> getDisabledMapSources() {
+		return Collections.emptyList();
 	}
 
 	@Override
@@ -81,7 +80,7 @@ public class TestMapSourcesManager extends MapSourcesManager {
 	}
 
 	@Override
-	public Vector<MapSource> getAllAvailableMapSources() {
+	public List<MapSource> getAllAvailableMapSources() {
 		return getAllMapSources();
 	}
 

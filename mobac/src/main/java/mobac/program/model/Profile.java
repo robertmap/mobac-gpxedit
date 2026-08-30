@@ -35,10 +35,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
-import java.util.Vector;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -56,7 +57,7 @@ public class Profile implements Comparable<Profile> {
 			.compile(PROFILE_FILENAME_PREFIX + "(" + PROFILE_NAME_REGEX + ").xml");
 	public static final Profile DEFAULT = new Profile();
 	private static final Logger log = LoggerFactory.getLogger(Profile.class);
-	private static final Vector<Profile> profiles = new Vector<>();
+	private static final List<Profile> profiles = new ArrayList<>();
 
 	private final File file;
 	private final String name;
@@ -109,7 +110,7 @@ public class Profile implements Comparable<Profile> {
 	/**
 	 * Profiles management method
 	 */
-	public static Vector<Profile> getProfiles() {
+	public static List<Profile> getProfiles() {
 		updateProfiles();
 		return profiles;
 	}

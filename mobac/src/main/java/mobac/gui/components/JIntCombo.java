@@ -20,10 +20,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.swing.ComboBoxEditor;
+import javax.swing.ComboBoxModel;
 import javax.swing.JComboBox;
 import java.awt.Component;
 import java.awt.event.ActionListener;
-import java.util.Vector;
 
 public class JIntCombo extends JComboBox<Integer> {
 
@@ -34,14 +34,14 @@ public class JIntCombo extends JComboBox<Integer> {
 	protected JIntField editorComponent;
 	protected final Integer defaultValue;
 
-	public JIntCombo(Vector<Integer> values, Integer defaultValue) {
+	public JIntCombo(ComboBoxModel<Integer> values, Integer defaultValue) {
 		super(values);
 		this.defaultValue = defaultValue;
 
 		createEditorComponent();
 		setEditable(true);
 		setEditor(new Editor());
-		setMaximumRowCount(values.size());
+		setMaximumRowCount(values.getSize());
 		setSelectedItem(defaultValue);
 	}
 

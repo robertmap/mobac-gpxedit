@@ -88,7 +88,7 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.Vector;
+import java.util.stream.Collectors;
 
 public class SettingsGUI extends JDialog {
 	private static final long serialVersionUID = -5227934684609357198L;
@@ -716,18 +716,10 @@ public class SettingsGUI extends JDialog {
 
 		s.applyProxySettings();
 
-		Vector<String> disabledMaps = new Vector<>();
-		for (MapSource ms : disabledMapSourcesModel.getVector()) {
-			disabledMaps.add(ms.getName());
-		}
-		s.mapSourcesDisabled = disabledMaps;
-
-		Vector<String> enabledMaps = new Vector<>();
-		for (MapSource ms : enabledMapSourcesModel.getVector()) {
-			enabledMaps.add(ms.getName());
-		}
-		s.mapSourcesEnabled = enabledMaps;
-
+		s.mapSourcesDisabled = disabledMapSourcesModel.getMapSourcesList().stream().map(MapSource::getName)
+				.collect(Collectors.toCollection(ArrayList::new));
+		s.mapSourcesEnabled = enabledMapSourcesModel.getMapSourcesList().stream().map(MapSource::getName)
+				.collect(Collectors.toCollection(ArrayList::new));
 		s.ignoreDlErrors = ignoreDlErrors.isSelected();
 
 		paperAtlas.applySettings(s);

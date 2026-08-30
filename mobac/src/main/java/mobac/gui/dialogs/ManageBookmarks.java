@@ -17,6 +17,7 @@
 package mobac.gui.dialogs;
 
 import mobac.gui.MainGUI;
+import mobac.gui.models.MobacListModel;
 import mobac.program.model.Bookmark;
 import mobac.program.model.Settings;
 import mobac.utilities.GBC;
@@ -59,10 +60,7 @@ public class ManageBookmarks extends JDialog implements ListSelectionListener, A
 		deleteButton = new JButton(I18nUtils.localizedStringForKey("dlg_mgn_bookmark_delete"));
 		deleteButton.addActionListener(this);
 
-		bookmarksModel = new DefaultListModel<>();
-		for (Bookmark b : Settings.getInstance().placeBookmarks) {
-			bookmarksModel.addElement(b);
-		}
+		bookmarksModel = new MobacListModel<>(Settings.getInstance().placeBookmarks);
 		bookmarks = new JList<>(bookmarksModel);
 		bookmarks.setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 		bookmarks.addListSelectionListener(this);

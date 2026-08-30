@@ -21,13 +21,13 @@ import mobac.program.interfaces.MapSource;
 import javax.swing.AbstractListModel;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Vector;
+import java.util.List;
 
 public class MapSourcesListModel extends AbstractListModel<MapSource> {
 
 	final ArrayList<MapSource> mapSources;
 
-	public MapSourcesListModel(Vector<MapSource> source) {
+	public MapSourcesListModel(List<MapSource> source) {
 		this.mapSources = new ArrayList<>(source);
 	}
 
@@ -39,8 +39,8 @@ public class MapSourcesListModel extends AbstractListModel<MapSource> {
 		return mapSources.size();
 	}
 
-	public Vector<MapSource> getVector() {
-		return new Vector<>(mapSources);
+	public List<MapSource> getMapSourcesList() {
+		return new ArrayList<>(mapSources);
 	}
 
 	public MapSource removeElement(int index) {

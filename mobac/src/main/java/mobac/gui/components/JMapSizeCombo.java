@@ -19,39 +19,40 @@ package mobac.gui.components;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.swing.ComboBoxModel;
+import javax.swing.DefaultComboBoxModel;
 import java.awt.Color;
-import java.util.Vector;
 
 public class JMapSizeCombo extends JIntCombo {
 
 	public static final int MIN = 10;
 	public static final int MAX = Integer.MAX_VALUE;
-	static final Vector<Integer> MAP_SIZE_VALUES;
-	static final Integer DEFAULT;
+	static final ComboBoxModel<Integer> MAP_SIZE_VALUES = getMapSizeValues();
+	static final Integer DEFAULT = 32767;
 	private static final long serialVersionUID = 1L;
 	private static final Logger log = LoggerFactory.getLogger(JMapSizeCombo.class);
 
-	static {
-		// Sizes from 1024 to 32768
-		MAP_SIZE_VALUES = new Vector<>(11);
-		MAP_SIZE_VALUES.addElement(128000);
-		MAP_SIZE_VALUES.addElement(1048575);
-		MAP_SIZE_VALUES.addElement(65536);
-		MAP_SIZE_VALUES.addElement(DEFAULT = 32767);
-		MAP_SIZE_VALUES.addElement(30000);
-		MAP_SIZE_VALUES.addElement(25000);
-		MAP_SIZE_VALUES.addElement(20000);
-		MAP_SIZE_VALUES.addElement(15000);
-		MAP_SIZE_VALUES.addElement(10000);
-		MAP_SIZE_VALUES.addElement(2048);
-		MAP_SIZE_VALUES.addElement(1024);
+	private static ComboBoxModel<Integer> getMapSizeValues() {
+		DefaultComboBoxModel<Integer> values = new DefaultComboBoxModel<>();
+		values.addElement(128000);
+		values.addElement(1048575);
+		values.addElement(65536);
+		values.addElement(DEFAULT);
+		values.addElement(30000);
+		values.addElement(25000);
+		values.addElement(20000);
+		values.addElement(15000);
+		values.addElement(10000);
+		values.addElement(2048);
+		values.addElement(1024);
+		return values;
 	}
 
 	public JMapSizeCombo() {
 		super(MAP_SIZE_VALUES, DEFAULT);
 		setEditable(true);
 		setEditor(new Editor());
-		setMaximumRowCount(MAP_SIZE_VALUES.size());
+		setMaximumRowCount(MAP_SIZE_VALUES.getSize());
 		setSelectedItem(DEFAULT);
 	}
 
