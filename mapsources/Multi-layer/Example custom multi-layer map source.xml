@@ -20,7 +20,7 @@ top of the OSM Mapnik layer.
     	    transparent regions. Otherwise the map sources before will not be visible.   
     	-->
         <customMapSource>
-            <name>Custom OSM Mapnik</name>
+            <name>Custom OSM Mapnik layer</name>
             <minZoom>0</minZoom>
             <maxZoom>18</maxZoom>
             <tileUpdate>None</tileUpdate>
@@ -28,7 +28,7 @@ top of the OSM Mapnik layer.
             
         </customMapSource>
         <customMapSource>
-            <name>Custom transparent hillshade</name>
+            <name>Custom transparent hillshade layer</name>
             <minZoom>8</minZoom>
             <maxZoom>18</maxZoom>
             <tileUpdate>None</tileUpdate>

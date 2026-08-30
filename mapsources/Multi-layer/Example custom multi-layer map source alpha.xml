@@ -28,7 +28,7 @@ opacity alpha value.
             <name>OSMPublicTransport</name>
         </mapSource>
         <mapSource>
-            <name>HikebikemapTiles</name>
+            <name>Debug</name>
         </mapSource>
     </layers>
 </customMultiLayerMapSource>
