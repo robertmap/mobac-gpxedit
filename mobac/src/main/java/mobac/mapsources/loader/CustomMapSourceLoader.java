@@ -138,6 +138,7 @@ public class CustomMapSourceLoader {
 					log.warn("A problem occurred while loading \"{}\": tileType is null - "
 							+ "some atlas formats will produce an error!", f.getName());
 				}
+				MapSourceLoaderUtils.testMapSourceName(customMapSource.getName());
 				mapSourcesManager.addMapSource(customMapSource);
 			} catch (UnmarshalException e) {
 				// those errors are already handled by the EventHandler in

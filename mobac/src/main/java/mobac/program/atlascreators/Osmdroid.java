@@ -25,7 +25,6 @@ import mobac.program.interfaces.AtlasInterface;
 import mobac.program.interfaces.MapInterface;
 import mobac.program.model.Settings;
 import mobac.utilities.Utilities;
-import mobac.utilities.file.FileSecurity;
 import mobac.utilities.stream.ZipStoreOutputStream;
 
 import java.io.File;
@@ -74,13 +73,11 @@ public class Osmdroid extends OSMTracker {
 	@Override
 	public void initializeMap(MapInterface map, TileProvider mapTileProvider) {
 		super.initializeMap(map, mapTileProvider);
-		String mapSourceName = map.getMapSource().getName();
-		if ("TilesAtHome".equals(mapSourceName)) {
+		currentMapStoreName = map.getMapSource().getName();
+		if (currentMapStoreName.equals("TilesAtHome")) {
 			currentMapStoreName = "Osmarender";
-		} else if ("OSM Cycle Map".equals(mapSourceName)) {
+		} else if (currentMapStoreName.equals("OSM Cycle Map")) {
 			currentMapStoreName = "CycleMap";
-		} else {
-			currentMapStoreName = FileSecurity.sanitizeMapSourceName(mapSourceName);
 		}
 	}
 

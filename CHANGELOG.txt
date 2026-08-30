@@ -23,13 +23,15 @@
  ~ Changed the tile download HTTP client from Java HttpUrlConnection to Apache
      Commons HttpClient 5.6 to improve reusing of HTTP connections. This
      improves speed and stability.
+ ~ Custom XML map sources: validate map source names for disallowed characters.
+     This prevents security problems for atlas formats that use the map source
+     name for file names or directory names.
+ + Custom XML map sources can have a <displayName> entry to specify a
+     display name for the map source that is different from the map source name.
+     Display names are not limited regarding allowed characters and can contain
+     spaces and special characters.
  ! Fix problem with shown WGS labels in paper atlas format. This was caused by
      defect calculation in the central Coordinate conversion code.
- ~ Atlas format that use map source names for file names or directory names now
-     sanitize the map source name to prevent security problems.
-     Affected atlas formats: OSMTracker tile storage, Osmdroid ZIP, GPS Sports
-     Tracker, Mobile Trail Explorer, Mobile Trail Explorer Cache, Run.GPS Atlas
-     (cache key)
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using

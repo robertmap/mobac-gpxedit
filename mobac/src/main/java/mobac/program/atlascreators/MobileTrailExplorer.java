@@ -26,7 +26,6 @@ import mobac.program.interfaces.MapSource;
 import mobac.program.model.TileImageFormat;
 import mobac.program.model.TileImageType;
 import mobac.utilities.Utilities;
-import mobac.utilities.file.FileSecurity;
 
 import javax.imageio.ImageIO;
 import java.io.File;
@@ -56,7 +55,7 @@ public class MobileTrailExplorer extends AtlasCreator {
 	@Override
 	public void initializeMap(MapInterface map, TileProvider mapTileProvider) {
 		super.initializeMap(map, mapTileProvider);
-		String mapName = FileSecurity.sanitizeMapSourceName(map.getMapSource().getName());
+		String mapName = map.getMapSource().getName().replace(" ", "_");
 		mapDir = new File(atlasDir, mapName);
 		mapZoomDir = new File(mapDir, Integer.toString(map.getZoom()));
 	}

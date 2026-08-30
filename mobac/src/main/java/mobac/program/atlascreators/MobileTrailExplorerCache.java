@@ -28,7 +28,6 @@ import mobac.program.interfaces.MapSource;
 import mobac.program.model.TileImageFormat;
 import mobac.program.model.TileImageType;
 import mobac.utilities.Utilities;
-import mobac.utilities.file.FileSecurity;
 
 import javax.imageio.ImageIO;
 import java.io.BufferedOutputStream;
@@ -94,7 +93,7 @@ public class MobileTrailExplorerCache extends AtlasCreator {
 	protected void createTiles() throws InterruptedException, MapCreationException {
 		atlasProgress.initMapCreation((xMax - xMin + 1) * (yMax - yMin + 1));
 		ImageIO.setUseCache(false);
-		String mapName = FileSecurity.sanitizeMapSourceName(map.getMapSource().getName());
+		String mapName = map.getMapSource().getName().replace(" ", "_");
 
 		for (int x = xMin; x <= xMax; x++) {
 			for (int y = yMin; y <= yMax; y++) {

@@ -27,7 +27,6 @@ import mobac.program.interfaces.MapInterface;
 import mobac.program.interfaces.MapSource;
 import mobac.program.model.TileImageParameters.Name;
 import mobac.utilities.Utilities;
-import mobac.utilities.file.FileSecurity;
 
 import javax.imageio.ImageIO;
 import java.io.File;
@@ -61,8 +60,7 @@ public class OSMTracker extends AtlasCreator {
 	@Override
 	public void initializeMap(MapInterface map, TileProvider mapTileProvider) {
 		super.initializeMap(map, mapTileProvider);
-		String sanitizedMapSourceName = FileSecurity.sanitizeMapSourceName(map.getMapSource().getName());
-		mapDir = new File(atlasDir, sanitizedMapSourceName);
+		mapDir = new File(atlasDir, map.getMapSource().getName());
 		tileType = mapSource.getTileImageType().getFileExt();
 		if (parameters != null) {
 			mapDlTileProvider = new ConvertedRawTileProvider(mapDlTileProvider, parameters.getFormat());

@@ -66,6 +66,9 @@ public class CustomLocalTileSQliteMapSource implements FileBasedMapSource {
 	@XmlElement(nillable = false, defaultValue = "CustomLocalSQLite")
 	private String name = "CustomLocalSQLite";
 
+	@XmlElement()
+	private String displayName;
+
 	private int minZoom = PreviewMap.MIN_ZOOM;
 
 	private int maxZoom = PreviewMap.MAX_ZOOM;
@@ -271,6 +274,9 @@ public class CustomLocalTileSQliteMapSource implements FileBasedMapSource {
 
 	@Override
 	public String toString() {
+		if (displayName != null) {
+			return displayName;
+		}
 		return name;
 	}
 

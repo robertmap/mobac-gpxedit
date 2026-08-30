@@ -27,7 +27,6 @@ import mobac.utilities.GUIExceptionHandler;
 import mobac.utilities.I18nUtils;
 import mobac.utilities.Utilities;
 import mobac.utilities.file.FileExtFilter;
-import mobac.utilities.file.FileSecurity;
 import mobac.utilities.file.NamePatternFileFilter;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
@@ -159,10 +158,10 @@ public class EnvironmentSetup {
 			EastNorthCoordinate min = new EastNorthCoordinate(40.541982, -73.699036);
 			Layer layer = new Layer(atlas, "Sample New York");
 			MapSource ms = MapSourcesManager.getInstance().getDefaultMapSource();
+			Profile p = new Profile(ms.getName() + " New York");
 			if (ms == null) {
 				return;
 			}
-			Profile p = new Profile(FileSecurity.sanitizeMapSourceName(ms.getName()) + " New York");
 			layer.addMapsAutocut("New York 16", ms, max, min, 16, null, 32000);
 			layer.addMapsAutocut("New York 14", ms, max, min, 14, null, 32000);
 			atlas.addLayer(layer);
