@@ -34,6 +34,13 @@
      to avoid conflicts.
  ! Fix problem with shown WGS labels in paper atlas format. This was caused by
      defect calculation in the central Coordinate conversion code.
+ + MBtiles atlas format: added setting.xml option to disable MBTiles strict
+     only one map on the same zoom level rule (error message "Only one map per
+     zoom level allowed"). This is an expert option that has to be enabled
+     directly in settings.xml by adding the following entry:
+     <mbtilesTolerateMultipleMapsPerZoom>true</mbtilesTolerateMultipleMapsPerZoom>
+     Patch provided by Michael Bechtold.
+
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using

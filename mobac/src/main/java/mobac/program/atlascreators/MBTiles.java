@@ -23,6 +23,7 @@ import mobac.program.interfaces.LayerInterface;
 import mobac.program.interfaces.MapInterface;
 import mobac.program.interfaces.MapSource;
 import mobac.program.interfaces.MapSpace;
+import mobac.program.model.Settings;
 import mobac.program.model.TileImageParameters;
 import mobac.program.model.TileImageType;
 
@@ -53,6 +54,13 @@ public class MBTiles extends RMapsSQLite {
 
 	private boolean initialized = false;
 
+	/**
+	 * Cached at {@link #testAtlas()} time from
+	 * {@link Settings#mbtilesTolerateMultipleMapsPerZoom}. See that field's javadoc
+	 * for the strict/tolerant trade-off.
+	 */
+	private boolean tolerant;
+
 	private double boundsBottom;
 	private double boundsTop;
 	private double boundsLeft;
@@ -71,13 +79,14 @@ public class MBTiles extends RMapsSQLite {
 
 	@Override
 	protected void testAtlas() throws AtlasTestException {
+		tolerant = Settings.getInstance().mbtilesTolerateMultipleMapsPerZoom;
 		EnumSet<TileImageType> allowed = EnumSet.of(TileImageType.JPG, TileImageType.PNG);
 		// Test of output format - only jpg xor png is allowed
 		TileImageType tit = null;
 		Set<Integer> zoomSet = new TreeSet<>();
 		for (LayerInterface layer : atlas) {
 			for (MapInterface map : layer) {
-				if (!zoomSet.add(map.getZoom())) {
+				if (!tolerant && !zoomSet.add(map.getZoom())) {
 					throw new AtlasTestException(
 							String.format("Map source format incompatible - multiple maps exists for zoom level %d. "
 									+ "Only one map per zoom level allowed", map.getZoom()),
@@ -131,10 +140,21 @@ public class MBTiles extends RMapsSQLite {
 			stat.executeUpdate(TABLE_METADATA);
 			stat.executeUpdate(INDEX_METADATA);
 		}
-		boundsBottom = Double.NEGATIVE_INFINITY;
-		boundsTop = Double.POSITIVE_INFINITY;
-		boundsLeft = Double.NEGATIVE_INFINITY;
-		boundsRight = Double.POSITIVE_INFINITY;
+		if (tolerant) {
+			// Union seed: start each bound at the value any real coordinate will beat, so
+			// the first map's extent becomes the running bounding box, subsequently grown
+			// by every further map -- sane even when multiple maps share a zoom level.
+			boundsBottom = Double.POSITIVE_INFINITY;
+			boundsTop = Double.NEGATIVE_INFINITY;
+			boundsLeft = Double.POSITIVE_INFINITY;
+			boundsRight = Double.NEGATIVE_INFINITY;
+		} else {
+			// Stock MOBAC >=2.3.3 behaviour: intersection seed.
+			boundsBottom = Double.NEGATIVE_INFINITY;
+			boundsTop = Double.POSITIVE_INFINITY;
+			boundsLeft = Double.NEGATIVE_INFINITY;
+			boundsRight = Double.POSITIVE_INFINITY;
+		}
 		minZoom = Integer.MAX_VALUE;
 		maxZoom = 0;
 	}
@@ -147,10 +167,19 @@ public class MBTiles extends RMapsSQLite {
 		double lat1 = ms.cYToLat(map.getMinTileCoordinate().y, zoom);
 		double lat2 = ms.cYToLat(map.getMaxTileCoordinate().y, zoom);
 
-		boundsBottom = Math.max(boundsBottom, Math.min(lat1, lat2));
-		boundsTop = Math.min(boundsTop, Math.max(lat1, lat2));
-		boundsLeft = Math.max(boundsLeft, Math.min(lon1, lon2));
-		boundsRight = Math.min(boundsRight, Math.max(lon1, lon2));
+		if (tolerant) {
+			// Union across all maps -- see Settings#mbtilesTolerateMultipleMapsPerZoom.
+			boundsBottom = Math.min(boundsBottom, Math.min(lat1, lat2));
+			boundsTop = Math.max(boundsTop, Math.max(lat1, lat2));
+			boundsLeft = Math.min(boundsLeft, Math.min(lon1, lon2));
+			boundsRight = Math.max(boundsRight, Math.max(lon1, lon2));
+		} else {
+			// Stock MOBAC >=2.3.3 behaviour: running intersection.
+			boundsBottom = Math.max(boundsBottom, Math.min(lat1, lat2));
+			boundsTop = Math.min(boundsTop, Math.max(lat1, lat2));
+			boundsLeft = Math.max(boundsLeft, Math.min(lon1, lon2));
+			boundsRight = Math.min(boundsRight, Math.max(lon1, lon2));
+		}
 
 		minZoom = Math.min(minZoom, map.getZoom());
 		maxZoom = Math.max(maxZoom, map.getZoom());

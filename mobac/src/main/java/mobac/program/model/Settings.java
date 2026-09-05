@@ -148,6 +148,27 @@ public class Settings {
 	public List<String> mapSourcesEnabled = new ArrayList<>();
 	public transient UnitSystem unitSystem = UnitSystem.Metric;
 	public boolean ignoreDlErrors = false;
+	/**
+	 * Controls whether {@link mobac.program.atlascreators.MBTiles} rejects an atlas
+	 * containing more than one map for the same zoom level.
+	 * <p>
+	 * Default (strict, {@code false}): reproduces MOBAC's stock &gt;=2.3.3 behavior
+	 * exactly -- reject with "Only one map per zoom level allowed", and compute the
+	 * MBTiles "bounds" metadata field as the running intersection of every map's
+	 * extent, matching a literal reading of the MBTiles 1.3 spec ("must define an
+	 * area covered by ALL zoom levels").
+	 * </p>
+	 * <p>
+	 * Opt-in (tolerant, {@code true}): allow multiple maps per zoom level (restores
+	 * MOBAC &lt;=2.3.1 behavior), and compute "bounds" as the union of every map's
+	 * extent instead, so the field remains a sane, non-empty bounding rectangle
+	 * covering the whole atlas. This is a deliberate trade-off against a strict
+	 * spec reading -- see sourceforge.net/p/mobac/forum/general/thread/6599836848/
+	 * for the background discussion (Michael Bechtold / r_x / Laurent Grenet, Nov
+	 * 2024) before changing the default for anyone but yourself.
+	 * </p>
+	 */
+	public boolean mbtilesTolerateMultipleMapsPerZoom = false;
 	public String elementName;
 	public String localeLanguage;
 	@XmlElement(defaultValue = "")
@@ -213,8 +234,8 @@ public class Settings {
 		Marshaller m = context.createMarshaller();
 		m.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
 
-		// First we write to a buffer and if that works be write the buffer
-		// to disk. Direct writing to file may result in an defect xml file
+		// First we write to a buffer and if that works be written the buffer
+		// to disk. Direct writing to file may result in a defect XML file
 		// in case of an error
 		StringWriter sw = new StringWriter(4096);
 		m.marshal(getInstance(), sw);
