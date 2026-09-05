@@ -170,12 +170,19 @@ public class MapsforgeMapSource extends AbstractMapSource
 			}
 		}
 		labelInfoCache.purge();
+
+		// renderThemeFuture must exist before MapDataStoreLabelStore is built (it needs it),
+		// so this is moved ahead of the label store / renderer setup below.
 		renderThemeFuture = new RenderThemeFuture(graphicFactory, xmlRenderTheme, displayModel);
 		renderThemeFuture.run();
 		if (useLabelLayer) {
+			// Order-independent: recomputes label candidates for a tile's neighborhood
+			// directly from mapDataStore + theme on every call, so it gives the same
+			// result regardless of which worker thread rendered which tile first.
 			labelStore = new MapDataStoreLabelStore(multiMapDataStore, renderThemeFuture, textScale, displayModel,
 					graphicFactory);
 		} else if (labelStore instanceof TileBasedLabelStore) {
+			// Original MOBAC behavior: incremental, tile-render-order-dependent label store.
 			labelStore.clear();
 		} else {
 			labelStore = new MyTileBasedLabelStore(10000);
@@ -183,10 +190,6 @@ public class MapsforgeMapSource extends AbstractMapSource
 		hillsRenderConfig = buildHillsRenderConfig(graphicFactory);
 		renderer = new DatabaseRenderer(multiMapDataStore, graphicFactory, labelInfoCache, labelStore, true, true,
 				hillsRenderConfig);
-		// new Thread(renderThemeFuture).start();
-		// renderThemeFuture = new RenderThemeFuture(graphicFactory, xmlRenderTheme,
-		// displayModel);
-		// renderThemeFuture.run();
 	}
 
 	protected void loadExternalRenderTheme(File xmlRenderThemeFile) throws FileNotFoundException {
