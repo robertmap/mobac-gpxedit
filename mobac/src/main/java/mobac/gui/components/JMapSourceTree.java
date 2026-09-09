@@ -89,9 +89,9 @@ public class JMapSourceTree extends JTree {
 	 * @return found child, or null if child was not found
 	 */
 	private static ComparableTreeNode getChildByUserObject(ComparableTreeNode parentNode, String nodeName) {
-		Enumeration<TreeNode> childsOfParent = parentNode.breadthFirstEnumeration();
-		while (childsOfParent.hasMoreElements()) {
-			ComparableTreeNode child = (ComparableTreeNode) childsOfParent.nextElement();
+		Enumeration<TreeNode> childrenOfParent = parentNode.breadthFirstEnumeration();
+		while (childrenOfParent.hasMoreElements()) {
+			ComparableTreeNode child = (ComparableTreeNode) childrenOfParent.nextElement();
 			if (child.getUserObject().equals(nodeName)) {
 				return child;
 			}
@@ -160,7 +160,7 @@ public class JMapSourceTree extends JTree {
 	}
 
 	/**
-	 * This method will take a MapSource and will analyzed it's folder path to check
+	 * This method will take a MapSource and will analyze its folder path to check
 	 * if there is no need to put it into any folders/subfolders structure.
 	 *
 	 * @param mapSource
@@ -176,7 +176,7 @@ public class JMapSourceTree extends JTree {
 		if (folderPath != null) {
 			for (String folderPathElementName : folderPath) {
 
-				ComparableTreeNode folderPathElement = null;
+				ComparableTreeNode folderPathElement;
 				ComparableTreeNode childFound = getChildByUserObject(parent, folderPathElementName);
 
 				if (childFound != null) {
@@ -240,7 +240,7 @@ public class JMapSourceTree extends JTree {
 	}
 
 	/**
-	 * This method searches for a TreePath of a requested MapSouce
+	 * This method searches for a TreePath of a requested MapSource
 	 *
 	 * @param mapSource
 	 *            - analyzed mapSource object
@@ -261,8 +261,8 @@ public class JMapSourceTree extends JTree {
 	/**
 	 * This method is a main gateway for selecting a mapSource, it should be used by
 	 * other functions. Firstly it searches for a requested MapSource and if it will
-	 * find it, it will mark it internally as selected and then it will be passed to
-	 * be selected in a graphical tree.
+	 * find it, it will mark it internally as selected, and then it will be passed
+	 * to be selected in a graphical tree.
 	 *
 	 * @param mapSourceToSelect
 	 *            - MapSource that will be internally marked as selected
@@ -352,7 +352,7 @@ public class JMapSourceTree extends JTree {
 	 * Selects a next MapSource from internal list of MapSources
 	 */
 	public boolean selectNextMapSource() {
-		if (mapSources.getLast().equals(selectedMapSource)) {
+		if (mapSources.get(mapSources.size() - 1).equals(selectedMapSource)) {
 			return false;
 		} else {
 			int indexOfSelectedMapSource = mapSources.indexOf(selectedMapSource);
@@ -364,7 +364,7 @@ public class JMapSourceTree extends JTree {
 	 * Selects a previous MapSource from internal list of MapSources
 	 */
 	public boolean selectPreviousMapSource() {
-		if (mapSources.getFirst().equals(selectedMapSource)) {
+		if (mapSources.get(0).equals(selectedMapSource)) {
 			return false;
 		} else {
 			int indexOfSelectedMapSource = mapSources.indexOf(selectedMapSource);
@@ -376,7 +376,7 @@ public class JMapSourceTree extends JTree {
 	 * Selects a first MapSource from internal list of MapSources. Because internal
 	 * list is not in the same order as nodes in tree, user gets a random (from his
 	 * point of view) MapSource. Perhaps, this method should ask user what MapSource
-	 * he want to pick, or maybe automatically select a closest sibling of the
+	 * he wants to pick, or maybe automatically select the closest sibling of the
 	 * previously selected MapSource?
 	 */
 	public boolean selectFirstMapSource() {
@@ -411,7 +411,9 @@ public class JMapSourceTree extends JTree {
 		boolean isInside = false;
 		if (treePathForXY != null) {
 			Rectangle pathBounds = this.getPathBounds(treePathForXY);
-			isInside = pathBounds.contains(eventPoint);
+			if (pathBounds != null) {
+				isInside = pathBounds.contains(eventPoint);
+			}
 		}
 		return isInside;
 	}
@@ -487,8 +489,8 @@ public class JMapSourceTree extends JTree {
 
 			Object treeNodeObject = ((DefaultMutableTreeNode) value).getUserObject();
 
-			// Giving a appropriate icon to each category of MapSource (taken from node's
-			// userObject)
+			// Giving an appropriate icon to each category of MapSource
+			// (taken from node's userObject)
 			if (treeNodeObject instanceof DebugMapSource) {
 				setIcon(debugIcon);
 			} else if (treeNodeObject instanceof MapsforgeMapSource) {
@@ -525,8 +527,8 @@ public class JMapSourceTree extends JTree {
 
 		@Override
 		public int compareTo(DefaultMutableTreeNode treeNode) {
-			Class<? extends Object> thisObjectClass = this.getUserObject().getClass();
-			Class<? extends Object> comparedObjectClass = treeNode.getUserObject().getClass();
+			Class<?> thisObjectClass = this.getUserObject().getClass();
+			Class<?> comparedObjectClass = treeNode.getUserObject().getClass();
 
 			// This rule will always put "folders" above MapSources.
 			if (thisObjectClass.equals(folderClass) != comparedObjectClass.equals(folderClass)) {

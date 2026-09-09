@@ -41,7 +41,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.TreeSet;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class DefaultMapSourcesManager extends MapSourcesManager {
 
@@ -57,15 +56,6 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	 * map sources
 	 */
 	private final HashMap<String, MapSource> allAvailableMapSources = new HashMap<>(50);
-
-	/**
-	 * Maps map(displayName to mapSource) for all map sources. This is used to
-	 * detect duplicate display names and to show the display name in the map source
-	 * selection dialog
-	 */
-	private final HashMap<String, MapSource> displayNameToMap = new HashMap<>(50);
-
-	private final AtomicInteger mapSourceRenameCounter = new AtomicInteger();
 
 	public DefaultMapSourcesManager() {
 		// Check for user specific configuration of mapsources directory
@@ -187,26 +177,6 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 			return;
 		}
 		allAvailableMapSources.put(mapSourceName, mapSource);
-		String mapSourceDisplayName = mapSource.getDisplayName();
-		if (mapSourceDisplayName == null) {
-			mapSourceDisplayName = mapSourceName;
-		}
-		MapSource displayNameCollision = displayNameToMap.get(mapSourceDisplayName);
-		if (displayNameCollision != null && mapSource != displayNameCollision) {
-			String append;
-			if (mapSource.getLoaderInfo() != null) {
-				append = mapSource.getLoaderInfo().getSourceFile().getName();
-			} else {
-				append = String.valueOf(mapSourceRenameCounter.getAndIncrement());
-			}
-			mapSourceDisplayName = String.format("%s (%s)", mapSourceDisplayName, append);
-			while (displayNameToMap.containsKey(mapSourceDisplayName)) {
-				append = String.valueOf(mapSourceRenameCounter.getAndIncrement());
-				mapSourceDisplayName = String.format("%s (%s)", mapSourceDisplayName, append);
-			}
-			mapSource.setDisplayName(mapSourceDisplayName);
-		}
-		displayNameToMap.put(mapSourceDisplayName, mapSource);
 	}
 
 	@Override
@@ -295,8 +265,6 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	public void reloadMapSources() {
 		allMapSources.clear();
 		allAvailableMapSources.clear();
-		displayNameToMap.clear();
-		mapSourceRenameCounter.set(0);
 		loadMapSources();
 	}
 }

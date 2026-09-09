@@ -171,8 +171,8 @@ public class MapsforgeMapSource extends AbstractMapSource
 		}
 		labelInfoCache.purge();
 
-		// renderThemeFuture must exist before MapDataStoreLabelStore is built (it needs it),
-		// so this is moved ahead of the label store / renderer setup below.
+		// renderThemeFuture must exist before MapDataStoreLabelStore is built (it needs
+		// it), so this is moved ahead of the label store / renderer setup below.
 		renderThemeFuture = new RenderThemeFuture(graphicFactory, xmlRenderTheme, displayModel);
 		renderThemeFuture.run();
 		if (useLabelLayer) {
@@ -182,7 +182,8 @@ public class MapsforgeMapSource extends AbstractMapSource
 			labelStore = new MapDataStoreLabelStore(multiMapDataStore, renderThemeFuture, textScale, displayModel,
 					graphicFactory);
 		} else if (labelStore instanceof TileBasedLabelStore) {
-			// Original MOBAC behavior: incremental, tile-render-order-dependent label store.
+			// Original MOBAC behavior: incremental, tile-render-order-dependent label
+			// store.
 			labelStore.clear();
 		} else {
 			labelStore = new MyTileBasedLabelStore(10000);
