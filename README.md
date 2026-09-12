@@ -400,13 +400,13 @@ Do not select **Recreate/adjust map tiles**.
 
 Maximum Zoomlevel of Sports Tracker is 17, default is 13.
 
-Copy the created atlas (the whole folder) into the following folder of youre phone (depending on the version of [Sports Tracker(ST)](http://https://www.sports-tracker.com)):
+Copy the created atlas (the whole folder) into the following folder of your phone (depending on the version of [Sports Tracker(ST)](http://https://www.sports-tracker.com)):
 
 *   Sports Tracker 1.76: `E:\system\data\Maps\Street\`
 *   Sports Tracker 2.x: `E:\system\data\Maps\Street\`
 *   Sports Tracker 3.x: `E:\system\data\STMaps\Street\`
 
-For changing the zoom level inside Storts Tracker press 5 to zoom in and 0 to zoom out.
+For changing the zoom level inside Sports Tracker press 5 to zoom in and 0 to zoom out.
 
 ### Touratech QV
 
@@ -748,7 +748,7 @@ Example file for download: [Example BeanShell map source.bsh](https://sourceforg
 
 ### Custom Map Pack
 
-Developing a custom map pack requires at least basic Java skills. Therefore the description on how to develop a custom map pack is only part of the source code release of MOBAC. You can get the source code of MOBAC by using the latest src release available in the [files section at Sourceforge](https://sourceforge.net/projects/mobac/files/Mobile%20Atlas%20Creator/) or you can get it directly from the [Subversion code repository](https://sourceforge.net/p/mobac/code/HEAD/tree/) using the latest trunk version.
+Developing a custom map pack requires at least basic Java skills. Therefore, the description on how to develop a custom map pack is only part of the source code release of MOBAC. You can get the source code of MOBAC by using the latest src release available in the [files section at Sourceforge](https://sourceforge.net/projects/mobac/files/Mobile%20Atlas%20Creator/) or you can get it directly from the [Subversion code repository](https://sourceforge.net/p/mobac/code/HEAD/tree/) using the latest trunk version.
 
 ### Mapsforge vector maps
 
