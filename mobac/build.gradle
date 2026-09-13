@@ -1,3 +1,4 @@
+import java.text.SimpleDateFormat
 
 plugins {
     id 'java-library'
@@ -42,14 +43,15 @@ dependencies {
 }
 processResources {
     doLast {
+        def rootGit = rootProject.ext
         def targetDir = new File(sourceSets.main.output.resourcesDir, "mobac")
         targetDir.mkdirs()
         def props = new Properties()
-        props.setProperty("mobac.gitBranchName", rootProject.gitBranchName)
-        props.setProperty("mobac.gitCommitHash", rootProject.gitCommitHash)
-        props.setProperty("mobac.gitCommitFullHash", rootProject.gitCommitFullHash)
-        props.setProperty("mobac.gitCommitTime", rootProject.gitCommitTime)
-        props.setProperty("mobac.version", rootProject.version.toString())
+        props.setProperty("mobac.gitBranchName", (String) rootGit.gitBranchName)
+        props.setProperty("mobac.gitCommitHash", (String) rootGit.gitCommitHash)
+        props.setProperty("mobac.gitCommitFullHash", (String) rootGit.gitCommitFullHash)
+        props.setProperty("mobac.gitCommitTime", (String) rootGit.gitCommitTime)
+        props.setProperty("mobac.version", String.valueOf(rootProject.version))
         new File(targetDir, "mobac-rev.properties").withWriter { props.store(it, null) }
     }
 }
@@ -57,12 +59,13 @@ jar {
     println("GIT branch $gitBranchName commit $gitCommitHash")
 
     manifest {
+        def rootGit = rootProject.ext
         attributes 'Main-Class': application.mainClass
-        attributes 'Version': project.rootProject.version
-        attributes "GitBranch": providers.gradleProperty("gitBranchName")
-        attributes "GitCommitHash": providers.gradleProperty("gitCommitFullHash")
-        attributes "GitCommitTime": providers.gradleProperty("gitCommitTime")
-        attributes 'Build-Timestamp': new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ").format(new Date())
+        attributes 'Version': String.valueOf(project.rootProject.version)
+        attributes "GitBranch": rootGit.gitBranchName
+        attributes "GitCommitHash": rootGit.gitCommitFullHash
+        attributes "GitCommitTime": rootGit.gitCommitTime
+        attributes 'Build-Timestamp': new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ").format(new Date())
 
         // This entry is required by jaxb-runtime to work properly on Java 16+ - otherwise you will encounter
         // java.lang.NullPointerException: Cannot invoke "java.lang.reflect.Method.invoke(Object, Object[])" because
@@ -97,7 +100,7 @@ launch4j {
     productName = "Mobile Atlas Creator"
     fileDescription = "Mobile Atlas Creator Windows Launcher"
     // only take the number+dot part at the beginning
-    version = project.rootProject.version.toString().replaceAll('^([0-9\\.]+).*', '$1')
+    version = project.rootProject.version.toString().replaceAll('^([0-9.]+).*', '$1')
     textVersion = project.rootProject.version.toString()
     copyright = "MOBAC developers"
     companyName = ""

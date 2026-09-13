@@ -11,14 +11,15 @@ subprojects {
     }
 
     jar {
+        def rootGit = rootProject.ext
         archiveFileName = "mp-${project.name}.jar"
         manifest {
             attributes "MapPackVersion": "1"
             attributes "MapPackName": "${project.name}"
             attributes "MapPackBuild-Date": new Date().toString()
-            attributes "GitBranch": rootProject.gitBranchName
-            attributes "GitCommitHash": rootProject.gitCommitHash
-            attributes "GitCommitTime": rootProject.gitCommitTime
+            attributes "GitBranch": rootGit.gitBranchName
+            attributes "GitCommitHash": rootGit.gitCommitFullHash
+            attributes "GitCommitTime": rootGit.gitCommitTime
         }
         doLast {
             def keystore = file("${rootProject.projectDir}/keys/keystore.jks")

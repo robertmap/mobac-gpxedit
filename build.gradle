@@ -32,10 +32,10 @@ try {
 
 println("GIT branch $gitBranchName commit $gitCommitHash on ${gitCommitTime}")
 
-project.ext.gitBranchName = gitBranchName
-project.ext.gitCommitHash = gitCommitHash
-project.ext.gitCommitFullHash = gitCommitFullHash
-project.ext.gitCommitTime = gitCommitTime
+ext.gitBranchName = gitBranchName
+ext.gitCommitHash = gitCommitHash
+ext.gitCommitFullHash = gitCommitFullHash
+ext.gitCommitTime = gitCommitTime
 
 
 allprojects {
