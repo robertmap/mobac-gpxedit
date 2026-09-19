@@ -23,6 +23,7 @@ import mobac.gui.MainGUI;
 import mobac.gui.actions.OpenInWebbrowser;
 import mobac.gui.components.JDirectoryChooser;
 import mobac.gui.components.JMapSizeCombo;
+import mobac.gui.components.JMapSourceTree;
 import mobac.gui.components.JTimeSlider;
 import mobac.mapsources.DefaultMapSourcesManager;
 import mobac.mapsources.MapSourcesManager;
@@ -81,6 +82,7 @@ import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
@@ -301,13 +303,13 @@ public class SettingsGUI extends JDialog {
 							}
 							command.add(currentJar.getPath());
 
-							LOG.debug("restarting MOBAC using the following command: \n\t"
-									+ Arrays.toString(command.toArray()));
+							LOG.debug("restarting MOBAC using the following command: \n\t{}",
+									Arrays.toString(command.toArray()));
 							final ProcessBuilder builder = new ProcessBuilder(command);
 							builder.start();
 						}
 					} catch (Exception ex) {
-
+						// ignore
 					}
 					System.exit(0);
 				}
@@ -361,6 +363,22 @@ public class SettingsGUI extends JDialog {
 		tab.add(Box.createVerticalGlue(), GBC.eol().fill(GBC.VERTICAL));
 	}
 
+	private JList<MapSource> createMapSourceTooltipList(MapSourcesListModel model) {
+		return new JList<>(model) {
+			@Override
+			public String getToolTipText(MouseEvent event) {
+				int index = locationToIndex(event.getPoint());
+				if (index >= 0 && index < getModel().getSize()) {
+					MapSource mapSource = getModel().getElementAt(index);
+					if (mapSource != null) {
+						return JMapSourceTree.generateMapSourceTooltip(mapSource);
+					}
+				}
+				return null;
+			}
+		};
+	}
+
 	private void addMapSourceManagerPanel() {
 		LOG.trace("addMapSourceManagerPanel");
 		JPanel tab = createNewTab(I18nUtils.localizedStringForKey("set_mapsrc_mgr_title"));
@@ -408,14 +426,14 @@ public class SettingsGUI extends JDialog {
 		MapSourcesManager msManager = MapSourcesManager.getInstance();
 
 		enabledMapSourcesModel = new MapSourcesListModel(msManager.getEnabledOrderedMapSources());
-		enabledMapSources = new JList<>(enabledMapSourcesModel);
+		enabledMapSources = createMapSourceTooltipList(enabledMapSourcesModel);
 		JScrollPane leftScrollPane = new JScrollPane(enabledMapSources, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		leftPanel.add(leftScrollPane, BorderLayout.CENTER);
 
 		disabledMapSourcesModel = new MapSourcesListModel(msManager.getDisabledMapSources());
 		disabledMapSourcesModel.sort();
-		disabledMapSources = new JList<>(disabledMapSourcesModel);
+		disabledMapSources = createMapSourceTooltipList(disabledMapSourcesModel);
 		JScrollPane rightScrollPane = new JScrollPane(disabledMapSources, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		rightPanel.add(rightScrollPane, BorderLayout.CENTER);
