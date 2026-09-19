@@ -146,4 +146,10 @@ public class DebugTransparentLocalMapSource implements MapSource, FileBasedMapSo
 	public void setDisplayName(String displayName) {
 		// ignore
 	}
+
+	@Override
+	public String toString() {
+		String displayName = getDisplayName();
+		return displayName != null ? displayName : getName();
+	}
 }

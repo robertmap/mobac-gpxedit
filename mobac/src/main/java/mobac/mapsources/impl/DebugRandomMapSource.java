@@ -145,4 +145,10 @@ public class DebugRandomMapSource implements MapSource {
 	public void setDisplayName(String displayName) {
 		// ignore
 	}
+
+	@Override
+	public String toString() {
+		String displayName = getDisplayName();
+		return displayName != null ? displayName : getName();
+	}
 }
