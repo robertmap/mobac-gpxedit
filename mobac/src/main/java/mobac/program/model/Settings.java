@@ -30,8 +30,8 @@ import mobac.gui.actions.GpxLoad;
 import mobac.gui.panels.JCoordinatesPanel;
 import mobac.program.DirectoryManager;
 import mobac.program.ProgramInfo;
+import mobac.program.download.MobacPooledHttpClientManager;
 import mobac.utilities.I18nUtils;
-import mobac.utilities.Utilities;
 import mobac.utilities.stream.ThrottledInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,13 +46,12 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.StringWriter;
 import java.io.Writer;
-import java.net.Authenticator;
-import java.net.PasswordAuthentication;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import static mobac.gui.MainGUI.LEFT_PANEL_MIN_SIZE;
@@ -64,8 +63,6 @@ public class Settings {
 
 	public static final File FILE = new File(DirectoryManager.userSettingsDir, "settings.xml");
 	private static final Logger log = LoggerFactory.getLogger(Settings.class);
-	private static final String SYSTEM_PROXY_HOST = System.getProperty("http.proxyHost");
-	private static final String SYSTEM_PROXY_PORT = System.getProperty("http.proxyPort");
 
 	private static long SETTINGS_LAST_MODIFIED = 0;
 	private static Settings instance = new Settings();
@@ -124,7 +121,6 @@ public class Settings {
 	 * expiration time
 	 */
 	public long tileDefaultExpirationTime = TimeUnit.DAYS.toMillis(28);
-	public String googleLanguage = "en";
 	public String osmHikingTicket = "";
 	/**
 	 * Development mode enabled/disabled
@@ -383,52 +379,7 @@ public class Settings {
 	}
 
 	public void applyProxySettings() {
-		boolean useSystemProxies = false;
-		String newProxyHost = null;
-		String newProxyPort = null;
-		Authenticator newAuthenticator = null;
-		switch (proxyType) {
-			case SYSTEM :
-				log.info("Applying proxy configuration: system settings");
-				useSystemProxies = true;
-				break;
-			case APP_SETTINGS :
-				if (SYSTEM_PROXY_HOST != null && SYSTEM_PROXY_PORT != null) {
-					newProxyHost = SYSTEM_PROXY_HOST;
-					newProxyPort = SYSTEM_PROXY_PORT;
-					log.info("Applying app settings proxy configuration: host={} port={}", newProxyHost, newProxyPort);
-				}
-				break;
-			case CUSTOM :
-				if (customProxyHost != null && customProxyPort != null) {
-					newProxyHost = customProxyHost;
-					newProxyPort = customProxyPort;
-					log.info("Applying custom proxy configuration: host={} port={}", newProxyHost, newProxyPort);
-				}
-				break;
-			case CUSTOM_W_AUTH :
-				if (customProxyHost != null && customProxyPort != null) {
-					newProxyHost = customProxyHost;
-					newProxyPort = customProxyPort;
-					newAuthenticator = new Authenticator() {
-						protected PasswordAuthentication getPasswordAuthentication() {
-							return new PasswordAuthentication(customProxyUserName, customProxyPassword.toCharArray());
-						}
-					};
-					log.info("Applying custom proxy configuration with authentication: host={} port={} user={}",
-							newProxyHost, newProxyPort, customProxyUserName);
-				}
-				break;
-			default :
-				log.warn("Unknown proxy type: {}", proxyType);
-				return;
-		}
-		Utilities.setHttpProxyHost(newProxyHost);
-		Utilities.setHttpProxyPort(newProxyPort);
-		if (newAuthenticator != null) {
-			Authenticator.setDefault(newAuthenticator);
-		}
-		System.setProperty("java.net.useSystemProxies", Boolean.toString(useSystemProxies));
+		MobacPooledHttpClientManager.clearCachedClients();
 	}
 
 	public long getBandwidthLimit() {
@@ -485,11 +436,8 @@ public class Settings {
 	}
 
 	public String getAtlasOutputDirectoryString() {
-		if (directories.atlasOutputDirectory == null) {
-			return "";
-		}
-		return directories.atlasOutputDirectory;
-	}
+        return Objects.requireNonNullElse(directories.atlasOutputDirectory, "");
+    }
 
 	public String getVersion() {
 		return version;

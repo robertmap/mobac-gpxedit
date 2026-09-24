@@ -16,21 +16,30 @@
  ******************************************************************************/
 package mobac.program.download;
 
+import mobac.program.model.ProxyType;
 import mobac.program.model.Settings;
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
+import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
 import org.apache.hc.client5.http.ssl.TlsSocketStrategy;
+import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.pool.PoolConcurrencyPolicy;
 import org.apache.hc.core5.util.TimeValue;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.net.ssl.SSLContext;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
 public final class MobacPooledHttpClientManager {
+	private static final Logger log = LoggerFactory.getLogger(MobacPooledHttpClientManager.class);
 
 	private static final int DEFAULT_TIMEOUT_KEEPALIVE_SECONDS = 30;
 
@@ -61,11 +70,67 @@ public final class MobacPooledHttpClientManager {
 				.build();
 		connectionManager.setMaxTotal(MAX_TOTAL_CONNECTIONS);
 		connectionManager.setDefaultMaxPerRoute(MAX_CONNECTIONS_PER_ROUTE);
-		return HttpClients.custom() //
+
+		HttpClientBuilder builder = HttpClients.custom() //
 				.setConnectionManager(connectionManager) //
 				.disableRedirectHandling() //
 				.evictExpiredConnections() //
 				.evictIdleConnections(TimeValue.ofSeconds(DEFAULT_TIMEOUT_KEEPALIVE_SECONDS))
-				.setUserAgent(Settings.getInstance().getUserAgent()).build();
+				.setUserAgent(Settings.getInstance().getUserAgent());
+
+		configureProxy(builder);
+		return builder.build();
+	}
+
+	private static void configureProxy(HttpClientBuilder builder) {
+		Settings settings = Settings.getInstance();
+		String proxyHost = settings.getCustomProxyHost();
+		String proxyPort = settings.getCustomProxyPort();
+		String proxyUser = settings.getCustomProxyUserName();
+		String proxyPassword = settings.getCustomProxyPassword();
+
+		ProxyType proxyType = settings.getProxyType();
+		switch (proxyType) {
+			case SYSTEM :
+				setProxy(builder, System.getProperty("http.proxyHost"), System.getProperty("http.proxyPort", "80"));
+				break;
+			case APP_SETTINGS :
+				setProxy(builder, System.getProperty("http.proxyHost"), System.getProperty("http.proxyPort"));
+				break;
+			case CUSTOM :
+				setProxy(builder, proxyHost, proxyPort);
+				break;
+			case CUSTOM_W_AUTH :
+				HttpHost httpHost = setProxy(builder, proxyHost, proxyPort);
+				if (httpHost != null) {
+					BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+					credentialsProvider.setCredentials(new AuthScope(httpHost), new UsernamePasswordCredentials(
+							proxyUser, proxyPassword == null ? null : proxyPassword.toCharArray()));
+					builder.setDefaultCredentialsProvider(credentialsProvider);
+				}
+				break;
+			default :
+				break;
+		}
+	}
+
+	private static HttpHost setProxy(HttpClientBuilder builder, String proxyHost, String proxyPort) {
+		if (proxyHost == null || proxyHost.isBlank() || proxyPort == null || proxyPort.isBlank()) {
+			return null;
+		}
+		try {
+			HttpHost httpHost = new HttpHost("http", proxyHost, Integer.parseInt(proxyPort));
+			builder.setProxy(httpHost);
+			return httpHost;
+		} catch (NumberFormatException e) {
+			log.error("Invalid proxy port: {}", proxyPort, e);
+			return null;
+		}
+	}
+
+	public static void clearCachedClients() {
+		synchronized (CLIENTS_BY_SSL_CONTEXT) {
+			CLIENTS_BY_SSL_CONTEXT.clear();
+		}
 	}
 }
