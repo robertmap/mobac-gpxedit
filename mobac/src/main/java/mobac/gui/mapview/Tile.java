@@ -32,9 +32,11 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.LinkedList;
+import java.util.List;
 
 /**
- * Holds one map tile. Additionally the code for loading the tile image and
+ * Holds one map tile. Additionally, the code for loading the tile image and
  * painting it is also included in this class.
  *
  * @author Jan Peter Stotz
@@ -61,13 +63,13 @@ public class Tile {
 
 	protected MapSource mapSource;
 
-	protected int xtile;
-	protected int ytile;
-	protected int zoom;
+	protected final int xtile;
+	protected final int ytile;
+	protected final int zoom;
 	protected BufferedImage image;
 	protected String key;
 	protected TileState tileState = TileState.TS_NEW;
-	protected String errorMessage;
+	protected final List<String> errorMessages = new LinkedList<>();
 
 	/**
 	 * Creates a tile with empty image.
@@ -197,12 +199,12 @@ public class Tile {
 		tileState = TileState.TS_ERROR;
 	}
 
-	public String getErrorMessage() {
-		return errorMessage;
+	public List<String> getErrorMessages() {
+		return errorMessages;
 	}
 
-	public void setErrorMessage(String errorMessage) {
-		this.errorMessage = errorMessage;
+	public void addErrorMessage(String errorMessage) {
+		errorMessages.add(errorMessage);
 	}
 
 	public void loadImage(InputStream input) throws IOException {
@@ -252,15 +254,23 @@ public class Tile {
 		}
 
 		int tileSize = mapSource.getMapSpace().getTileSize();
+		boolean wrongSize = (tileSize != image.getWidth() || tileSize != image.getHeight());
 		g.drawImage(image, x, y, tileSize, tileSize, bgColor, null);
-		if (errorMessage != null) {
+		if (!errorMessages.isEmpty() || wrongSize) {
 			g.setColor(Color.BLACK);
 			int i = 1;
-			for (String line : errorMessage.split("\n")) {
-				for (String linepart : line.split("(?<=\\G.{45})")) {
-					g.drawString(linepart, x + 5, y + (15 * i));
-					i++;
+			for (String message : errorMessages) {
+				for (String line : message.split("\r?\n")) {
+					for (String linePart : line.split("(?<=\\G.{45})")) {
+						g.drawString(linePart, x + 5, y + (15 * i));
+						i++;
+					}
 				}
+			}
+			if (wrongSize) {
+				String msg = "Tile size wrong: " + tileSize + "x" + tileSize + ", but got " + image.getWidth() + "x"
+						+ image.getHeight();
+				g.drawString(msg, x + 5, y + (15 * i));
 			}
 		}
 	}

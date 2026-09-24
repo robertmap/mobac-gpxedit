@@ -232,8 +232,8 @@ public class PreviewMap extends JMapViewer {
 			g.setColor(GRID_COLOR);
 			// g.setStroke(new BasicStroke(4.0f));
 			if (gridSize > 1) {
-				int tilesize = mapSource.getMapSpace().getTileSize();
-				if (gridSize >= tilesize) {
+				int tileSize = mapSource.getMapSpace().getTileSize();
+				if (gridSize >= tileSize) {
 					int off_x = tlc.x < 0 ? -tlc.x : -(tlc.x % gridSize);
 					int off_y = tlc.y < 0 ? -tlc.y : -(tlc.y % gridSize);
 					for (int x = off_x; x <= w; x += gridSize) {
@@ -243,10 +243,10 @@ public class PreviewMap extends JMapViewer {
 						g.drawLine(off_x, y, w, y);
 					}
 				} else {
-					int off_x = (tlc.x < 0) ? tlc.x : tlc.x % tilesize;
-					int off_y = (tlc.y < 0) ? tlc.y : tlc.y % tilesize;
-					for (int x = -off_x; x < w; x += 256) {
-						for (int y = -off_y; y < h; y += 256) {
+					int off_x = (tlc.x < 0) ? tlc.x : tlc.x % tileSize;
+					int off_y = (tlc.y < 0) ? tlc.y : tlc.y % tileSize;
+					for (int x = -off_x; x < w; x += tileSize) {
+						for (int y = -off_y; y < h; y += tileSize) {
 							g.drawImage(gridTile, x, y, null);
 						}
 					}

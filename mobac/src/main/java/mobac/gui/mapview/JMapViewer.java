@@ -367,9 +367,8 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 				l.paint(this, g, zoom, topLeftX, topLeftY, bottomRightX, bottomRightY);
 			}
 		} catch (ConcurrentModificationException e) {
-			// This may happen when multiple GPX files are loaded at once and in the mean
-			// time the map view is
-			// repainted.
+			// This may happen when multiple GPX files are loaded at once and in the
+			// meantime the map view is repainted.
 			SwingUtilities.invokeLater(JMapViewer.this::repaint);
 		}
 

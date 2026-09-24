@@ -38,7 +38,8 @@
      directly in settings.xml by adding the following entry:
      <mbtilesTolerateMultipleMapsPerZoom>true</mbtilesTolerateMultipleMapsPerZoom>
      Patch provided by Michael Bechtold.
-
+ + In case the tile size of a custom map source does not match the size of the
+     downloaded tiles the map preview will print an error message on each tile.
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
