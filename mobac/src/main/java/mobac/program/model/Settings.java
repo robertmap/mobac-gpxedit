@@ -436,8 +436,8 @@ public class Settings {
 	}
 
 	public String getAtlasOutputDirectoryString() {
-        return Objects.requireNonNullElse(directories.atlasOutputDirectory, "");
-    }
+		return Objects.requireNonNullElse(directories.atlasOutputDirectory, "");
+	}
 
 	public String getVersion() {
 		return version;

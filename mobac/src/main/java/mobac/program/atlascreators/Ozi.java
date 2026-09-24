@@ -137,7 +137,7 @@ public class Ozi extends AtlasCreator {
 	protected String prepareMapString(String fileName, double longitudeMin, double longitudeMax, double latitudeMin,
 			double latitudeMax, int width, int height, double mm1b) {
 
-		StringBuffer sbMap = new StringBuffer();
+		StringBuilder sbMap = new StringBuilder();
 
 		sbMap.append("OziExplorer Map Data File Version 2.2\r\n");
 		sbMap.append(fileName + "\r\n");
@@ -222,6 +222,7 @@ public class Ozi extends AtlasCreator {
 					for (int x = xMin; x <= xMax; x++) {
 						checkUserAbort();
 						atlasProgress.incMapCreationProgress();
+						log.info("Loading tile image {}/{}", x, y);
 						BufferedImage tile = mapDlTileProvider.getTileImage(x, y);
 						if (tile != null) {
 							graphics.drawImage(tile, lineX, 0, backgroundColor, null);

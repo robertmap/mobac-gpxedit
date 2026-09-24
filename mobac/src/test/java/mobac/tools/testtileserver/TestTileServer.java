@@ -62,7 +62,7 @@ public class TestTileServer extends Serve {
 		// setting aliases, for an optional file servlet
 		PathTreeDictionary aliases = new PathTreeDictionary();
 		setMappingTable(aliases);
-		// setting properties for the server, and exchangable Acceptors
+		// setting properties for the server, and exchangeable Acceptors
 		Properties properties = new Properties();
 
 		properties.put("port", port);
@@ -150,6 +150,7 @@ public class TestTileServer extends Serve {
 		try {
 			notifyStop();
 		} catch (Exception e) {
+			// ignore
 		}
 		destroyAllServlets();
 	}
