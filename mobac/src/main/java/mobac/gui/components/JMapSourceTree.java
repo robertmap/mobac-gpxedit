@@ -47,6 +47,7 @@ import java.io.File;
 import java.io.Serial;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author Maksym "elmuSSo" Kondej
@@ -89,10 +90,10 @@ public class JMapSourceTree extends JTree {
 	 * @return found child, or null if child was not found
 	 */
 	private static ComparableTreeNode getChildByUserObject(ComparableTreeNode parentNode, String nodeName) {
-		Enumeration<TreeNode> childrenOfParent = parentNode.breadthFirstEnumeration();
+		Enumeration<TreeNode> childrenOfParent = parentNode.children();
 		while (childrenOfParent.hasMoreElements()) {
 			ComparableTreeNode child = (ComparableTreeNode) childrenOfParent.nextElement();
-			if (child.getUserObject().equals(nodeName)) {
+			if (Objects.equals(child.getUserObject(), nodeName)) {
 				return child;
 			}
 		}
