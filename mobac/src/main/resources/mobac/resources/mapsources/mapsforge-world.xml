@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rendertheme version="3">
+	<rule e="way" k="natural" v="coastline" zoom-min="0" zoom-max="20">
+		<line stroke="#6fa0dc" stroke-width="1"/>
+	</rule>
+	<rule e="way" k="highway" v="motorway" zoom-min="6" zoom-max="20">
+		<line stroke="#ffd07a" stroke-width="3"/>
+	</rule>
+	<rule e="way" k="boundary" v="administrative" zoom-min="0" zoom-max="20">
+		<line stroke="#000000" stroke-width="1.25"/>
+	</rule>
+	<rule e="way" k="admin_level" v="2" zoom-min="0" zoom-max="20">
+		<line stroke="#000000" stroke-width="2"/>
+	</rule>
+	<rule e="way" k="admin_level" v="3,4" zoom-min="0" zoom-max="8">
+		<line stroke="#2f2f2f" stroke-width="1.2"/>
+	</rule>
+</rendertheme>

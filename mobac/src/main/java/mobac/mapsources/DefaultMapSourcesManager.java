@@ -76,7 +76,7 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	protected void loadMapSources() {
 		try {
 			boolean devMode = Settings.getInstance().devMode;
-			addMapSource(new MapsforgeMapSource()); // simple world map overview
+			addMapSource(new MapsforgeWorld()); // simple world map overview
 			if (devMode) {
 				addMapSource(new DebugMapSource());
 				addMapSource(new DebugLocalMapSource());

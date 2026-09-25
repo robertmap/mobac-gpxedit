@@ -78,7 +78,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 @SuppressWarnings("CanBeFinal")
-public class MapsforgeMapSource extends AbstractMapSource
+public abstract class MapsforgeMapSource extends AbstractMapSource
 		implements
 			MapSource,
 			FileBasedMapSource,
@@ -86,8 +86,6 @@ public class MapsforgeMapSource extends AbstractMapSource
 			CloneableMapSource {
 
 	private static final Logger LOG = LoggerFactory.getLogger(MapsforgeMapSource.class);
-
-	private static final String name = "MapsforgeWorld";
 
 	static {
 		Parameters.VALIDATE_COORDINATES = false;
@@ -259,10 +257,6 @@ public class MapsforgeMapSource extends AbstractMapSource
 
 	public int getMinZoom() {
 		return 0;
-	}
-
-	public String getName() {
-		return name;
 	}
 
 	public byte[] getTileData(int zoom, int x, int y, LoadMethod loadMethod)
