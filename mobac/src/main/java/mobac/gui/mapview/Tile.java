@@ -254,7 +254,8 @@ public class Tile {
 		}
 
 		int tileSize = mapSource.getMapSpace().getTileSize();
-		boolean wrongSize = (tileSize != image.getWidth() || tileSize != image.getHeight());
+		boolean wrongSize = (image != LOADING_IMAGE) && (image != ERROR_IMAGE)
+				&& (tileSize != image.getWidth() || tileSize != image.getHeight());
 		g.drawImage(image, x, y, tileSize, tileSize, bgColor, null);
 		if (!errorMessages.isEmpty() || wrongSize) {
 			g.setColor(Color.BLACK);
