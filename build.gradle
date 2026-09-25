@@ -1,3 +1,5 @@
+import com.diffplug.spotless.LineEnding
+
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -45,10 +47,6 @@ allprojects {
             url = uri('https://jitpack.io')
             content { includeGroupByRegex "com\\.github\\..*" }
         }
-        // For locally compiled beanshell/bsh3 project:
-        // git clone https://github.com/beanshell/beanshell
-        // cd beanshell && mvn install
-        mavenLocal()
     }
     tasks.withType(JavaCompile) {
         options.encoding = 'UTF-8'
@@ -166,7 +164,7 @@ spotless {
         }
         removeUnusedImports()
         eclipse()
-        lineEndings(com.diffplug.spotless.LineEnding.UNIX)
+        lineEndings(LineEnding.UNIX)
         encoding("UTF-8")
         trimTrailingWhitespace()
         endWithNewline()

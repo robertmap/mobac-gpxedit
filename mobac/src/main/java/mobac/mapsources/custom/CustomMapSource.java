@@ -28,7 +28,6 @@ import mobac.exceptions.UnrecoverableDownloadException;
 import mobac.mapsources.AbstractHttpMapSourceBase;
 import mobac.mapsources.MapSourceTools;
 import mobac.mapsources.mapspace.MapSpaceFactory;
-import mobac.mapsources.mapspace.MercatorPower2MapSpace;
 import mobac.program.download.MobacSSLHelper;
 import mobac.program.download.TileDownLoader;
 import mobac.program.interfaces.MapSourceListener;
