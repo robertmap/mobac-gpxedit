@@ -27,6 +27,7 @@ import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.UnrecoverableDownloadException;
 import mobac.mapsources.AbstractHttpMapSourceBase;
 import mobac.mapsources.MapSourceTools;
+import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.mapsources.mapspace.MercatorPower2MapSpace;
 import mobac.program.download.MobacSSLHelper;
 import mobac.program.download.TileDownLoader;
@@ -80,6 +81,9 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	@XmlElement(required = true)
 	private int maxZoom = 0;
 
+	@XmlElement()
+	private int tileSize = 256;
+
 	@XmlElement(defaultValue = "NONE")
 	private TileUpdate tileUpdate = TileUpdate.None;
 
@@ -102,6 +106,7 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	private SSLContext sslContext = SSL_CONTEXT;
 
 	private MapSourceLoaderInfo loaderInfo = null;
+	private MapSpace mapSpace;
 
 	/**
 	 * Constructor without parameters - required by JAXB
@@ -124,6 +129,7 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 		maxZoom = reloadedMapSource.maxZoom;
 		tileType = reloadedMapSource.tileType;
 		tileUpdate = reloadedMapSource.tileUpdate;
+		tileSize = reloadedMapSource.tileSize;
 		url = reloadedMapSource.url;
 		invertYCoordinate = reloadedMapSource.invertYCoordinate;
 		backgroundColor = reloadedMapSource.backgroundColor;
@@ -139,6 +145,7 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 			// before and after the url or in CDATA sections of custom XML map sources.
 			url = url.trim();
 		}
+		mapSpace = MapSpaceFactory.getInstance(tileSize, true);
 		if (!trustedPublicKeys.isEmpty()) {
 			sslContext = MobacSSLHelper.createSSLContext(trustedPublicKeys);
 		}
@@ -242,7 +249,7 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	}
 
 	public MapSpace getMapSpace() {
-		return MercatorPower2MapSpace.INSTANCE_256;
+		return mapSpace;
 	}
 
 	public Color getBackgroundColor() {

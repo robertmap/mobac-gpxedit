@@ -71,6 +71,7 @@ public class CustomWmsMapSource extends CustomMapSource {
 	private String additionalParameters = "";
 
 	protected void afterUnmarshal(Unmarshaller u, Object parent) {
+		super.afterUnmarshal(u, parent);
 		if (!"1.3.0".equals(version) && !"1.1.1".equals(version)) {
 			log.warn("Unsupported WMS version found in map \"{}\": {}. MOBAC has only been tested "
 					+ "with WMS version 1.1.1 and 1.3.0", getName(), version);

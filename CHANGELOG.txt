@@ -43,7 +43,10 @@
  ! Fixed a problem in the main tree viewer for loaded map sources: when two
      folders of the same name exist in different subdirectories the shown
      structure did not match the actual layout in the file-system
- - Non-working maps "Chartbundle..." removed
+ - Non-working maps "Chartbundle..." removed (service discontinued)
+ + Custom XML map sources: added support for tileSize entry
+ ! Custom XML WMS map sources: fixed initialization problem (e.g. trusted public
+     keys)
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
