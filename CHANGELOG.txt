@@ -43,6 +43,7 @@
  ! Fixed a problem in the main tree viewer for loaded map sources: when two
      folders of the same name exist in different subdirectories the shown
      structure did not match the actual layout in the file-system
+ - Non-working maps "Chartbundle..." removed
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
