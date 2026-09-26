@@ -149,7 +149,7 @@ public class MBTiles extends RMapsSQLite {
 			boundsLeft = Double.POSITIVE_INFINITY;
 			boundsRight = Double.NEGATIVE_INFINITY;
 		} else {
-			// Stock MOBAC >=2.3.3 behaviour: intersection seed.
+			// Stock MOBAC >=2.3.3 behavior: intersection seed.
 			boundsBottom = Double.NEGATIVE_INFINITY;
 			boundsTop = Double.POSITIVE_INFINITY;
 			boundsLeft = Double.NEGATIVE_INFINITY;
@@ -174,7 +174,7 @@ public class MBTiles extends RMapsSQLite {
 			boundsLeft = Math.min(boundsLeft, Math.min(lon1, lon2));
 			boundsRight = Math.max(boundsRight, Math.max(lon1, lon2));
 		} else {
-			// Stock MOBAC >=2.3.3 behaviour: running intersection.
+			// Stock MOBAC >=2.3.3 behavior: running intersection.
 			boundsBottom = Math.max(boundsBottom, Math.min(lat1, lat2));
 			boundsTop = Math.min(boundsTop, Math.max(lat1, lat2));
 			boundsLeft = Math.max(boundsLeft, Math.min(lon1, lon2));
