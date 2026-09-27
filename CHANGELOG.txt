@@ -48,6 +48,7 @@
  ! Custom XML WMS map sources: fixed initialization problem (e.g. trusted public
      keys)
  ~ Mapsforge World: custom mapsforge style implemented
+ ~ MBTiles SQLite: allow map sources with a tile size of 256x256 or 512x512
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using

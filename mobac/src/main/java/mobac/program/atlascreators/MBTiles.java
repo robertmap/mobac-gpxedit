@@ -17,12 +17,12 @@
 package mobac.program.atlascreators;
 
 import mobac.exceptions.AtlasTestException;
-import mobac.mapsources.mapspace.MercatorPower2MapSpace;
 import mobac.program.annotations.AtlasCreatorName;
 import mobac.program.interfaces.LayerInterface;
 import mobac.program.interfaces.MapInterface;
 import mobac.program.interfaces.MapSource;
 import mobac.program.interfaces.MapSpace;
+import mobac.program.interfaces.MapSpace.ProjectionCategory;
 import mobac.program.model.Settings;
 import mobac.program.model.TileImageParameters;
 import mobac.program.model.TileImageType;
@@ -74,7 +74,12 @@ public class MBTiles extends RMapsSQLite {
 
 	@Override
 	public boolean testMapSource(MapSource mapSource) {
-		return MercatorPower2MapSpace.INSTANCE_256.equals(mapSource.getMapSpace());
+		MapSpace mapSpace = mapSource.getMapSpace();
+		int tileSize = mapSpace.getTileSize();
+		ProjectionCategory projectionCategory = mapSpace.getProjectionCategory();
+		boolean correctTileSize = (256 == tileSize || 512 == tileSize);
+		boolean correctProjection = projectionCategory == ProjectionCategory.SPHERE;
+		return correctTileSize && correctProjection;
 	}
 
 	@Override
