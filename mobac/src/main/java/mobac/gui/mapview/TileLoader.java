@@ -87,8 +87,7 @@ public class TileLoader {
 				return;
 			}
 			if (fileTilePainted) {
-				Runnable job = this::loadOrUpdateTile;
-				JobDispatcher.getInstance().addJob(job);
+				JobDispatcher.getInstance().addJob(this::loadOrUpdateTile);
 			} else {
 				loadOrUpdateTile();
 			}

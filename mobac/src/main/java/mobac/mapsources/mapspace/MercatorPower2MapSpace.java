@@ -46,6 +46,8 @@ public class MercatorPower2MapSpace implements MapSpace {
 	public static final double MAX_LAT = 85.05112877980659;
 	public static final double MIN_LAT = -85.05112877980659;
 	public static final MapSpace INSTANCE_256 = new MercatorPower2MapSpace(256);
+	public static final MapSpace INSTANCE_512 = new MercatorPower2MapSpace(512);
+
 	protected final int tileSize;
 	/**
 	 * Pre-computed values for the world size (height respectively width) in the

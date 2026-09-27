@@ -22,7 +22,7 @@ import java.awt.Point;
 
 /**
  * Preparation for supporting map resolutions other than those uses by
- * Google/OpenstreetMap.
+ * Google/OpenStreetMap.
  * <p>
  * {@link MercatorPower2MapSpace} is the only implementation that is currently
  * supported by Mobile Atlas Creator.
