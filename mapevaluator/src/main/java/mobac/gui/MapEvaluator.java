@@ -6,6 +6,7 @@ import mobac.gui.components.LineNumberedPaper;
 import mobac.gui.mapview.LogPreviewMap;
 import mobac.mapsources.MapEvaluatorBeanShellHttpMapSource;
 import mobac.mapsources.MapSourcesManager;
+import mobac.mapsources.MapsforgeWorld;
 import mobac.mapsources.custom.BeanShellHttpMapSource;
 import mobac.mapsources.loader.CustomMapSourceLoader;
 import mobac.program.DirectoryManager;
@@ -62,6 +63,7 @@ public class MapEvaluator extends JFrame {
 	private final LineNumberedPaper mapSourceEditor;
 	private final CustomMapSourceLoader xmlLoader;
 	private final MapSource referenceMapSource;
+	private final MapSource worldMapSource;
 	protected final Logger log;
 	private File chooserDir;
 
@@ -87,6 +89,7 @@ public class MapEvaluator extends JFrame {
 		} else {
 			referenceMapSource = manager.getDefaultMapSource();
 		}
+		worldMapSource = new MapsforgeWorld();
 		previewMap.setMapSource(referenceMapSource);
 
 		chooserDir = DirectoryManager.mapSourcesDir;
@@ -155,6 +158,10 @@ public class MapEvaluator extends JFrame {
 		button = new JButton("Reference", Utilities.loadResourceImageIcon("osm-icon.png"));
 		button.setToolTipText("Switch to reference map source");
 		button.addActionListener((event) -> previewMap.setMapSource(referenceMapSource));
+		toolBar.add(button);
+		button = new JButton("World", Utilities.loadResourceImageIcon("osm-icon.png"));
+		button.setToolTipText("Switch to Mapsforge World map source (overview)");
+		button.addActionListener((event) -> previewMap.setMapSource(worldMapSource));
 		toolBar.add(button);
 		button = new JButton("Toggle tile info", Utilities.loadResourceImageIcon("info-icon.png"));
 		button.setToolTipText("Show/hide tile info");
