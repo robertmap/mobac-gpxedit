@@ -65,6 +65,13 @@ public class MapEvaluator extends JFrame {
 	private final MapSource referenceMapSource;
 	private final MapSource worldMapSource;
 	protected final Logger log;
+	private static final FileNameExtensionFilter MOBAC_CUSTOM_MAP_SOURCE_FILTER = new FileNameExtensionFilter(
+			"MOBAC custom map source", "bsh", "xml");
+	private static final FileNameExtensionFilter BEANSHELL_MAP_SOURCE_FILTER = new FileNameExtensionFilter(
+			"Beanshell map source", "bsh");
+	private static final FileNameExtensionFilter XML_MAP_SOURCE_FILTER = new FileNameExtensionFilter(
+			"Custom XML map source", "xml");
+
 	private File chooserDir;
 
 	private File loadedFile;
@@ -235,15 +242,43 @@ public class MapEvaluator extends JFrame {
 	}
 
 	private void saveMapSource() {
+		final String mapSourceCode = mapSourceEditor.getText();
 		final JFileChooser fc = getMapSourceFileChooser(true);
-		int returnVal = fc.showOpenDialog(MapEvaluator.this);
+		String fileName = fileNameField.getText().trim();
+		if (!fileName.isEmpty()) {
+			fc.setSelectedFile(new File(fileName));
+		} else {
+			String fileExt = detectMapSourceFileExt(mapSourceCode);
+			if (!fileExt.isEmpty()) {
+				if ("bsh".equalsIgnoreCase(fileExt)) {
+					fc.setFileFilter(BEANSHELL_MAP_SOURCE_FILTER);
+				} else if ("xml".equalsIgnoreCase(fileExt)) {
+					fc.setFileFilter(XML_MAP_SOURCE_FILTER);
+				}
+				String defaultFileName = "custom_map_source." + fileExt;
+				File defaultFile = (chooserDir != null)
+						? new File(chooserDir, defaultFileName)
+						: new File(defaultFileName);
+				fc.setSelectedFile(defaultFile);
+			}
+		}
+		int returnVal = fc.showSaveDialog(MapEvaluator.this);
 		if (returnVal != JFileChooser.APPROVE_OPTION) {
 			return;
 		}
-		chooserDir = fc.getSelectedFile().getParentFile();
+
+		File selectedFile = fc.getSelectedFile();
+		String fileExt = detectMapSourceFileExt(mapSourceCode);
+		if (!fileExt.isEmpty() && !selectedFile.getName().toLowerCase().endsWith("." + fileExt)) {
+			selectedFile = new File(selectedFile.getParentFile(), selectedFile.getName() + "." + fileExt);
+		}
+
+		loadedFile = selectedFile;
+		chooserDir = selectedFile.getParentFile();
+		fileNameField.setText(loadedFile.toString());
 		try (BufferedWriter bw = new BufferedWriter(
-				new OutputStreamWriter(new FileOutputStream(fc.getSelectedFile()), StandardCharsets.UTF_8))) {
-			bw.write(mapSourceEditor.getText());
+				new OutputStreamWriter(new FileOutputStream(selectedFile), StandardCharsets.UTF_8))) {
+			bw.write(mapSourceCode);
 		} catch (IOException e) {
 			log.error("", e);
 			JOptionPane.showMessageDialog(MapEvaluator.this, "Error writing code to disk:\n" + e.getMessage(),
@@ -263,11 +298,10 @@ public class MapEvaluator extends JFrame {
 		}
 		fc.setCurrentDirectory(chooserDir);
 		fc.setFileSelectionMode(JFileChooser.FILES_ONLY);
-		FileNameExtensionFilter defaultFilter = new FileNameExtensionFilter("MOBAC custom map source", "bsh", "xml");
-		fc.addChoosableFileFilter(defaultFilter);
-		fc.addChoosableFileFilter(new FileNameExtensionFilter("Beanshell map source", "bsh"));
-		fc.addChoosableFileFilter(new FileNameExtensionFilter("Custom XML map source", "xml"));
-		fc.setFileFilter(defaultFilter);
+		fc.addChoosableFileFilter(MOBAC_CUSTOM_MAP_SOURCE_FILTER);
+		fc.addChoosableFileFilter(BEANSHELL_MAP_SOURCE_FILTER);
+		fc.addChoosableFileFilter(XML_MAP_SOURCE_FILTER);
+		fc.setFileFilter(MOBAC_CUSTOM_MAP_SOURCE_FILTER);
 		return fc;
 	}
 
@@ -296,8 +330,11 @@ public class MapEvaluator extends JFrame {
 				}
 				gui.toFront();
 			} catch (InterruptedException e) {
+				// ignore
 			} finally {
-				gui.workerFinished();
+				if (gui != null) {
+					gui.workerFinished();
+				}
 			}
 		};
 		new Thread(r).start();
@@ -354,6 +391,21 @@ public class MapEvaluator extends JFrame {
 				GUIExceptionHandler.processException(e);
 			}
 		}
+	}
+
+	private String detectMapSourceFileExt(String mapSourceCode) {
+		boolean xml = mapSourceCode.contains("<?xml ");
+		boolean bsh = mapSourceCode.contains(" getTileUrl");
+		if (xml && bsh) {
+			return "";
+		}
+		if (xml) {
+			return "xml";
+		}
+		if (bsh) {
+			return "bsh";
+		}
+		return "";
 	}
 
 	private class MEWindowAdapter extends WindowAdapter {
