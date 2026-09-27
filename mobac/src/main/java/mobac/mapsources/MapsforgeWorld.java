@@ -11,6 +11,7 @@ public class MapsforgeWorld extends MapsforgeMapSource {
 	private static final String DISPLAY_NAME = "Mapsforge World";
 
 	public MapsforgeWorld() {
+		this.displayName = DISPLAY_NAME;
 	}
 
 	@Override
@@ -28,8 +29,4 @@ public class MapsforgeWorld extends MapsforgeMapSource {
 		return NAME;
 	}
 
-	@Override
-	public String getDisplayName() {
-		return DISPLAY_NAME;
-	}
 }
