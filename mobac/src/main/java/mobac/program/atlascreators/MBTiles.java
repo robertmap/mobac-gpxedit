@@ -85,7 +85,7 @@ public class MBTiles extends RMapsSQLite {
 	@Override
 	protected void testAtlas() throws AtlasTestException {
 		tolerant = Settings.getInstance().mbtilesTolerateMultipleMapsPerZoom;
-		EnumSet<TileImageType> allowed = EnumSet.of(TileImageType.JPG, TileImageType.PNG);
+		EnumSet<TileImageType> allowed = EnumSet.of(TileImageType.JPG, TileImageType.PNG, TileImageType.WEBP);
 		// Test of output format - only jpg xor png is allowed
 		TileImageType tit = null;
 		Set<Integer> zoomSet = new TreeSet<>();
@@ -165,7 +165,7 @@ public class MBTiles extends RMapsSQLite {
 	}
 
 	@Override
-	protected void updateTileMetaInfo() throws SQLException {
+	protected void updateTileMetaInfo() {
 		MapSpace ms = map.getMapSource().getMapSpace();
 		double lon1 = ms.cXToLon(map.getMinTileCoordinate().x, zoom);
 		double lon2 = ms.cXToLon(map.getMaxTileCoordinate().x, zoom);

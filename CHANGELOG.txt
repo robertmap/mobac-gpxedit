@@ -49,6 +49,7 @@
      keys)
  ~ Mapsforge World: custom mapsforge style implemented
  ~ MBTiles SQLite: allow map sources with a tile size of 256x256 or 512x512
+ + MBTiles SQLite: allow webp tile images
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
