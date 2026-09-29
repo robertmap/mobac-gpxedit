@@ -12,7 +12,7 @@ plugins {
 }
 
 group = 'mobac.sourceforge.io'
-version = '2.4.0-beta11'
+version = '2.4.0-beta12'
 
 
 def gitBranchName = 'N/A'
