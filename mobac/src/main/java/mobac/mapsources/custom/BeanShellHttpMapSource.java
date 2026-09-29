@@ -200,13 +200,7 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 	public BufferedImage getTileImage(int zoom, int x, int y, LoadMethod loadMethod)
 			throws IOException, TileException, InterruptedException {
 		try {
-			BufferedImage image = super.getTileImage(zoom, x, y, loadMethod);
-			int tileSize = mapSpace.getTileSize();
-			if (image.getHeight() != tileSize || image.getWidth() != tileSize) {
-				log.error("Tile size is wrong: expected {}x{} got {}x{}", tileSize, tileSize, image.getWidth(),
-						image.getHeight());
-			}
-			return image;
+			return super.getTileImage(zoom, x, y, loadMethod);
 		} catch (Exception e) {
 			if (ignoreError) {
 				log.error("getTileImage ignored error: {}", e.toString());
