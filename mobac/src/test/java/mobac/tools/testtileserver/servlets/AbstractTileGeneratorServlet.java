@@ -16,10 +16,10 @@
  ******************************************************************************/
 package mobac.tools.testtileserver.servlets;
 
+import mobac.tools.testtileserver.TestTileServer.TestTileServerConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.awt.Color;
@@ -64,6 +64,10 @@ public abstract class AbstractTileGeneratorServlet extends AbstractTileServlet {
 
 	private static final Font FONT_SMALL = new Font("Sans Serif", Font.BOLD, 12);
 
+	protected AbstractTileGeneratorServlet(TestTileServerConfig config) {
+		super(config);
+	}
+
 	protected BufferedImage generateImage(HttpServletRequest request, boolean transparent) {
 		int imageType = getImageType(request);
 		BufferedImage tile;
@@ -90,8 +94,8 @@ public abstract class AbstractTileGeneratorServlet extends AbstractTileServlet {
 			if (query != null) {
 				url += "?" + query;
 			}
-			log.debug(url);
-			String[] strings = url.split("[\\&\\?]");
+			LOG.debug(url);
+			String[] strings = url.split("[&?]");
 			int y = 40;
 			g2.setFont(FONT_SMALL);
 			for (String s : strings) {
@@ -129,16 +133,17 @@ public abstract class AbstractTileGeneratorServlet extends AbstractTileServlet {
 	protected abstract void generateTile(HttpServletRequest req, HttpServletResponse response) throws IOException;
 
 	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse response) throws ServletException, IOException {
+	protected void doGet(HttpServletRequest req, HttpServletResponse response) throws IOException {
 		try {
 			generateTile(req, response);
 		} catch (Exception e) {
 			LOG.error("Error processing GET request", e);
 			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 			response.setContentType("text/plain");
-			response.getWriter().write("Error processing request: " + e.toString());
+			response.getWriter().write("Error processing request: " + e);
 		} finally {
 			response.flushBuffer();
 		}
 	}
+
 }

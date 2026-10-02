@@ -31,6 +31,7 @@ import mobac.program.model.Profile;
 import mobac.program.model.TileImageType;
 import mobac.program.tilestore.TileStore;
 import mobac.tools.testtileserver.TestTileServer;
+import mobac.tools.testtileserver.TestTileServer.TestTileServerConfig;
 import mobac.tools.testtileserver.servlets.JpgTileGeneratorServlet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,7 +61,8 @@ public abstract class AbstractAtlasCreatorTestCase extends TestCase {
 		// LoggerFactory.getLogger("mobac").setLevel(Level.INFO);
 		TEST_TILE_SERVER = new TestTileServer(18888);
 		// TEST_TILE_SERVER.setTileServlet(new PngFileTileServlet(0));
-		TEST_TILE_SERVER.setTileServlet(new JpgTileGeneratorServlet(90));
+		TestTileServerConfig config = new TestTileServerConfig();
+		TEST_TILE_SERVER.setTileServlet(new JpgTileGeneratorServlet(config, 90));
 		TEST_TILE_SERVER.start();
 		TEST_TILE_SERVER_MANAGER = new TestMapSourcesManager(TEST_TILE_SERVER.getPort(), TileImageType.JPG);
 	}
@@ -75,6 +77,7 @@ public abstract class AbstractAtlasCreatorTestCase extends TestCase {
 		try {
 			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 		} catch (Exception e) {
+			// ignore
 		}
 		TileStore.initialize();
 		testAtlasDir = new File("target/test-atlases");
@@ -123,10 +126,9 @@ public abstract class AbstractAtlasCreatorTestCase extends TestCase {
 	 * @return directory in which the atlas has been created
 	 * @throws AtlasTestException
 	 * @throws InterruptedException
-	 * @throws IOException
 	 */
 	protected File createAtlas(AtlasInterface atlas, AtlasCreator atlasCreator)
-			throws AtlasTestException, InterruptedException, IOException {
+			throws AtlasTestException, InterruptedException {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd_HHmmss_SSSS");
 		File customAtlasDir = new File(testAtlasDir,
 				atlasCreator.getClass().getSimpleName() + "_" + atlas.getName() + "_" + sdf.format(new Date()));

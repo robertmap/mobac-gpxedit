@@ -16,6 +16,7 @@
  ******************************************************************************/
 package mobac.tools.testtileserver.servlets;
 
+import mobac.tools.testtileserver.TestTileServer.TestTileServerConfig;
 import mobac.utilities.imageio.Png4BitWriter;
 
 import javax.servlet.http.HttpServletRequest;
@@ -43,8 +44,8 @@ public class PngTileGeneratorServlet extends AbstractTileGeneratorServlet {
 	 * @param deflaterCompressionLevel
 	 *            one of {@link java.util.zip.Deflater} compression levels
 	 */
-	public PngTileGeneratorServlet(int deflaterCompressionLevel) {
-		super();
+	public PngTileGeneratorServlet(TestTileServerConfig config, int deflaterCompressionLevel) {
+		super(config);
 		this.deflaterCompressionLevel = deflaterCompressionLevel;
 	}
 

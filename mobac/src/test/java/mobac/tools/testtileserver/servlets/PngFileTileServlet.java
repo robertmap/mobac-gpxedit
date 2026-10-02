@@ -16,6 +16,10 @@
  ******************************************************************************/
 package mobac.tools.testtileserver.servlets;
 
+import mobac.tools.testtileserver.TestTileServer.TestTileServerConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -31,12 +35,14 @@ import java.io.OutputStream;
  */
 public class PngFileTileServlet extends AbstractTileServlet {
 
+	private static final Logger LOG = LoggerFactory.getLogger(PngFileTileServlet.class);
+
 	public static final String[] IMAGE_NAMES = {"tile.png", "gradient.png", "cross.png"};
 	private final int imageNum;
 	private byte[] fileContent = null;
 
-	public PngFileTileServlet(int imageNum) {
-		super();
+	public PngFileTileServlet(TestTileServerConfig config, int imageNum) {
+		super(config);
 		this.imageNum = imageNum;
 	}
 
@@ -50,15 +56,14 @@ public class PngFileTileServlet extends AbstractTileServlet {
 				throw new RuntimeException("Resource image not found: " + path);
 			}
 			fileContent = in.readAllBytes();
-			log.info("Static png file {} loaded successfully", image);
+			LOG.info("Static png file {} loaded successfully", image);
 		} catch (IOException e) {
-			log.error(e.getMessage());
+			LOG.error("Error loading static png file {}", image, e);
 		}
 	}
 
 	@Override
-	protected void doGet(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		response.setContentType("image/png");
 		response.setContentLength(fileContent.length);
 		OutputStream out = response.getOutputStream();
