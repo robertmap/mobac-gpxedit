@@ -19,6 +19,7 @@ package mobac.mapsources.impl;
 import mobac.exceptions.UnrecoverableDownloadException;
 import mobac.gui.mapview.PreviewMap;
 import mobac.mapsources.mapspace.MercatorPower2MapSpace;
+import mobac.program.interfaces.DebugMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.interfaces.MapSpace;
@@ -37,7 +38,7 @@ import java.security.SecureRandom;
 /**
  * A {@link FileBasedMapSource} for debugging and testing purposes
  */
-public class DebugRandomMapSource implements MapSource {
+public class DebugRandomMapSource implements MapSource, DebugMapSource {
 
 	BufferedImage image = null;
 	byte[] imageData = null;
@@ -76,7 +77,7 @@ public class DebugRandomMapSource implements MapSource {
 
 	@Override
 	public String getDisplayName() {
-		return "Debug Random";
+		return "Debug 256x256 Random";
 	}
 
 	public byte[] getTileData(int zoom, int x, int y, LoadMethod loadMethod)
@@ -142,13 +143,7 @@ public class DebugRandomMapSource implements MapSource {
 	}
 
 	@Override
-	public void setDisplayName(String displayName) {
-		// ignore
-	}
-
-	@Override
 	public String toString() {
-		String displayName = getDisplayName();
-		return displayName != null ? displayName : getName();
+		return getDisplayName();
 	}
 }

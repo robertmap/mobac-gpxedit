@@ -53,7 +53,7 @@ public class CoordinateDm2Format extends NumberFormat {
 		if (number < 0 && degrees == 0) {
 			toAppendTo.append("-");
 		}
-		toAppendTo.append(degFmt.format(degrees) + " ");
+		toAppendTo.append(degFmt.format(degrees)).append(" ");
 		toAppendTo.append(minFmt.format(minutes));
 		return toAppendTo;
 	}

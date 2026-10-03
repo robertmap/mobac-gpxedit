@@ -70,10 +70,6 @@ public class JMapSourceTreeTests {
 		}
 
 		@Override
-		public void setDisplayName(String displayName) {
-		}
-
-		@Override
 		public byte[] getTileData(int zoom, int x, int y, LoadMethod loadMethod) {
 			return new byte[0];
 		}

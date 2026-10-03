@@ -61,8 +61,8 @@ public class CoordinateDms2Format extends NumberFormat {
 		if (numberOrg < 0 && degrees == 0) {
 			toAppendTo.append("-");
 		}
-		toAppendTo.append(degFmt.format(degrees) + " ");
-		toAppendTo.append(minFmt.format(minutes) + " ");
+		toAppendTo.append(degFmt.format(degrees)).append(" ");
+		toAppendTo.append(minFmt.format(minutes)).append(" ");
 		toAppendTo.append(secFmt.format(seconds));
 		return toAppendTo;
 	}

@@ -19,7 +19,7 @@ package mobac.gui.components;
 
 import mobac.mapsources.AbstractMultiLayerMapSource;
 import mobac.mapsources.MapsforgeMapSource;
-import mobac.mapsources.impl.DebugMapSource;
+import mobac.program.interfaces.DebugMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.HttpMapSource;
 import mobac.program.interfaces.MapSource;

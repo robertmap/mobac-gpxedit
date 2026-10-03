@@ -21,7 +21,7 @@ import mobac.program.interfaces.FileBasedMapSource;
 /**
  * A {@link FileBasedMapSource} for debugging and testing purposes
  */
-public class DebugLocalMapSource extends DebugMapSource implements FileBasedMapSource {
+public class Debug256LocalMapSource extends Debug256MapSource implements FileBasedMapSource {
 
 	public void initialize() {
 	}
@@ -31,12 +31,12 @@ public class DebugLocalMapSource extends DebugMapSource implements FileBasedMapS
 
 	@Override
 	public String getName() {
-		return "DebugLocal";
+		return "Debug256Local";
 	}
 
 	@Override
 	public String getDisplayName() {
-		return "Debug (local)";
+		return "Debug 256x256 (local)";
 	}
 
 }

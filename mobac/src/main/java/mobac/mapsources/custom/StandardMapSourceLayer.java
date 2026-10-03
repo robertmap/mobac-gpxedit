@@ -124,11 +124,6 @@ public class StandardMapSourceLayer implements MapSource, InitializableMapSource
 	}
 
 	@Override
-	public void setDisplayName(String displayName) {
-		// ignore
-	}
-
-	@Override
 	public boolean equals(Object obj) {
 		return mapSource.equals(obj);
 	}

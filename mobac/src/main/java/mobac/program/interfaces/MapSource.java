@@ -70,16 +70,6 @@ public interface MapSource {
 	String getDisplayName();
 
 	/**
-	 * Used by MapSourcesManager to set the display name of a tile layer, if a
-	 * duplicate display name is detected.
-	 *
-	 * @param displayName
-	 *            Display name of the tile layer. This name is used in the GUI and
-	 *            may contain any characters.
-	 */
-	void setDisplayName(String displayName);
-
-	/**
 	 * @param zoom
 	 * @param x
 	 * @param y

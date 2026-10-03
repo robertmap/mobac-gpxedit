@@ -17,8 +17,10 @@
 package mobac.mapsources;
 
 import mobac.mapsources.custom.StandardMapSourceLayer;
-import mobac.mapsources.impl.DebugLocalMapSource;
-import mobac.mapsources.impl.DebugMapSource;
+import mobac.mapsources.impl.Debug256LocalMapSource;
+import mobac.mapsources.impl.Debug256MapSource;
+import mobac.mapsources.impl.Debug512LocalMapSource;
+import mobac.mapsources.impl.Debug512MapSource;
 import mobac.mapsources.impl.DebugRandomLocalMapSource;
 import mobac.mapsources.impl.DebugTransparentLocalMapSource;
 import mobac.mapsources.impl.SimpleMapSource;
@@ -78,8 +80,10 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 			boolean devMode = Settings.getInstance().devMode;
 			addMapSource(new MapsforgeWorld()); // simple world map overview
 			if (devMode) {
-				addMapSource(new DebugMapSource());
-				addMapSource(new DebugLocalMapSource());
+				addMapSource(new Debug256MapSource());
+				addMapSource(new Debug256LocalMapSource());
+				addMapSource(new Debug512MapSource());
+				addMapSource(new Debug512LocalMapSource());
 				addMapSource(new DebugTransparentLocalMapSource());
 				addMapSource(new DebugRandomLocalMapSource());
 			}

@@ -21,7 +21,7 @@ import junit.framework.TestSuite;
 import mobac.mapsources.AbstractMultiLayerMapSource;
 import mobac.mapsources.DefaultMapSourcesManager;
 import mobac.mapsources.MapSourcesManager;
-import mobac.mapsources.impl.DebugMapSource;
+import mobac.mapsources.impl.Debug256MapSource;
 import mobac.mapsources.impl.LocalhostTestSource;
 import mobac.program.ProgramInfo;
 import mobac.program.interfaces.HttpMapSource;
@@ -58,7 +58,7 @@ public class MapSourcesTestSuite extends TestSuite {
 		DefaultMapSourcesManager.initialize();
 		Settings.load();
 		for (MapSource mapSource : MapSourcesManager.getInstance().getAllMapSources()) {
-			if (mapSource instanceof DebugMapSource || mapSource instanceof LocalhostTestSource) {
+			if (mapSource instanceof Debug256MapSource || mapSource instanceof LocalhostTestSource) {
 				continue;
 			}
 			if (mapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {

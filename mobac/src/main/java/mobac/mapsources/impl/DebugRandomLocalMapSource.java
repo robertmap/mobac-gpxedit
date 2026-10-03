@@ -30,7 +30,7 @@ public class DebugRandomLocalMapSource extends DebugRandomMapSource implements F
 
 	@Override
 	public String getDisplayName() {
-		return "Debug Random (local)";
+		return "Debug 256x256 Random (local)";
 	}
 
 }
