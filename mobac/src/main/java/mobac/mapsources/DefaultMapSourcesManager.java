@@ -154,7 +154,7 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 		log.debug("addMapSource: {} ({})", mapSource.getName(), mapSource.getClass().getSimpleName());
 		String mapSourceName = mapSource.getName();
 
-		MapSource nameCollision = allMapSources.put(mapSourceName, mapSource);
+		MapSource nameCollision = allMapSources.putIfAbsent(mapSourceName, mapSource);
 		if (nameCollision != null && mapSource != nameCollision) {
 			String sourceFile1 = mapSource.getLoaderInfo() != null
 					? mapSource.getLoaderInfo().getSourceFile().getAbsolutePath()
@@ -168,7 +168,7 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 					sourceFile2);
 			JOptionPane.showMessageDialog(null,
 					String.format(I18nUtils.localizedStringForKey("msg_environment_error_duplicate_map_source"),
-							mapSourceName, mapSource.getLoaderInfo().getSourceFile()),
+							mapSourceName, sourceFile2),
 					I18nUtils.localizedStringForKey("Error"), JOptionPane.ERROR_MESSAGE);
 			return;
 		}
