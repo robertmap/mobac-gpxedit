@@ -141,6 +141,7 @@ public class PreviewMap extends JMapViewer {
 		if (mapEventListeners == null) {
 			return;
 		}
+		updateGridValues();
 		for (MapEventListener listener : mapEventListeners) {
 			listener.mapSourceChanged(mapSource);
 		}
@@ -191,22 +192,24 @@ public class PreviewMap extends JMapViewer {
 			gridTile = null;
 		} else {
 			gridSize = tileSize >> (-zoomToGridZoom);
-			BufferedImage newGridTile = null;
 			if (gridSize > 2) {
-				newGridTile = new BufferedImage(tileSize, tileSize, BufferedImage.TYPE_INT_ARGB);
+				BufferedImage newGridTile = new BufferedImage(tileSize, tileSize, BufferedImage.TYPE_INT_ARGB);
 				Graphics2D g = newGridTile.createGraphics();
 				int alpha = 5 + (6 + zoomToGridZoom) * 16;
 				alpha = Math.max(0, alpha);
 				alpha = Math.min(130, alpha);
 				g.setColor(new Color(200, 20, 20, alpha));
+				int maxPixel = tileSize - 1;
 				for (int x = 0; x < tileSize; x += gridSize) {
-					g.drawLine(x, 0, x, 255);
+					g.drawLine(x, 0, x, maxPixel);
 				}
 				for (int y = 0; y < tileSize; y += gridSize) {
-					g.drawLine(0, y, 255, y);
+					g.drawLine(0, y, maxPixel, y);
 				}
+				gridTile = newGridTile;
+			} else {
+				gridTile = null;
 			}
-			gridTile = newGridTile;
 		}
 	}
 
@@ -226,7 +229,7 @@ public class PreviewMap extends JMapViewer {
 		Point tlc = getTopLeftCoordinate();
 		if (gridZoom >= 0) {
 			// Only paint grid if it is enabled (gridZoom not -1)
-			int max = (256 << zoom);
+			int max = mapSource.getMapSpace().getMaxPixels(zoom);
 			int w = Math.min(getWidth(), max - tlc.x);
 			int h = Math.min(getHeight(), max - tlc.y);
 			g.setColor(GRID_COLOR);
