@@ -135,6 +135,7 @@ public abstract class MapsforgeMapSource extends AbstractMapSource
 	public MapsforgeMapSource(String mapFileName) {
 		mapFileList.add(new File(mapFileName));
 		displayModel = new DisplayModel();
+		// displayModel.setFixedTileSize(256);
 		xmlRenderTheme = MapsforgeThemes.OSMARENDER;
 	}
 
@@ -284,6 +285,7 @@ public abstract class MapsforgeMapSource extends AbstractMapSource
 
 		// ((MapSourceCallerThreadInfo)Thread.currentThread()).isMapPreviewThread()
 		RendererJob job;
+		DatabaseRenderer renderer = this.renderer;
 		Bitmap tileBitmap;
 		Tile tile = new Tile(x, y, (byte) zoom, 256);
 		job = new RendererJob(tile, multiMapDataStore, renderThemeFuture, displayModel, textScale, transparent, false);
