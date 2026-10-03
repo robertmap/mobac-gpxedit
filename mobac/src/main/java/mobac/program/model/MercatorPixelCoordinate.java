@@ -86,7 +86,8 @@ public class MercatorPixelCoordinate {
 
 	@Override
 	public String toString() {
-		return "x=" + x + " y=" + y + " zoom=" + zoom;
+		return "MercatorPixelCoordinate[x=" + x + " y=" + y + " zoom=" + zoom + " lat=" + mapSpace.cYToLat(y, zoom)
+				+ " lon=" + mapSpace.cXToLon(x, zoom) + " mapSpace=" + mapSpace + "]";
 	}
 
 }

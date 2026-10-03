@@ -337,7 +337,7 @@ public class PreviewMap extends JMapViewer {
 		if (!ms.isAreaSelected()) {
 			return;
 		}
-		log.trace("Setting selection to: {}", ms);
+		log.trace("zoomTo {}", ms);
 		Point max = ms.getBottomRightPixelCoordinate(MAX_ZOOM);
 		Point min = ms.getTopLeftPixelCoordinate(MAX_ZOOM);
 		setDisplayToFitPixelCoordinates(max.x, max.y, min.x, min.y);
@@ -350,7 +350,7 @@ public class PreviewMap extends JMapViewer {
 	 * @param notifyListeners
 	 */
 	public void setSelectionAndZoomTo(MapSelection ms, boolean notifyListeners) {
-		log.trace("Setting selection to: {}", ms);
+		log.trace("setSelectionAndZoomTo {}", ms);
 		Point max = ms.getBottomRightPixelCoordinate(MAX_ZOOM);
 		Point min = ms.getTopLeftPixelCoordinate(MAX_ZOOM);
 		setDisplayToFitPixelCoordinates(max.x, max.y, min.x, min.y);

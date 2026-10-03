@@ -58,7 +58,12 @@ import java.util.List;
  */
 public class JMapViewer extends JPanel implements TileLoaderListener {
 
-	public static final int MAX_ZOOM = 22;
+	/**
+	 * Zoom 21 is the maximum we can handle with <code>int</code> tile coordinates
+	 * with a tile size of 512. A higher zoom or higher tile coordinate will result
+	 * in an integer overflow and thus ina wrong lat/lon coordinate.
+	 */
+	public static final int MAX_ZOOM = 21;
 	public static final int MIN_ZOOM = 0;
 	/**
 	 * Vectors for clock-wise tile painting
@@ -505,6 +510,18 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 	}
 
 	public void setMapSource(MapSource newMapSource) {
+		if (newMapSource == null) {
+			return;
+		}
+		boolean preserveCenter = mapSource != null;
+		double centerLat = 0;
+		double centerLon = 0;
+		int previousZoom = zoom;
+		if (preserveCenter) {
+			MapSpace oldMapSpace = mapSource.getMapSpace();
+			centerLat = oldMapSpace.cYToLat(center.y, previousZoom);
+			centerLon = oldMapSpace.cXToLon(center.x, previousZoom);
+		}
 		if (newMapSource.getMaxZoom() > MAX_ZOOM) {
 			throw new RuntimeException(String.format(
 					"Invalid maximum zoom level defined in map source %s is %d - maximum allowed zoom: %d",
@@ -526,8 +543,9 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 		zoomSlider.setMinimum(newMapSource.getMinZoom());
 		zoomSlider.setMaximum(newMapSource.getMaxZoom());
 		jobDispatcher.cancelOutstandingJobs();
-		if (zoom > newMapSource.getMaxZoom()) {
-			setZoom(newMapSource.getMaxZoom());
+		int newZoom = Math.max(newMapSource.getMinZoom(), Math.min(newMapSource.getMaxZoom(), previousZoom));
+		if (preserveCenter) {
+			setDisplayPositionByLatLon(new Point(getWidth() / 2, getHeight() / 2), centerLat, centerLon, newZoom);
 		}
 
 		if (newMapSource instanceof MapSourceInitialDisplayPosition vp) {

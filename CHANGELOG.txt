@@ -50,6 +50,10 @@
  ~ Mapsforge World: custom mapsforge style implemented
  ~ MBTiles SQLite: allow map sources with a tile size of 256x256 or 512x512
  + MBTiles SQLite: allow webp tile images
+ ! Preview map: when switching between map sources with different tile sizes the
+     preview map did not keep the currently visible map region.
+ ! Map sources with tile size of 512 could generate wrong lat/lon coordinates
+ ~ Changed the maximum possible zoom level to 21
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
