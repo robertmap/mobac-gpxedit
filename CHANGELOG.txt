@@ -57,8 +57,8 @@
  ! Painting of grid zoom borders in preview map fixed for map sources with tile
      size of 512
  ! When an exception occurs while starting up show it to the user and exit the
-     MOBAC and do not stay forever on the splash screen #402
- ! Validate minimum and maximum zoom level of custom map sources #402
+     MOBAC and do not stay forever on the splash screen (fixes #402)
+ ! Validate minimum and maximum zoom level of custom map sources (fixes #402)
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
@@ -499,7 +499,7 @@
 1.9 preview 9 (2011-02-22)
  + New map source: Reit- und Wanderkarte (Abo) - (requires purchased ticket)
  ~ Updated New Zealand Topographic Maps url
- ! OpenStreetMap attribution + MOBAC user aget
+ ! OpenStreetMap attribution + MOBAC user agent
 
 1.9 preview 8 (2011-02-16)
  + NaviComputer: Possible to change tile image format (PNG, 4Bit-PNG, JPEG, ...)
@@ -642,7 +642,7 @@
  + Atlas output directory can be specified via settings dialog
  + AndNav and OSMTracker: Tile format conversion (JPG <->PNG) implemented
     including color reduction
- ~ Docelu.pl can update its base URL like the Google map sources do
+ ~ Docelu.pl can update its base URL like the Google Maps sources do
  ~ Pause/resume button now works while map creation (not only while download)
  + New experimental map source: Turaterkep (Hungary hiking)
     Uses tiles of size 512x512 (not supported by all atlas formats)        
