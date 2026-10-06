@@ -32,8 +32,7 @@ import mobac.program.tilestore.TileStore;
 import mobac.utilities.GUIExceptionHandler;
 
 import javax.imageio.ImageIO;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+import javax.swing.*;
 
 public class Main {
 
@@ -71,10 +70,15 @@ public class Main {
 			cmdAction.runBeforeMainGUI();
 			if (cmdAction.showMainGUI()) {
 				SwingUtilities.invokeLater(() -> {
-					Logging.LOG.debug("Starting GUI");
-					MainGUI.createMainGui();
-					SplashFrame.hideFrame();
-					cmdAction.runMainGUI();
+					try {
+						Logging.LOG.debug("Starting GUI");
+						MainGUI.createMainGui();
+						SplashFrame.hideFrame();
+						cmdAction.runMainGUI();
+					} catch (Exception e) {
+						GUIExceptionHandler.processException(e);
+						System.exit(1);
+					}
 				});
 			}
 		} catch (Throwable t) {
