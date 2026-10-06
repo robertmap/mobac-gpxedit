@@ -79,14 +79,13 @@ public class CustomMapSourceLoader {
 	private final MapSourcesManager mapSourcesManager;
 	private final File mapSourcesDir;
 
-	private final DocumentBuilderFactory dbFactory;
 	private final DocumentBuilder dBuilder;
 	private final JAXBContext context;
 
 	public CustomMapSourceLoader(MapSourcesManager mapSourceManager, File mapSourcesDir) {
 		this.mapSourcesManager = mapSourceManager;
 		this.mapSourcesDir = mapSourcesDir;
-		dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
 		try {
 			dBuilder = dbFactory.newDocumentBuilder();
 		} catch (ParserConfigurationException e) {
@@ -264,6 +263,9 @@ public class CustomMapSourceLoader {
 		} else {
 			customMapSource = (MapSource) o;
 		}
+
+		MapSourceLoaderUtils.testMapSource(customMapSource);
+
 		customMapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.XML, loaderInfoFile));
 		if (loaderInfoFile != null) {
 			log.trace("Custom map source loaded: {} from file \"{}\"", customMapSource, loaderInfoFile.getName());
