@@ -74,7 +74,7 @@ tasks.register('distArchive', Zip) {
         include "CHANGELOG.txt"
         include "ReleaseNotes.txt"
         include "gpl.txt"
-        include "README.html"
+        include "README.md"
         include "start.sh"
         include "world.map"
         into "/"
@@ -113,7 +113,7 @@ tasks.register('distSrcArchive', Zip) {
     from("/") {
         include "logback.xml"
         include "gpl.txt"
-        include "README.html"
+        include "README.md"
         include "README-DEV.md"
         include "CHANGELOG.txt"
         include "start.sh"

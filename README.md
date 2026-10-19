@@ -134,7 +134,7 @@ The atlas format BigPlanet SQLite does not support all features provided by Mobi
 *   Recreate/adjust map tiles with custom tile size (height and
 *   Name of all layers and maps
 *   Structure of the atlas (which maps belongs to which layer)
-*   Atlases created after another are merged into one Database named `Atlasname atlas.sqlitedb´ which is located in the `atlas` output directory..
+*   Atlases created after another are merged into one Database named `Atlasname atlas.sqlitedb` which is located in the `atlas` output directory..
 
 ### CacheWolf
 
