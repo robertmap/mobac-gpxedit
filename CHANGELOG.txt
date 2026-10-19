@@ -10,7 +10,7 @@
  - = Features that has been removed
 
 =======
-2.4.0 (20??-??-??)
+2.4.0 (2026-10-19)
  + Dialog "Select distance around track" allows to increase the slider range
  ~ BSH map sources: updated BSH library to 3.0.0 snapshot ensure compatibility
      with latest Java versions
