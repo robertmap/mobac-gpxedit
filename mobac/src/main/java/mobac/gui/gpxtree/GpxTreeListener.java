@@ -283,8 +283,8 @@ public class GpxTreeListener implements MouseListener {
 				if (nodesToDelete.isEmpty())
 					return;
 				int answer = javax.swing.JOptionPane.showConfirmDialog(null,
-						I18nUtils.localizedStringForKey("rp_gpx_msg_confim_delete"),
-						I18nUtils.localizedStringForKey("rp_gpx_msg_confim_delete_title"),
+						I18nUtils.localizedStringForKey("rp_gpx_msg_confirm_delete"),
+						I18nUtils.localizedStringForKey("rp_gpx_msg_confirm_delete_title"),
 						javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.QUESTION_MESSAGE);
 				if (answer != javax.swing.JOptionPane.YES_OPTION)
 					return;
@@ -1119,8 +1119,8 @@ public class GpxTreeListener implements MouseListener {
 				if (gpxEntryFinal instanceof mobac.gui.gpxtree.WptEntry) {
 					mobac.gui.gpxtree.WptEntry wptEntry = (mobac.gui.gpxtree.WptEntry) gpxEntryFinal;
 					int answer = javax.swing.JOptionPane.showConfirmDialog(null,
-							I18nUtils.localizedStringForKey("rp_gpx_msg_confim_delete"),
-							I18nUtils.localizedStringForKey("rp_gpx_msg_confim_delete_title"),
+							I18nUtils.localizedStringForKey("rp_gpx_msg_confirm_delete"),
+							I18nUtils.localizedStringForKey("rp_gpx_msg_confirm_delete_title"),
 							javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.QUESTION_MESSAGE);
 					if (answer == javax.swing.JOptionPane.YES_OPTION) {
 						wptEntry.getLayer().getPanel().removeWpt(wptEntry);
@@ -1130,8 +1130,8 @@ public class GpxTreeListener implements MouseListener {
 						|| gpxEntryFinal instanceof mobac.gui.gpxtree.RteEntry) {
 					javax.swing.tree.DefaultTreeModel model = (javax.swing.tree.DefaultTreeModel) tree.getModel();
 					int answer = javax.swing.JOptionPane.showConfirmDialog(null,
-							I18nUtils.localizedStringForKey("rp_gpx_msg_confim_delete"),
-							I18nUtils.localizedStringForKey("rp_gpx_msg_confim_delete_title"),
+							I18nUtils.localizedStringForKey("rp_gpx_msg_confirm_delete"),
+							I18nUtils.localizedStringForKey("rp_gpx_msg_confirm_delete_title"),
 							javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.QUESTION_MESSAGE);
 					if (answer == javax.swing.JOptionPane.YES_OPTION) {
 						model.removeNodeFromParent(nodeFinal);
