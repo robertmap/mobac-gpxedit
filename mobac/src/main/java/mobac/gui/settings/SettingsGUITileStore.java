@@ -247,7 +247,7 @@ public class SettingsGUITileStore extends JPanel {
 		public void actionPerformed(ActionEvent e) {
 			final JButton b = (JButton) e.getSource();
 			b.setEnabled(false);
-			b.setToolTipText(I18nUtils.localizedStringForKey("set_tile_store_info_deleteing_tips"));
+			b.setToolTipText(I18nUtils.localizedStringForKey("set_tile_store_info_deleting_tips"));
 			Thread t = new DelayedInterruptThread("TileStore_" + storeName + "_DeleteThread") {
 
 				@Override

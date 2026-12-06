@@ -34,8 +34,6 @@ import javax.swing.UIManager;
  */
 public class StartMOBAC {
 
-	public static final String MAIN_CLASS = "mobac.Main";
-
 	public static String[] ARGS;
 
 	/**
@@ -44,9 +42,8 @@ public class StartMOBAC {
 	public static void main(String[] args) {
 		ARGS = args;
 		setLookAndFeel();
-		checkVersion();
 		try {
-			Class.forName(MAIN_CLASS).getConstructor().newInstance();
+			new Main();
 		} catch (Exception e) {
 			e.printStackTrace();
 			JOptionPane.showMessageDialog(null, "Unable to start Mobile Atlas Creator: \n" + e.getMessage(), "Error",
@@ -63,33 +60,6 @@ public class StartMOBAC {
 			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 			// MainGUI.setDefaultFontOfAllUIComponents(MainGUI.customFont());
 		} catch (Exception e) {
-		}
-	}
-
-	protected static void checkVersion() {
-		String ver = System.getProperty("java.specification.version");
-		if (ver == null) {
-			ver = "Unknown";
-		}
-		String[] v = ver.split("\\.");
-		int major = 0;
-		int minor = 0;
-		try {
-			major = Integer.parseInt(v[0]);
-			minor = Integer.parseInt(v[1]);
-		} catch (Exception e) {
-		}
-		int version = (major * 1000) + minor;
-		// 1.5 -> 1005; 1.6 -> 1006; 1.7 -> 1007; 1.8 -> 1008
-		// 11 -> 11000; 12 -> 12000
-		if (version < 11000) {
-			JOptionPane.showMessageDialog(null,
-					"The used Java Runtime Environment does not meet the minimum requirements.\n\n"
-							+ "Mobile Atlas Creator requires at least Java 11 or higher.\n"
-							+ "Please update your Java Runtime before starting Mobile Atlas Creator.\n\n"
-							+ "Detected Java Runtime Version: " + ver,
-					"Java Runtime version problem detected", JOptionPane.ERROR_MESSAGE);
-			System.exit(1);
 		}
 	}
 }

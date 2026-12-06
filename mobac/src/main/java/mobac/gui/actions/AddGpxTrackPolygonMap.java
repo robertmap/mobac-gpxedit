@@ -67,11 +67,10 @@ public class AddGpxTrackPolygonMap implements ActionListener {
 
 		TrksegType trk = null;
 		TrkType t = null;
-		if (entry instanceof TrksegEntry) {
-			trk = ((TrksegEntry) entry).getTrkSeg();
-		} else if (entry instanceof GpxRootEntry) {
-			GpxRootEntry re = (GpxRootEntry) entry;
-			List<TrkType> tlist = re.getLayer().getGpx().getTrk();
+		if (entry instanceof TrksegEntry trksegEntry) {
+			trk = trksegEntry.getTrkSeg();
+		} else if (entry instanceof GpxRootEntry gpxRootEntry) {
+			List<TrkType> tlist = gpxRootEntry.getLayer().getGpx().getTrk();
 			if (tlist.size() > 1) {
 				JOptionPane.showMessageDialog(mg,
 						I18nUtils.localizedStringForKey("msg_add_gpx_polygon_too_many_track"));
@@ -80,8 +79,8 @@ public class AddGpxTrackPolygonMap implements ActionListener {
 				t = tlist.get(0);
 			}
 		}
-		if (entry instanceof TrkEntry) {
-			t = ((TrkEntry) entry).getTrk();
+		if (entry instanceof TrkEntry trkEntry) {
+			t = trkEntry.getTrk();
 		}
 		if (t != null) {
 			if (t.getTrkseg().size() > 1) {

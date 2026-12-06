@@ -16,6 +16,10 @@
  ******************************************************************************/
 package mobac.mapsources.loader;
 
+import mobac.exceptions.MapSourceCreateException;
+import mobac.gui.mapview.PreviewMap;
+import mobac.program.interfaces.MapSource;
+
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -41,6 +45,17 @@ public class MapSourceLoaderUtils {
 			if (name.contains(s)) {
 				throw new RuntimeException("Custom map name contains invalid character \"" + s + "\" - " + name);
 			}
+		}
+	}
+
+	public static void testMapSource(MapSource mapSource) throws MapSourceCreateException {
+		if (mapSource.getMinZoom() < PreviewMap.MIN_ZOOM) {
+			throw new MapSourceCreateException(
+					"The minimum zoom level of the custom map source is below the allowed minimum.");
+		}
+		if (mapSource.getMaxZoom() > PreviewMap.MAX_ZOOM) {
+			throw new MapSourceCreateException(
+					"The maximum zoom level of the custom map source is above the allowed maximum.");
 		}
 	}
 }

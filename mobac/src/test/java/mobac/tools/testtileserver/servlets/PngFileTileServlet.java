@@ -16,6 +16,10 @@
  ******************************************************************************/
 package mobac.tools.testtileserver.servlets;
 
+import mobac.tools.testtileserver.TestTileServer.TestTileServerConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -31,12 +35,14 @@ import java.io.OutputStream;
  */
 public class PngFileTileServlet extends AbstractTileServlet {
 
+	private static final Logger LOG = LoggerFactory.getLogger(PngFileTileServlet.class);
+
 	public static final String[] IMAGE_NAMES = {"tile.png", "gradient.png", "cross.png"};
 	private final int imageNum;
 	private byte[] fileContent = null;
 
-	public PngFileTileServlet(int imageNum) {
-		super();
+	public PngFileTileServlet(TestTileServerConfig config, int imageNum) {
+		super(config);
 		this.imageNum = imageNum;
 	}
 
@@ -44,18 +50,20 @@ public class PngFileTileServlet extends AbstractTileServlet {
 	public void init() throws ServletException {
 		super.init();
 		String image = IMAGE_NAMES[imageNum];
-		try (InputStream in = this.getClass().getResourceAsStream("images/" + image)) {
-			fileContent = new byte[in.available()];
-			in.read(fileContent);
-			log.info("Static png file {} loaded successfully", image);
+		String path = "images/" + image;
+		try (InputStream in = this.getClass().getResourceAsStream(path)) {
+			if (in == null) {
+				throw new RuntimeException("Resource image not found: " + path);
+			}
+			fileContent = in.readAllBytes();
+			LOG.info("Static png file {} loaded successfully", image);
 		} catch (IOException e) {
-			log.error(e.getMessage());
+			LOG.error("Error loading static png file {}", image, e);
 		}
 	}
 
 	@Override
-	protected void doGet(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		response.setContentType("image/png");
 		response.setContentLength(fileContent.length);
 		OutputStream out = response.getOutputStream();

@@ -22,6 +22,7 @@ import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.TileException;
 import mobac.gui.mapview.PreviewMap;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.MapSpace;
@@ -54,7 +55,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "localTileSQLite")
-public class CustomLocalTileSQliteMapSource implements FileBasedMapSource {
+public class CustomLocalTileSQliteMapSource extends AbstractMapSource implements FileBasedMapSource {
 
 	private static final Logger log = LoggerFactory.getLogger(CustomLocalTileSQliteMapSource.class);
 	private final MapSpace mapSpace = MapSpaceFactory.getInstance(256, true);
@@ -65,6 +66,9 @@ public class CustomLocalTileSQliteMapSource implements FileBasedMapSource {
 
 	@XmlElement(nillable = false, defaultValue = "CustomLocalSQLite")
 	private String name = "CustomLocalSQLite";
+
+	@XmlElement()
+	private String displayName;
 
 	private int minZoom = PreviewMap.MIN_ZOOM;
 
@@ -266,11 +270,6 @@ public class CustomLocalTileSQliteMapSource implements FileBasedMapSource {
 	}
 
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
 		return name;
 	}
 

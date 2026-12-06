@@ -241,11 +241,11 @@ public class OruxMaps extends AtlasCreator {
 
 		// convert ampersands and others
 		String mapFileName = mapName;
-		mapFileName = mapFileName.replaceAll("&", "&amp;");
-		mapFileName = mapFileName.replaceAll("<", "&lt;");
-		mapFileName = mapFileName.replaceAll(">", "&gt;");
-		mapFileName = mapFileName.replaceAll("\"", "&quot;");
-		mapFileName = mapFileName.replaceAll("'", "&apos;");
+		mapFileName = mapFileName.replace("&", "&amp;");
+		mapFileName = mapFileName.replace("<", "&lt;");
+		mapFileName = mapFileName.replace(">", "&gt;");
+		mapFileName = mapFileName.replace("\"", "&quot;");
+		mapFileName = mapFileName.replace("'", "&apos;");
 
 		int mapWidth = (xMax - xMin + 1) * tileSize;
 		int mapHeight = (yMax - yMin + 1) * tileSize;

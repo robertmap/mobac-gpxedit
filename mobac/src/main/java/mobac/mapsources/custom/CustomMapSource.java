@@ -27,7 +27,7 @@ import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.UnrecoverableDownloadException;
 import mobac.mapsources.AbstractHttpMapSourceBase;
 import mobac.mapsources.MapSourceTools;
-import mobac.mapsources.mapspace.MercatorPower2MapSpace;
+import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.download.MobacSSLHelper;
 import mobac.program.download.TileDownLoader;
 import mobac.program.interfaces.MapSourceListener;
@@ -39,21 +39,20 @@ import mobac.program.model.MapSourceLoaderInfo;
 import mobac.program.model.TileImageType;
 import mobac.program.tilestore.TileStore;
 import mobac.program.tilestore.TileStoreEntry;
-import mobac.utilities.Utilities;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 
 import javax.imageio.ImageIO;
-import javax.net.ssl.SSLSocketFactory;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.net.HttpURLConnection;
+import javax.net.ssl.SSLContext;
 import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Custom tile store provider, configurable via settings.xml.
+ * Custom XML based map source
  */
 @XmlRootElement
 public class CustomMapSource extends AbstractHttpMapSourceBase implements ReloadableMapSource<CustomMapSource> {
@@ -65,34 +64,48 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	@XmlElementWrapper(name = "trustedPublicKeys")
 	@XmlElement(name = "publicKeyHash")
 	public Set<String> trustedPublicKeys = new HashSet<>();
+
 	@XmlElement(defaultValue = "PNG")
 	protected TileImageType tileType = TileImageType.PNG;
+
 	@XmlElement(required = true, nillable = false)
 	protected String url = "http://127.0.0.1/{$x}_{$y}_{$z}";
+
 	@XmlElement(nillable = false, defaultValue = "Custom")
 	private String name = "Custom";
+
 	@XmlElement(defaultValue = "0")
 	private int minZoom = 0;
+
 	@XmlElement(required = true)
 	private int maxZoom = 0;
+
+	@XmlElement()
+	private int tileSize = 256;
+
 	@XmlElement(defaultValue = "NONE")
 	private TileUpdate tileUpdate = TileUpdate.None;
+
 	@XmlElement(defaultValue = "false")
 	@XmlJavaTypeAdapter(value = BooleanAdapter.class, type = boolean.class)
 	private boolean invertYCoordinate = false;
+
 	@XmlElement(defaultValue = "#000000")
 	@XmlJavaTypeAdapter(ColorAdapter.class)
 	private Color backgroundColor = Color.BLACK;
+
 	@XmlElement(required = false, defaultValue = "false")
 	@XmlJavaTypeAdapter(value = BooleanAdapter.class, type = boolean.class)
 	private boolean ignoreErrors = false;
+
 	@XmlElement(required = false, defaultValue = "")
 	@XmlList
 	private String[] serverParts = null;
 	private int currentServerPart = 0;
-	private SSLSocketFactory sslSocketFactory = SSL_SOCKET_FACTORY;
+	private SSLContext sslContext = SSL_CONTEXT;
 
 	private MapSourceLoaderInfo loaderInfo = null;
+	private MapSpace mapSpace;
 
 	/**
 	 * Constructor without parameters - required by JAXB
@@ -108,13 +121,14 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	@Override
 	public void applyChangesFrom(CustomMapSource reloadedMapSource) throws MapSourceInitializationException {
 		if (!name.equals(reloadedMapSource.getName())) {
-			throw new MapSourceInitializationException("The map name has changed");
+			throw new MapSourceInitializationException(this, "The map name has changed");
 		}
 
 		minZoom = reloadedMapSource.minZoom;
 		maxZoom = reloadedMapSource.maxZoom;
 		tileType = reloadedMapSource.tileType;
 		tileUpdate = reloadedMapSource.tileUpdate;
+		tileSize = reloadedMapSource.tileSize;
 		url = reloadedMapSource.url;
 		invertYCoordinate = reloadedMapSource.invertYCoordinate;
 		backgroundColor = reloadedMapSource.backgroundColor;
@@ -125,8 +139,14 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	}
 
 	protected void afterUnmarshal(Unmarshaller u, Object parent) {
+		if (url != null) {
+			// remove white-space like spaces, new-line, tab characters that may be present
+			// before and after the url or in CDATA sections of custom XML map sources.
+			url = url.trim();
+		}
+		mapSpace = MapSpaceFactory.getInstance(tileSize, true);
 		if (!trustedPublicKeys.isEmpty()) {
-			sslSocketFactory = MobacSSLHelper.createSSLSocketFactory(trustedPublicKeys);
+			sslContext = MobacSSLHelper.createSSLContext(trustedPublicKeys);
 		}
 	}
 
@@ -154,12 +174,13 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 		return tileType;
 	}
 
-	public HttpURLConnection getTileUrlConnection(int zoom, int tilex, int tiley) throws IOException {
+	@Override
+	public ClassicRequestBuilder getTileRequest(int zoom, int tilex, int tiley) {
 		String url = getTileUrl(zoom, tilex, tiley);
 		if (url == null) {
 			return null;
 		}
-		return Utilities.openURL(url);
+		return ClassicRequestBuilder.get(url);
 	}
 
 	public String getTileUrl(int zoom, int tilex, int tiley) {
@@ -226,13 +247,8 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 
 	}
 
-	@Override
-	public String toString() {
-		return name;
-	}
-
 	public MapSpace getMapSpace() {
-		return MercatorPower2MapSpace.INSTANCE_256;
+		return mapSpace;
 	}
 
 	public Color getBackgroundColor() {
@@ -240,8 +256,8 @@ public class CustomMapSource extends AbstractHttpMapSourceBase implements Reload
 	}
 
 	@Override
-	protected SSLSocketFactory getSslSocketFactory() {
-		return sslSocketFactory;
+	protected SSLContext getSslContext() {
+		return sslContext;
 	}
 
 	@XmlTransient

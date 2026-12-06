@@ -16,43 +16,50 @@
  ******************************************************************************/
 package mobac.tools.testtileserver.servlets;
 
+import mobac.tools.testtileserver.TestTileServer.TestTileServerConfig;
 import mobac.utilities.imageio.Png4BitWriter;
 
-import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 
 /**
  * Generates for each request a png tile of size 256x256 containing the url
  * request broken down to multiple lines.
  *
+ * Request parameters:
+ * <ul>
+ * <li><code>transparent</code> (boolean) - default false</li>
+ * </ul>
+ *
  * @author r_x
  */
 public class PngTileGeneratorServlet extends AbstractTileGeneratorServlet {
 
-	private final int pngCompressionLevel;
+	private final int deflaterCompressionLevel;
 
-	public PngTileGeneratorServlet(int pngCompressionLevel) {
-		super();
-		this.pngCompressionLevel = pngCompressionLevel;
+	/**
+	 * @param deflaterCompressionLevel
+	 *            one of {@link java.util.zip.Deflater} compression levels
+	 */
+	public PngTileGeneratorServlet(TestTileServerConfig config, int deflaterCompressionLevel) {
+		super(config);
+		this.deflaterCompressionLevel = deflaterCompressionLevel;
 	}
 
 	@Override
-	protected void doGet(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
-		BufferedImage tile = generateImage(request);
+	protected void generateTile(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		boolean transparent = Boolean.parseBoolean(request.getParameter("transparent"));
+		BufferedImage tile = generateImage(request, transparent);
 		response.setContentType("image/png");
-		try (OutputStream out = response.getOutputStream()) {
-			ByteArrayOutputStream bout = new ByteArrayOutputStream(16000);
-			Png4BitWriter.writeImage(bout, tile, pngCompressionLevel, request.getRequestURL().toString());
-			byte[] buf = bout.toByteArray();
-			response.setContentLength(buf.length);
-			out.write(buf);
-		}
-		response.flushBuffer();
+		ByteArrayOutputStream bout = new ByteArrayOutputStream(16000);
+		String url = request.getRequestURL() + request.getQueryString();
+		Png4BitWriter.writeImage(bout, tile, deflaterCompressionLevel, transparent, url);
+		byte[] buf = bout.toByteArray();
+		response.setContentLength(buf.length);
+		response.getOutputStream().write(buf);
 	}
+
 }

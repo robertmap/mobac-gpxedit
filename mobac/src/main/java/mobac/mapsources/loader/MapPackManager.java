@@ -131,8 +131,8 @@ public class MapPackManager {
 					}
 				} catch (CertificateException e) {
 					Utilities.deleteFile(newMapPack);
-					log.error("Map pack certificate verification failed (" + newMapPack.getName()
-							+ ") installation aborted and file was deleted");
+					log.error("Map pack certificate verification failed ({}) installation aborted and file was deleted",
+							newMapPack.getName());
 				}
 			}
 		}
@@ -243,15 +243,14 @@ public class MapPackManager {
 			}
 			// Case HTTP_OK
 			try (InputStream in = conn.getInputStream()) {
-				data = Utilities.getInputBytes(in);
+				data = in.readAllBytes();
 			}
 		} finally {
 			conn.disconnect();
 		}
 		Settings.getInstance().mapSourcesUpdate.etag = conn.getHeaderField("ETag");
 		log.debug("New md5 file retrieved");
-		String md5sumList = new String(data);
-		return md5sumList;
+		return new String(data);
 	}
 
 	/**
@@ -300,7 +299,7 @@ public class MapPackManager {
 		int updateCount = 0;
 		String[] outdatedMapPacks = searchForOutdatedMapPacks(md5sumList);
 		for (String mapPack : outdatedMapPacks) {
-			log.debug("Updaing map pack: " + mapPack);
+			log.debug("Updating map pack: {}", mapPack);
 			try {
 				File newMapPackFile = downloadMapPack(updateBaseUrl, mapPack);
 				try {
@@ -363,7 +362,7 @@ public class MapPackManager {
 			out.write(mapPackData);
 			out.flush();
 		}
-		log.debug("New map pack \"" + mapPackFilename + "\" successfully downloaded");
+		log.debug("New map pack \"{}\" successfully downloaded", mapPackFilename);
 		return newMapPackFile;
 	}
 
@@ -439,12 +438,12 @@ public class MapPackManager {
 				md5.reset();
 				byte[] data;
 				try (InputStream in = zip.getInputStream(entry)) {
-					data = Utilities.getInputBytes(in);
+					data = in.readAllBytes();
 				}
 				// name = name.replaceAll("\\\\", "/");
 				byte[] digest = md5.digest(data);
 				if (log.isTraceEnabled()) {
-					log.trace("Hashsum " + Hex.encodeHexString(digest) + " includes \"" + name + "\"");
+					log.trace("Hashsum {} includes \"{}\"", Hex.encodeHexString(digest), name);
 				}
 				md5Total.update(digest);
 				md5Total.update(name.getBytes());

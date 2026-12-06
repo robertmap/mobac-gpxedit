@@ -16,8 +16,10 @@
  ******************************************************************************/
 package mobac.mapsources.custom;
 
+import bsh.BshMethod;
 import bsh.EvalError;
 import bsh.Interpreter;
+import bsh.UtilEvalError;
 import jakarta.xml.bind.UnmarshalException;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.TileException;
@@ -30,28 +32,26 @@ import mobac.program.interfaces.MapSpace;
 import mobac.program.interfaces.ReloadableMapSource;
 import mobac.program.jaxb.ColorAdapter;
 import mobac.program.model.TileImageType;
-import mobac.utilities.Utilities;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.net.ssl.SSLSocketFactory;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import javax.net.ssl.SSLContext;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.TreeSet;
 
 public class BeanShellHttpMapSource extends AbstractHttpMapSource
 		implements
 			ReloadableMapSource<BeanShellHttpMapSource> {
-
-	private static final String AH_ERROR = "Sourced file: inline evaluation of: "
-			+ "``addHeaders(conn);'' : Command not found: addHeaders( sun.net.www.protocol.http.HttpURLConnection )";
 
 	private static final Logger LOG = LoggerFactory.getLogger(BeanShellHttpMapSource.class);
 
@@ -69,9 +69,7 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 
 	private boolean ignoreError = false;
 
-	private String displayName = null;
-
-	private SSLSocketFactory sslSocketFactory = AbstractHttpMapSource.SSL_SOCKET_FACTORY;
+	private SSLContext sslContext = AbstractHttpMapSource.SSL_CONTEXT;
 
 	public BeanShellHttpMapSource(String code, String bshMapName) throws EvalError {
 		super("", 0, 0, TileImageType.PNG, TileUpdate.None);
@@ -93,45 +91,25 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 		interpreter.eval("import java.net.HttpURLConnection;");
 		interpreter.eval("import mobac.utilities.beanshell.*;");
 		interpreter.eval(code);
-		Object o = interpreter.get("name");
-		if (o != null) {
-			name = (String) o;
-		}
-		o = interpreter.get("displayName");
-		if (o != null) {
-			displayName = (String) o;
-		}
+		name = Objects.requireNonNullElse((String) interpreter.get("name"), name);
+		displayName = (String) interpreter.get("displayName");
 
-		o = interpreter.get("tileSize");
-		if (o != null) {
-			int tileSize = (Integer) o;
+		if (interpreter.get("tileSize") instanceof Integer tileSize) {
 			mapSpace = MapSpaceFactory.getInstance(tileSize, true);
 		} else {
 			mapSpace = MercatorPower2MapSpace.INSTANCE_256;
 		}
 
-		o = interpreter.get("minZoom");
-		if (o != null) {
-			minZoom = (Integer) o;
-		} else {
-			minZoom = 0;
-		}
+		minZoom = Objects.requireNonNullElse((Integer) interpreter.get("minZoom"), 0);
+		maxZoom = Objects.requireNonNullElse((Integer) interpreter.get("maxZoom"), PreviewMap.MAX_ZOOM);
 
-		o = interpreter.get("maxZoom");
-		if (o != null) {
-			maxZoom = (Integer) o;
-		} else {
-			maxZoom = PreviewMap.MAX_ZOOM;
-		}
-
-		o = interpreter.get("tileType");
-		if (o != null) {
-			tileType = TileImageType.getTileImageType((String) o);
+		if (interpreter.get("tileType") instanceof String tileTypeStr) {
+			tileType = TileImageType.getTileImageType(tileTypeStr);
 		} else {
 			throw new EvalError("tileType definition missing", null, null);
 		}
 
-		o = interpreter.get("tileUpdate");
+		Object o = interpreter.get("tileUpdate");
 		if (o != null) {
 			tileUpdate = (TileUpdate) o;
 		}
@@ -147,60 +125,75 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 			}
 		}
 
-		o = interpreter.get("backgroundColor");
-		if (o != null) {
+		if (interpreter.get("backgroundColor") instanceof String backgroundColorStr) {
 			try {
-				backgroundColor = ColorAdapter.parseColor((String) o);
+				backgroundColor = ColorAdapter.parseColor(backgroundColorStr);
 			} catch (UnmarshalException e) {
 				throw new EvalError(e.getMessage(), null, null);
 			}
 		}
 
-		o = interpreter.get("trustedPublicKeyHash");
-		if (o != null) {
+		if (interpreter.get("trustedPublicKeyHash") instanceof String trustedPublicKeyHash) {
 			TreeSet<String> publicKeyHashes = new TreeSet<>();
-			publicKeyHashes.add(((String) o).toLowerCase());
-			this.sslSocketFactory = MobacSSLHelper.createSSLSocketFactory(publicKeyHashes);
+			publicKeyHashes.add(trustedPublicKeyHash.toLowerCase());
+			this.sslContext = MobacSSLHelper.createSSLContext(publicKeyHashes);
 		}
 
 		List<String> methodNames = Arrays.asList(interpreter.getNameSpace().getMethodNames());
 		hasAddHeadersMethod = methodNames.contains("addHeaders");
 		if (!hasAddHeadersMethod) {
-			log.warn("Beanshell \"{}\" ({}) has no addHeaders method - addHeaders will not be called!", bshMapName,
+			log.debug("Beanshell \"{}\" ({}) has no addHeaders method - addHeaders will not be called!", bshMapName,
 					name);
+		} else {
+			// Compatibility workaround: change the addHeader argument type from
+			// HttpURLConnection to the AddHeadersConnectionAdapter
+			try {
+				BshMethod addHeadersMethod = interpreter.getNameSpace().getMethod("addHeaders",
+						new Class[]{HttpURLConnection.class});
+				if (addHeadersMethod != null) {
+					Class<?>[] paramTypes = addHeadersMethod.getParameterTypes();
+					// modify the addHeaders method to our new argument type
+					if (paramTypes.length == 1 && paramTypes[0] == HttpURLConnection.class) {
+						paramTypes[0] = AddHeadersConnectionAdapter.class;
+					}
+				}
+			} catch (UtilEvalError e) {
+				throw new RuntimeException(e);
+			}
 		}
 	}
 
 	@Override
-	public synchronized HttpURLConnection getTileUrlConnection(int zoom, int tilex, int tiley) throws IOException {
-		HttpURLConnection conn;
+	public synchronized ClassicRequestBuilder getTileRequest(int zoom, int tilex, int tiley) throws IOException {
 		try {
 			String url = getTileUrl(zoom, tilex, tiley);
-			conn = Utilities.openURL(url);
-		} catch (IOException e) {
-			throw e;
+			if (url == null) {
+				return null;
+			}
+			return ClassicRequestBuilder.get(url);
 		} catch (Exception e) {
 			log.error("", e);
 			throw new IOException(e);
 		}
-		if (hasAddHeadersMethod) {
-			try {
-				interpreter.set("conn", conn);
-				interpreter.eval("addHeaders(conn);");
-			} catch (EvalError e) {
-				String msg = e.getMessage();
-				if (!AH_ERROR.equals(msg)) {
-					log.error("{}: {}", e.getClass(), e.getMessage(), e);
-					throw new IOException(e);
-				}
-			}
-		}
-		return conn;
 	}
 
 	@Override
-	protected SSLSocketFactory getSslSocketFactory() {
-		return this.sslSocketFactory;
+	protected synchronized void prepareTileRequest(ClassicRequestBuilder requestBuilder) {
+		if (!hasAddHeadersMethod) {
+			return;
+		}
+		try {
+			AddHeadersConnectionAdapter connAdapter = new AddHeadersConnectionAdapter(requestBuilder);
+			interpreter.getNameSpace().invokeMethod("addHeaders", new Object[]{connAdapter}, interpreter);
+		} catch (EvalError e) {
+			log.error("{}: {}", e.getClass(), e.getMessage(), e);
+			throw new RuntimeException(e);
+		}
+	}
+
+	@Override
+	protected SSLContext getSslContext() {
+		return this.sslContext;
 	}
 
 	@Override
@@ -210,7 +203,7 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 			return super.getTileImage(zoom, x, y, loadMethod);
 		} catch (Exception e) {
 			if (ignoreError) {
-				log.error("Ignored error: {}", e.toString());
+				log.error("getTileImage ignored error: {}", e.toString());
 				return null;
 			}
 			throw e;
@@ -224,7 +217,7 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 			return super.getTileData(zoom, x, y, loadMethod);
 		} catch (Exception e) {
 			if (ignoreError) {
-				log.error("Ignored error: {}", e.toString());
+				log.error("getTileData ignored error: {}", e.toString());
 				return null;
 			}
 			throw e;
@@ -232,12 +225,16 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 	}
 
 	public boolean testCode() throws IOException {
-		return (getTileUrlConnection(minZoom, 0, 0) != null);
+		return (getTileRequest(minZoom, 0, 0) != null);
 	}
 
 	public String getTileUrl(int zoom, int tilex, int tiley) {
 		try {
-			return (String) interpreter.eval(String.format("getTileUrl(%d,%d,%d);", zoom, tilex, tiley));
+			// interpreter.eval() doesn't seem to be thread safe
+			// interpreter.getNameSpace().invokeMethod() doesn't make problems so there is a
+			// good chance that it is thread safe.
+			return (String) interpreter.getNameSpace().invokeMethod("getTileUrl", new Object[]{zoom, tilex, tiley},
+					interpreter);
 		} catch (EvalError e) {
 			log.error("{}: {}", e.getClass(), e.getMessage(), e);
 			throw new RuntimeException(e);
@@ -247,13 +244,13 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 	@Override
 	public void applyChangesFrom(BeanShellHttpMapSource reloadedMapSource) throws MapSourceInitializationException {
 		if (!name.equals(reloadedMapSource.getName())) {
-			throw new MapSourceInitializationException("The map name has changed");
+			throw new MapSourceInitializationException(this, "The map name has changed");
 		}
 		this.code = reloadedMapSource.code;
 		try {
 			prepareInterpreter(code);
 		} catch (EvalError e) {
-			throw new MapSourceInitializationException(e);
+			throw new MapSourceInitializationException(this, e);
 		}
 	}
 
@@ -278,20 +275,25 @@ public class BeanShellHttpMapSource extends AbstractHttpMapSource
 	}
 
 	@Override
-	public String toString() {
-		if (displayName != null) {
-			return displayName;
-		}
-		return name;
-	}
-
-	@Override
 	public TileUpdate getTileUpdate() {
 		return tileUpdate;
 	}
 
 	public Color getBackgroundColor() {
 		return backgroundColor;
+	}
+
+	public static class AddHeadersConnectionAdapter {
+
+		private final ClassicRequestBuilder requestBuilder;
+
+		private AddHeadersConnectionAdapter(ClassicRequestBuilder requestBuilder) {
+			this.requestBuilder = requestBuilder;
+		}
+
+		public void addRequestProperty(String key, String value) {
+			requestBuilder.addHeader(key, value);
+		}
 	}
 
 }

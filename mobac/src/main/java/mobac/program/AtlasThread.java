@@ -62,13 +62,13 @@ public class AtlasThread extends Thread
 
 	private static final Logger LOG = LoggerFactory.getLogger(AtlasThread.class);
 	private static int threadNum = 0;
-	private File customAtlasDir = null;
+	private File customAtlasDir;
 	private boolean quitMobacAfterAtlasCreation = false;
-	private DownloadJobProducerThread downloadJobProducerThread = null;
+	private DownloadJobProducerThread downloadJobProducerThread;
 	private JobDispatcher downloadJobDispatcher;
 	private final AtlasProgress atlasProgress; // The GUI showing the progress
 	private final AtlasInterface atlas;
-	private AtlasCreator atlasCreator = null;
+	private final AtlasCreator atlasCreator;
 	private final PauseResumeHandler pauseResumeHandler;
 	private int activeDownloads = 0;
 	private int jobsCompleted = 0;
@@ -105,11 +105,10 @@ public class AtlasThread extends Thread
 		if (mapSource instanceof FileBasedMapSource) {
 			return map.calculateTilesToDownload();
 		}
-		if (mapSource instanceof AbstractMultiLayerMapSource) {
+		if (mapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
 			long result = 0;
-			AbstractMultiLayerMapSource mlMapSource = (AbstractMultiLayerMapSource) mapSource;
-			long tilesPerLayer = map.calculateTilesToDownload() / mlMapSource.getLayerMapSources().length;
-			for (MapSource ms : mlMapSource) {
+			long tilesPerLayer = map.calculateTilesToDownload() / multiLayerMapSource.getLayerMapSources().length;
+			for (MapSource ms : multiLayerMapSource) {
 				// check all layers if they are file-based
 				if (ms instanceof FileBasedMapSource) {
 					result += tilesPerLayer;
@@ -147,7 +146,7 @@ public class AtlasThread extends Thread
 		atlasProgress.setDownloadControllerListener(this);
 		try {
 			createAtlas();
-			LOG.info("Atlas creation finished");
+			LOG.info("Atlas creation finished: {} atlas \"{}\"", atlas.getOutputFormat(), atlas.getName());
 			if (quitMobacAfterAtlasCreation) {
 				System.exit(0);
 			}
@@ -163,16 +162,18 @@ public class AtlasThread extends Thread
 						JOptionPane.ERROR_MESSAGE);
 				atlasProgress.closeWindow();
 			});
-			LOG.error("Out of memory: ", e);
+			LOG.error("Out of memory: {} atlas \"{}\"", atlas.getOutputFormat(), atlas.getName(), e);
 		} catch (InterruptedException e) {
 			SwingUtilities.invokeLater(() -> {
 				JOptionPane.showMessageDialog(null, I18nUtils.localizedStringForKey("msg_atlas_download_abort"),
 						I18nUtils.localizedStringForKey("Information"), JOptionPane.INFORMATION_MESSAGE);
 				atlasProgress.closeWindow();
 			});
-			LOG.info("Atlas creation was interrupted by user");
+			LOG.info("Atlas creation was interrupted by user: {} atlas \"{}\"", atlas.getOutputFormat(),
+					atlas.getName());
 		} catch (Exception e) {
-			LOG.error("Atlas creation aborted because of an error: ", e);
+			LOG.error("Atlas creation aborted because of an error: {} atlas \"{}\": ", atlas.getOutputFormat(),
+					atlas.getName(), e);
 			GUIExceptionHandler.showExceptionDialog(e);
 		}
 		System.gc();
@@ -180,6 +181,7 @@ public class AtlasThread extends Thread
 			try {
 				Thread.sleep(5000);
 			} catch (InterruptedException e) {
+				// ignore
 			}
 			System.exit(1);
 		}
@@ -227,6 +229,7 @@ public class AtlasThread extends Thread
 				for (MapInterface map : layer) {
 					try {
 						while (!createMap(map)) {
+							// nothing to do
 						}
 					} catch (InterruptedException e) {
 						throw e; // User has aborted
@@ -240,8 +243,8 @@ public class AtlasThread extends Thread
 						int a = JOptionPane.showOptionDialog(null,
 								I18nUtils.localizedStringForKey("dlg_download_erro_head") + e.getMessage() + "\n["
 										+ e.getClass().getSimpleName() + "]\n\n",
-								I18nUtils.localizedStringForKey("Error"), 0, JOptionPane.ERROR_MESSAGE, null, options,
-								options[0]);
+								I18nUtils.localizedStringForKey("Error"), JOptionPane.YES_NO_OPTION,
+								JOptionPane.ERROR_MESSAGE, null, options, options[0]);
 						switch (a) {
 							case 2 : // show error report
 								GUIExceptionHandler.processException(e);
@@ -286,8 +289,8 @@ public class AtlasThread extends Thread
 
 		atlasProgress.initMapDownload(map);
 
-		if (map.getMapSource() instanceof InitializableMapSource) {
-			((InitializableMapSource) map.getMapSource()).initialize();
+		if (map.getMapSource() instanceof InitializableMapSource initializableMapSource) {
+			initializableMapSource.initialize();
 		}
 
 		if (currentThread().isInterrupted()) {
@@ -297,10 +300,8 @@ public class AtlasThread extends Thread
 		// Prepare the tile store directory
 		// ts.prepareTileStore(map.getMapSource());
 
-		/***
-		 * In this section of code below, tiles for Atlas is being downloaded and saved
-		 * in the temporary layer tar file in the system temp directory.
-		 **/
+		// In this section of code below, tiles for Atlas is being downloaded and saved
+		// in the temporary layer tar file in the system temp directory.
 		int zoom = map.getZoom();
 
 		final int tileCount = (int) map.calculateTilesToDownload();
@@ -338,7 +339,7 @@ public class AtlasThread extends Thread
 								I18nUtils.localizedStringForKey("Abort")};
 						int answer = JOptionPane.showOptionDialog(atlasProgress,
 								I18nUtils.localizedStringForKey("dlg_download_errors_todo_msg"),
-								I18nUtils.localizedStringForKey("dlg_download_errors_todo"), 0,
+								I18nUtils.localizedStringForKey("dlg_download_errors_todo"), JOptionPane.YES_NO_OPTION,
 								JOptionPane.QUESTION_MESSAGE, null, answers, answers[0]);
 						failedMessageAnswered = true;
 						switch (answer) {

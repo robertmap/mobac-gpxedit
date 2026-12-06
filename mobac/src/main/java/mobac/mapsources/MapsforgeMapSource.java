@@ -20,6 +20,7 @@ import jakarta.xml.bind.annotation.XmlElement;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.NotImplementedException;
 import mobac.exceptions.UnrecoverableDownloadException;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MercatorPower2MapSpace;
 import mobac.program.interfaces.CloneableMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
@@ -39,6 +40,12 @@ import org.mapsforge.map.awt.graphics.AwtGraphicFactory;
 import org.mapsforge.map.datastore.MultiMapDataStore;
 import org.mapsforge.map.datastore.MultiMapDataStore.DataPolicy;
 import org.mapsforge.map.layer.cache.TileCache;
+import org.mapsforge.map.layer.hills.AdaptiveClasyHillShading;
+import org.mapsforge.map.layer.hills.DemFolderFS;
+import org.mapsforge.map.layer.hills.HillsRenderConfig;
+import org.mapsforge.map.layer.hills.MemoryCachingHgtReaderTileSource;
+import org.mapsforge.map.layer.labels.LabelStore;
+import org.mapsforge.map.layer.labels.MapDataStoreLabelStore;
 import org.mapsforge.map.layer.labels.TileBasedLabelStore;
 import org.mapsforge.map.layer.queue.Job;
 import org.mapsforge.map.layer.renderer.DatabaseRenderer;
@@ -71,11 +78,14 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 @SuppressWarnings("CanBeFinal")
-public class MapsforgeMapSource implements MapSource, FileBasedMapSource, RefreshableMapSource, CloneableMapSource {
+public abstract class MapsforgeMapSource extends AbstractMapSource
+		implements
+			MapSource,
+			FileBasedMapSource,
+			RefreshableMapSource,
+			CloneableMapSource {
 
 	private static final Logger LOG = LoggerFactory.getLogger(MapsforgeMapSource.class);
-
-	private static final String name = "MapsforgeWorld";
 
 	static {
 		Parameters.VALIDATE_COORDINATES = false;
@@ -91,11 +101,31 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 	protected RenderThemeFuture renderThemeFuture;
 	protected XmlRenderThemeStyleMenu renderThemeStyleMenu;
 	protected MapsForgeCache labelInfoCache = new MapsForgeCache();
-	protected TileBasedLabelStore tileBasedLabelStore = new MyTileBasedLabelStore(10000);
+	protected LabelStore labelStore = new MyTileBasedLabelStore(10000);
+
 	@XmlElement(defaultValue = "false")
 	protected boolean transparent = false;
+
 	@XmlElement(defaultValue = "1.0")
 	protected float textScale = 1.0f;
+
+	@XmlElement(name = "demFolder", defaultValue = "")
+	protected String demFolder = "";
+
+	@XmlElement(name = "hillshadingMagnitude", defaultValue = "1.0")
+	protected float hillshadingMagnitude = 1.0F;
+
+	@XmlElement(name = "hillshadingZoomMin", defaultValue = "0")
+	protected int hillshadingZoomMin = 0;
+
+	@XmlElement(name = "hillshadingZoomMax", defaultValue = "22")
+	protected int hillshadingZoomMax = 22;
+
+	@XmlElement(name = "useLabelLayer", defaultValue = "false")
+	protected boolean useLabelLayer = false;
+
+	protected HillsRenderConfig hillsRenderConfig;
+
 	private MapSpace mapSpace = MercatorPower2MapSpace.INSTANCE_256;
 
 	public MapsforgeMapSource() {
@@ -105,6 +135,7 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 	public MapsforgeMapSource(String mapFileName) {
 		mapFileList.add(new File(mapFileName));
 		displayModel = new DisplayModel();
+		// displayModel.setFixedTileSize(256);
 		xmlRenderTheme = MapsforgeThemes.OSMARENDER;
 	}
 
@@ -112,7 +143,7 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 	public void initialize() throws MapSourceInitializationException {
 		for (File mapFile : mapFileList) {
 			if (!mapFile.exists()) {
-				throw new MapSourceInitializationException("File does not exist: " + mapFile.getAbsolutePath());
+				throw new MapSourceInitializationException(this, "File does not exist: " + mapFile.getAbsolutePath());
 			}
 		}
 		reinitialize();
@@ -138,16 +169,27 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 			}
 		}
 		labelInfoCache.purge();
-		tileBasedLabelStore.clear();
-		renderer = new DatabaseRenderer(multiMapDataStore, graphicFactory, labelInfoCache, tileBasedLabelStore, true,
-				true, null);
-		renderThemeFuture = new RenderThemeFuture(graphicFactory, xmlRenderTheme, displayModel);
 
-		// new Thread(renderThemeFuture).start();
+		// renderThemeFuture must exist before MapDataStoreLabelStore is built (it needs
+		// it), so this is moved ahead of the label store / renderer setup below.
+		renderThemeFuture = new RenderThemeFuture(graphicFactory, xmlRenderTheme, displayModel);
 		renderThemeFuture.run();
-		// renderThemeFuture = new RenderThemeFuture(graphicFactory, xmlRenderTheme,
-		// displayModel);
-		// renderThemeFuture.run();
+		if (useLabelLayer) {
+			// Order-independent: recomputes label candidates for a tile's neighborhood
+			// directly from mapDataStore + theme on every call, so it gives the same
+			// result regardless of which worker thread rendered which tile first.
+			labelStore = new MapDataStoreLabelStore(multiMapDataStore, renderThemeFuture, textScale, displayModel,
+					graphicFactory);
+		} else if (labelStore instanceof TileBasedLabelStore) {
+			// Original MOBAC behavior: incremental, tile-render-order-dependent label
+			// store.
+			labelStore.clear();
+		} else {
+			labelStore = new MyTileBasedLabelStore(10000);
+		}
+		hillsRenderConfig = buildHillsRenderConfig(graphicFactory);
+		renderer = new DatabaseRenderer(multiMapDataStore, graphicFactory, labelInfoCache, labelStore, true, true,
+				hillsRenderConfig);
 	}
 
 	protected void loadExternalRenderTheme(File xmlRenderThemeFile) throws FileNotFoundException {
@@ -168,6 +210,28 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 			return result;
 		};
 		this.xmlRenderTheme = new ExternalRenderTheme(xmlRenderThemeFile, callBack);
+	}
+
+	protected HillsRenderConfig buildHillsRenderConfig(GraphicFactory paramGraphicFactory) {
+		if (demFolder == null || demFolder.trim().isEmpty()) {
+			return null;
+		}
+		File file = new File(demFolder.trim());
+		if (!file.isDirectory()) {
+			LOG.warn("Hillshading demFolder does not exist or is not a directory: {}", file.getAbsolutePath());
+			return null;
+		}
+		DemFolderFS demFolderFS = new DemFolderFS(file);
+		AdaptiveClasyHillShading adaptiveClasyHillShading = new AdaptiveClasyHillShading();
+		adaptiveClasyHillShading.setZoomMinOverride(this.hillshadingZoomMin);
+		adaptiveClasyHillShading.setZoomMaxOverride(this.hillshadingZoomMax);
+		MemoryCachingHgtReaderTileSource memoryCachingHgtReaderTileSource = new MemoryCachingHgtReaderTileSource(
+				demFolderFS, adaptiveClasyHillShading, paramGraphicFactory);
+		HillsRenderConfig hillsRenderConfig = new HillsRenderConfig(memoryCachingHgtReaderTileSource);
+		hillsRenderConfig.setMagnitudeScaleFactor(this.hillshadingMagnitude);
+		hillsRenderConfig.indexOnThread();
+		LOG.debug("Hillshading enabled from DEM folder: {}", file.getAbsolutePath());
+		return hillsRenderConfig;
 	}
 
 	@Override
@@ -196,10 +260,6 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 		return 0;
 	}
 
-	public String getName() {
-		return name;
-	}
-
 	public byte[] getTileData(int zoom, int x, int y, LoadMethod loadMethod)
 			throws IOException, UnrecoverableDownloadException, InterruptedException {
 		try (ByteArrayOutputStream buf = new ByteArrayOutputStream(16000)) {
@@ -225,6 +285,7 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 
 		// ((MapSourceCallerThreadInfo)Thread.currentThread()).isMapPreviewThread()
 		RendererJob job;
+		DatabaseRenderer renderer = this.renderer;
 		Bitmap tileBitmap;
 		Tile tile = new Tile(x, y, (byte) zoom, 256);
 		job = new RendererJob(tile, multiMapDataStore, renderThemeFuture, displayModel, textScale, transparent, false);
@@ -264,11 +325,6 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 		this.loaderInfo = loaderInfo;
 	}
 
-	@Override
-	public String toString() {
-		return name;
-	}
-
 	/**
 	 * Clone the Mapsforge map source but clear the label cache. This prevents
 	 * rendering problems with defect labels.
@@ -280,7 +336,7 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 	public MapsforgeMapSource clone() throws CloneNotSupportedException {
 		MapsforgeMapSource mapSource = (MapsforgeMapSource) super.clone();
 		mapSource.labelInfoCache = new MapsForgeCache();
-		mapSource.tileBasedLabelStore = new MyTileBasedLabelStore(10000);
+		mapSource.labelStore = new MyTileBasedLabelStore(10000);
 		reinitialize();
 		return mapSource;
 	}
@@ -358,4 +414,5 @@ public class MapsforgeMapSource implements MapSource, FileBasedMapSource, Refres
 			return result;
 		}
 	}
+
 }

@@ -10,7 +10,7 @@
  - = Features that has been removed
 
 =======
-fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
+fork: 2.4.0-gpxedit-beta0.1 (2026-??-??)
  + Added gpx (Waypoint) viewer/editor functonality
  + Improved GPX file tree: added multi-selection and multi-delete support
  + Added Copy/Move functionality for waypoints via context menu
@@ -23,16 +23,59 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
  + Fixed application exit logic to prevent unwanted closure and ensure proper save prompts
  + Resolved compilation errors and improved code robustness
 
-2.3.4 (20??-??-??)
+2.4.0 (2026-10-19)
  + Dialog "Select distance around track" allows to increase the slider range
  ~ BSH map sources: updated BSH library to 3.0.0 snapshot ensure compatibility
      with latest Java versions
- ~ Mapsforge library updated to version 0.26.1
+ ~ Mapsforge library updated to version 0.30.0
+ ! Map Evaluator: loading of MapsForge custom maps fixed
+ ~ Added support for PNG 16 and 256 colors with transparency (PNG 4bit/8bit)
+ ~ Color reduction now performed by Wu quantization algorithm, instead of
+     JAI ColorQuantizer.
+ ~ Java Advanced Imaging (JAI) library dependency removed.
+ ~ Changed the tile download HTTP client from Java HttpUrlConnection to Apache
+     Commons HttpClient 5.6 to improve reusing of HTTP connections. This
+     improves speed and stability.
+ ~ Custom XML map sources: validate map source names for disallowed characters.
+     This prevents security problems for atlas formats that use the map source
+     name for file names or directory names.
+ + Custom XML map sources can have a <displayName> entry to specify a
+     display name for the map source that is different from the map source name.
+     Display names are not limited regarding allowed characters and can contain
+     spaces and special characters.
+ ! Fix problem with shown WGS labels in paper atlas format. This was caused by
+     defect calculation in the central Coordinate conversion code.
+ + MBtiles atlas format: added setting.xml option to disable MBTiles strict
+     only one map on the same zoom level rule (error message "Only one map per
+     zoom level allowed"). This is an expert option that has to be enabled
+     directly in settings.xml by adding the following entry:
+     <mbtilesTolerateMultipleMapsPerZoom>true</mbtilesTolerateMultipleMapsPerZoom>
+     Patch provided by Michael Bechtold.
+ + In case the tile size of a custom map source does not match the size of the
+     downloaded tiles the map preview will print an error message on each tile.
+ ! Fixed a problem in the main tree viewer for loaded map sources: when two
+     folders of the same name exist in different subdirectories the shown
+     structure did not match the actual layout in the file-system
+ - Non-working maps "Chartbundle..." removed (service discontinued)
+ + Custom XML map sources: added support for tileSize entry
+ ! Custom XML WMS map sources: fixed initialization problem (e.g. trusted public
+     keys)
+ ~ Mapsforge World: custom mapsforge style implemented
+ ~ MBTiles SQLite: allow map sources with a tile size of 256x256 or 512x512
+ + MBTiles SQLite: allow webp tile images
+ ! Preview map: when switching between map sources with different tile sizes the
+     preview map did not keep the currently visible map region.
+ ! Map sources with tile size of 512 could generate wrong lat/lon coordinates
+ ~ Changed the maximum possible zoom level to 21
+ ! Painting of grid zoom borders in preview map fixed for map sources with tile
+     size of 512
+ ! When an exception occurs while starting up show it to the user and exit
+     MOBAC and do not stay forever on the splash screen (fixes #402)
+ ! Validate minimum and maximum zoom level of custom map sources (fixes #402)
 
 2.3.3 (2023-10-13)
  ! BSH map sources: fixed Cannot access method addRequestProperty when using
      Java 17+ (#383)
- ~ Custom map sources: validate map source names for disallowed characters
  - Map source "4uMaps" removed (service discontinued)
 
 2.3.2 (2023-09-29)
@@ -241,7 +284,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
  + Updated xerial SQLite library that comes with MOBAC to v1.3.15-M1.
 
 1.9.14 (2013-07-29)
- ~ Custom SQlite map sources can now be specified using a relative path
+ ~ Custom SQLite map sources can now be specified using a relative path
  ~ BackCountry Navigator format updated - now SQLite based atlases are created
  + Japanese translation added (thanks to "u/ta-ka") [patch #33]
  ! Not translated tooltip corrected [patch #34]
@@ -316,7 +359,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
 1.9.6 (2012-04-02)
  + New settings.xml option: <garminCustomMaxMapCount>
  + New atlas format: TomTom raster
- - Map source removed: Openstreetmap Osmarenderer (project has been retired)
+ - Map source removed: OpenStreetMap Osmarenderer (project has been retired)
  ! Paper atlas: Disabling compass in settings was ineffective 
  + New map source: OpenStreetMap 4uMaps.eu (Europe)
  + backgroundColor option for customMultiLayerMapSource
@@ -361,7 +404,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
 
 1.9.1 (2011-09-09) 
  ! Opening settings dialog: ClassCastException on Linux/OpenJDK
- ! Custom SQlite atlas as map source fixed for atlas formats AndNav, 
+ ! Custom SQLite atlas as map source fixed for atlas formats AndNav,
     BackCountry Navigator and Osmand 
  + Background color for BeanShell map sources can be specified by adding
     backgroundColor = "#ffffff"; 
@@ -469,7 +512,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
 1.9 preview 9 (2011-02-22)
  + New map source: Reit- und Wanderkarte (Abo) - (requires purchased ticket)
  ~ Updated New Zealand Topographic Maps url
- ! OpenStreetMap attribution + MOBAC user aget
+ ! OpenStreetMap attribution + MOBAC user agent
 
 1.9 preview 8 (2011-02-16)
  + NaviComputer: Possible to change tile image format (PNG, 4Bit-PNG, JPEG, ...)
@@ -520,7 +563,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
     This allows to combine existing map sources with new overlays.
  + BeanShell map sources can be used if placed in the "mapsources" 
     subdirectory
- + All direcories used by MOBAC can be pre-configured via file 
+ + All directories used by MOBAC can be pre-configured via file
     directories.ini in the MOBAC program directory
  + CustomMap: new parameter: ignoreErrors and backGroundColor can have
     alpha transparency parameter
@@ -612,7 +655,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
  + Atlas output directory can be specified via settings dialog
  + AndNav and OSMTracker: Tile format conversion (JPG <->PNG) implemented
     including color reduction
- ~ Docelu.pl can update its base URL like the Google map sources do
+ ~ Docelu.pl can update its base URL like the Google Maps sources do
  ~ Pause/resume button now works while map creation (not only while download)
  + New experimental map source: Turaterkep (Hungary hiking)
     Uses tiles of size 512x512 (not supported by all atlas formats)        
@@ -653,7 +696,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
  ! Loading and saving of GPX failed
  
  1.6: (2009-10-27)
- + Loading & saving of GPX 1.1 files (way- track- and routepoints are displayed
+ + Loading & saving of GPX 1.1 files (way- track- and route-points are displayed
     as overlay) 
  + GPX 1.0 files are automatically transformed to GPX 1.1 file on load 
  + Route and tracks are painted as connected line   
@@ -713,7 +756,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
  + added map source Microsoft Maps China (Ditu)
  
  ~ Fixed url and name of Cykloatlas (fixes also bug #2755108)
- ~ Updated url of Google Map Maker & Earth
+ ~ Updated url of Google Maps Maker & Earth
  ~ Fixed tar creation which had problems with default charset on some systems  
  ~ Changed the color depth selector to an output format selector 
  ~ OSM Hiking map moved to new server - url adapted
@@ -735,7 +778,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
  ~ Maximum map size reduced to 32767 (1 pixel less)
  ~ Atlas output format can now be specified: Tared or untared atlas. The created atlas 
     is always created in the folder "atlases" - the folder "atlasestared" is no longer used.
- ~ "ozi" / "tac_tmp" directory no longer used. Instead one temporary tar file per map 
+ ~ "ozi" / "tac_tmp" directory no longer used. Instead, one temporary tar file per map
     layer is created (and later deleted) in the default system temp directory
  ~ fixed GoogleMapMaker map source
 
@@ -835,7 +878,7 @@ fork: 2.3.3-gpxedit-beta0.1 (2026-??-??)
  + Added a possibility to select to download tiles from either ditu.google.com 
     or maps.google.com
   
- ! Fixed hard coded look and feel, which resulted in an 
+ ! Fixed hard coded look and feel, which resulted in a
     javax.swing.UnsupportedLookAndFeelException at other environments then Windows
 
 

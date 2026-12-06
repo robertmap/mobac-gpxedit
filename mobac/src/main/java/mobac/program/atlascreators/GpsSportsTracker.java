@@ -49,7 +49,7 @@ public class GpsSportsTracker extends AtlasCreator {
 	@Override
 	public void initializeMap(MapInterface map, TileProvider mapTileProvider) {
 		super.initializeMap(map, mapTileProvider);
-		String mapName = map.getMapSource().getName().replaceAll(" ", "_");
+		String mapName = map.getMapSource().getName().replace(" ", "_");
 		mapDir = new File(atlasDir, mapName);
 	}
 

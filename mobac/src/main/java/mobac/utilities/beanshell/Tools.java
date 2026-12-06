@@ -58,7 +58,7 @@ public class Tools {
 		return RND.nextInt(max + 1);
 	}
 
-	@MethodDescription("Converts a tile numer on a certain zoom level into a quad tree coordinate")
+	@MethodDescription("Converts a tile number on a certain zoom level into a quad tree coordinate")
 	public static String encodeQuadTree(int zoom, int tilex, int tiley) {
 		return MapSourceTools.encodeQuadTree(zoom, tilex, tiley);
 	}
@@ -94,29 +94,19 @@ public class Tools {
 
 	@MethodDescription("Get the configured directory java.io.File object")
 	public static File getDirectory(String dirType) {
-		switch (dirType) {
-			case "atlasProfilesDir" :
-				return DirectoryManager.atlasProfilesDir;
-			case "currentDir" :
-				return DirectoryManager.currentDir;
-			case "mapSourcesDir" :
-				return DirectoryManager.mapSourcesDir;
-			case "programDir" :
-				return DirectoryManager.programDir;
-			case "tempDir" :
-				return DirectoryManager.tempDir;
-			case "tileStoreDir" :
-				return DirectoryManager.tileStoreDir;
-			case "toolsDir" :
-				return DirectoryManager.toolsDir;
-			case "userAppDataDir" :
-				return DirectoryManager.mobacUserAppDataDir;
-			case "userHomeDir" :
-				return DirectoryManager.userHomeDir;
-			case "userSettingsDir" :
-				return DirectoryManager.userSettingsDir;
-		}
-		throw new IllegalArgumentException("Invalid dirtype argument: \"" + dirType + "\"");
+		return switch (dirType) {
+			case "atlasProfilesDir" -> DirectoryManager.atlasProfilesDir;
+			case "currentDir" -> DirectoryManager.currentDir;
+			case "mapSourcesDir" -> DirectoryManager.mapSourcesDir;
+			case "programDir" -> DirectoryManager.programDir;
+			case "tempDir" -> DirectoryManager.tempDir;
+			case "tileStoreDir" -> DirectoryManager.tileStoreDir;
+			case "toolsDir" -> DirectoryManager.toolsDir;
+			case "userAppDataDir" -> DirectoryManager.mobacUserAppDataDir;
+			case "userHomeDir" -> DirectoryManager.userHomeDir;
+			case "userSettingsDir" -> DirectoryManager.userSettingsDir;
+			default -> throw new IllegalArgumentException("Invalid dirtype argument: \"" + dirType + "\"");
+		};
 	}
 
 	@MethodDescription("Open an dialog box and display the message (useful for debugging, available since MOBAc 2.2.2)")

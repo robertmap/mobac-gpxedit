@@ -26,15 +26,13 @@ import mobac.program.ProgramInfo;
 import mobac.program.commandline.CommandLineEmpty;
 import mobac.program.commandline.CreateAtlas;
 import mobac.program.commandline.PrintPublicKeyHash;
-import mobac.program.download.TileDownLoader;
 import mobac.program.interfaces.CommandLineAction;
 import mobac.program.model.Settings;
 import mobac.program.tilestore.TileStore;
 import mobac.utilities.GUIExceptionHandler;
 
 import javax.imageio.ImageIO;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+import javax.swing.*;
 
 public class Main {
 
@@ -59,7 +57,6 @@ public class Main {
 			GUIExceptionHandler.installToolkitEventQueueProxy();
 			// Logging.logSystemProperties();
 			ImageIO.setUseCache(false);
-			TileDownLoader.init();
 
 			EnvironmentSetup.checkFileSetup();
 			Settings.loadOrQuit();
@@ -73,10 +70,15 @@ public class Main {
 			cmdAction.runBeforeMainGUI();
 			if (cmdAction.showMainGUI()) {
 				SwingUtilities.invokeLater(() -> {
-					Logging.LOG.debug("Starting GUI");
-					MainGUI.createMainGui();
-					SplashFrame.hideFrame();
-					cmdAction.runMainGUI();
+					try {
+						Logging.LOG.debug("Starting GUI");
+						MainGUI.createMainGui();
+						SplashFrame.hideFrame();
+						cmdAction.runMainGUI();
+					} catch (Exception e) {
+						GUIExceptionHandler.processException(e);
+						System.exit(1);
+					}
 				});
 			}
 		} catch (Throwable t) {

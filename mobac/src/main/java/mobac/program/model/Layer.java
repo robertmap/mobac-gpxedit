@@ -24,6 +24,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 import mobac.exceptions.InvalidNameException;
 import mobac.program.interfaces.AtlasInterface;
+import mobac.program.interfaces.AtlasObject;
 import mobac.program.interfaces.CapabilityDeletable;
 import mobac.program.interfaces.LayerInterface;
 import mobac.program.interfaces.MapInterface;
@@ -45,6 +46,7 @@ import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.stream.Stream;
 
 /**
  * A layer holding one or multiple maps of the same map source and the same zoom
@@ -302,6 +304,11 @@ public class Layer implements LayerInterface, TreeNode, ToolTipProvider, Capabil
 			layer.maps.add(map.deepClone(layer));
 		}
 		return layer;
+	}
+
+	@Override
+	public Stream<? extends AtlasObject> childrenStream() {
+		return Stream.concat(Stream.of(this), maps.stream());
 	}
 
 }

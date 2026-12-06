@@ -22,12 +22,11 @@ import mobac.program.interfaces.HttpMapSource;
 import mobac.program.interfaces.MapSource.LoadMethod;
 import mobac.program.interfaces.MapSpace;
 import mobac.program.model.EastNorthCoordinate;
-import mobac.program.model.Settings;
 import mobac.tools.Cities;
-import mobac.utilities.Utilities;
 import mobac.utilities.imageio.ImageFormatDetector;
-
-import java.net.HttpURLConnection;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.ClassicHttpRequest;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 
 @SuppressWarnings("JUnitMalformedDeclaration")
 public class MapSourceTestCase extends TestCase {
@@ -64,47 +63,46 @@ public class MapSourceTestCase extends TestCase {
 			}
 		}
 
-		HttpURLConnection c = mapSource.getTileUrlConnection(zoom, tilex, tiley);
-		c.setReadTimeout(10000);
-		Settings settings = Settings.getInstance();
-		c.addRequestProperty("User-agent", settings.getUserAgent());
-		c.setRequestProperty("Accept", settings.getHttpAccept());
-
-		c.connect();
-		try {
+		ClassicRequestBuilder requestBuilder = mapSource.getTileRequest(zoom, tilex, tiley);
+		if (requestBuilder == null) {
+			throw new RuntimeException("No tile request for coordinates");
+		}
+		mapSource.prepareRequest(requestBuilder);
+		ClassicHttpRequest request = requestBuilder.build();
+		try (CloseableHttpResponse response = mapSource.executeRequest(request)) {
 			// if (c.getResponseCode() == 302) {
 			// log.debug(c.getResponseMessage());
 			// }
-			if (c.getResponseCode() != 200) {
-				throw new MapSourceTestFailedException(mapSource, c);
+			if (response.getCode() != 200) {
+				throw new MapSourceTestFailedException(mapSource, request.getUri(), response);
 			}
-			byte[] imageData = Utilities.getInputBytes(c.getInputStream());
+			byte[] imageData = response.getEntity().getContent().readAllBytes();
 			if (imageData.length == 0) {
-				throw new MapSourceTestFailedException(mapSource, "Image data empty", c);
+				throw new MapSourceTestFailedException(mapSource, "Image data empty", request.getUri(), response);
 			}
 			if (ImageFormatDetector.getImageType(imageData) == null) {
-				throw new MapSourceTestFailedException(mapSource, "Image data of unknown format", c);
+				throw new MapSourceTestFailedException(mapSource, "Image data of unknown format", request.getUri(),
+						response);
 			}
 			switch (mapSource.getTileUpdate()) {
 				case ETag :
 				case IfNoneMatch :
-					if (c.getHeaderField("ETag") == null) {
+					if (response.getFirstHeader("ETag") == null) {
 						throw new MapSourceTestFailedException(mapSource,
-								"No ETag present but map sources uses " + mapSource.getTileUpdate() + "\n", c);
+								"No ETag present but map sources uses " + mapSource.getTileUpdate() + "\n",
+								request.getUri(), response);
 					}
 					break;
 				case LastModified :
-					if (c.getHeaderField("Last-Modified") == null) {
+					if (response.getFirstHeader("Last-Modified") == null) {
 						throw new MapSourceTestFailedException(mapSource,
 								"No Last-Modified entry present but map sources uses " + mapSource.getTileUpdate()
 										+ "\n",
-								c);
+								request.getUri(), response);
 					}
 					break;
 				default :
 			}
-		} finally {
-			c.disconnect();
 		}
 	}
 }

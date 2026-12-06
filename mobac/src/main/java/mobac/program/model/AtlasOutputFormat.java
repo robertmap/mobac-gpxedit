@@ -74,7 +74,6 @@ import mobac.program.jaxb.AtlasOutputFormatAdapter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Vector;
 
 @XmlRootElement
 @XmlJavaTypeAdapter(AtlasOutputFormatAdapter.class)
@@ -147,8 +146,8 @@ public class AtlasOutputFormat implements Comparable<AtlasOutputFormat> {
 		this.name = name;
 	}
 
-	public static Vector<AtlasOutputFormat> getFormatsAsVector() {
-		return new Vector<>(FORMATS);
+	public static List<AtlasOutputFormat> getFormatList() {
+		return new ArrayList<>(FORMATS);
 	}
 
 	public static AtlasOutputFormat getFormatByName(String Name) {

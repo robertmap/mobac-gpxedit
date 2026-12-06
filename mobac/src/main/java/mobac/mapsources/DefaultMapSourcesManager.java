@@ -17,8 +17,10 @@
 package mobac.mapsources;
 
 import mobac.mapsources.custom.StandardMapSourceLayer;
-import mobac.mapsources.impl.DebugLocalMapSource;
-import mobac.mapsources.impl.DebugMapSource;
+import mobac.mapsources.impl.Debug256LocalMapSource;
+import mobac.mapsources.impl.Debug256MapSource;
+import mobac.mapsources.impl.Debug512LocalMapSource;
+import mobac.mapsources.impl.Debug512MapSource;
 import mobac.mapsources.impl.DebugRandomLocalMapSource;
 import mobac.mapsources.impl.DebugTransparentLocalMapSource;
 import mobac.mapsources.impl.SimpleMapSource;
@@ -35,11 +37,12 @@ import org.slf4j.LoggerFactory;
 import javax.swing.JOptionPane;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.TreeSet;
-import java.util.Vector;
 
 public class DefaultMapSourcesManager extends MapSourcesManager {
 
@@ -75,10 +78,12 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	protected void loadMapSources() {
 		try {
 			boolean devMode = Settings.getInstance().devMode;
-			addMapSource(new MapsforgeMapSource());
+			addMapSource(new MapsforgeWorld()); // simple world map overview
 			if (devMode) {
-				addMapSource(new DebugMapSource());
-				addMapSource(new DebugLocalMapSource());
+				addMapSource(new Debug256MapSource());
+				addMapSource(new Debug256LocalMapSource());
+				addMapSource(new Debug512MapSource());
+				addMapSource(new Debug512LocalMapSource());
 				addMapSource(new DebugTransparentLocalMapSource());
 				addMapSource(new DebugRandomLocalMapSource());
 			}
@@ -132,69 +137,83 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	}
 
 	public void addMapSource(MapSource mapSource) {
-		if (mapSource instanceof StandardMapSourceLayer) {
-			mapSource = ((StandardMapSourceLayer) mapSource).getMapSource();
+		if (mapSource instanceof StandardMapSourceLayer standardMapSourceLayer) {
+			mapSource = standardMapSourceLayer.getMapSource();
 		}
-		allAvailableMapSources.put(mapSource.getName(), mapSource);
-		if (mapSource instanceof AbstractMultiLayerMapSource) {
-			for (MapSource multiLayerMapSource : ((AbstractMultiLayerMapSource) mapSource)) {
-				if (multiLayerMapSource instanceof StandardMapSourceLayer) {
-					multiLayerMapSource = ((StandardMapSourceLayer) multiLayerMapSource).getMapSource();
+		addMapSourceAndCheckInternal(mapSource, true);
+		if (mapSource instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
+			for (MapSource layerMapSource : multiLayerMapSource) {
+				if (layerMapSource instanceof StandardMapSourceLayer standardMapSourceLayer) {
+					continue; // Skip standard map source layers, they are loaded elsewhere
 				}
-				MapSource old = allAvailableMapSources.put(multiLayerMapSource.getName(), multiLayerMapSource);
-				if (old != null) {
-					allAvailableMapSources.put(old.getName(), old);
-					if (mapSource.equals(old)) {
-						JOptionPane.showMessageDialog(null,
-								"Error: Duplicate map source name found: " + mapSource.getName(), "Duplicate name",
-								JOptionPane.ERROR_MESSAGE);
-					}
+				if (layerMapSource.getName() == null || layerMapSource.getName().isEmpty()) {
+					continue; // ignore map source layers without name
 				}
+				addMapSourceAndCheckInternal(layerMapSource, false);
 			}
 		}
+	}
 
+	private void addMapSourceAndCheckInternal(MapSource mapSource, boolean available) {
+		log.debug("addMapSource: {} ({})", mapSource.getName(), mapSource.getClass().getSimpleName());
 		String mapSourceName = mapSource.getName();
-		if (allMapSources.containsKey(mapSourceName)) {
+
+		MapSource nameCollision = allMapSources.putIfAbsent(mapSourceName, mapSource);
+		if (nameCollision != null && mapSource != nameCollision) {
+			String sourceFile1 = mapSource.getLoaderInfo() != null
+					? mapSource.getLoaderInfo().getSourceFile().getAbsolutePath()
+					: "unknown";
+			String sourceFile2 = nameCollision.getLoaderInfo() != null
+					? nameCollision.getLoaderInfo().getSourceFile().getAbsolutePath()
+					: "unknown";
+
+			log.error("Duplicate map source name: {}:\n\tmap source 1: {} - {}\n\tmap source 2: {} - {}", mapSourceName,
+					mapSource.getClass().getSimpleName(), sourceFile1, nameCollision.getClass().getSimpleName(),
+					sourceFile2);
 			JOptionPane.showMessageDialog(null,
 					String.format(I18nUtils.localizedStringForKey("msg_environment_error_duplicate_map_source"),
-							mapSourceName, mapSource.getLoaderInfo().getSourceFile()),
+							mapSourceName, sourceFile2),
 					I18nUtils.localizedStringForKey("Error"), JOptionPane.ERROR_MESSAGE);
-		} else {
-			allMapSources.put(mapSourceName, mapSource);
+			return;
 		}
+
+		if (!available) {
+			return;
+		}
+		allAvailableMapSources.put(mapSourceName, mapSource);
 	}
 
 	@Override
-	public Vector<MapSource> getAllAvailableMapSources() {
-		return new Vector<>(allMapSources.values());
+	public List<MapSource> getAllAvailableMapSources() {
+		return new ArrayList<>(allAvailableMapSources.values());
 	}
 
 	@Override
-	public Vector<MapSource> getAllMapSources() {
-		return new Vector<>(allMapSources.values());
+	public List<MapSource> getAllMapSources() {
+		return new ArrayList<>(allMapSources.values());
 	}
 
 	@Override
-	public Vector<MapSource> getAllLayerMapSources() {
-		Vector<MapSource> all = getAllMapSources();
+	public List<MapSource> getAllLayerMapSources() {
+		List<MapSource> all = getAllMapSources();
 		TreeSet<MapSource> uniqueSources = new TreeSet<>(Comparator.comparing(MapSource::getName));
 		for (MapSource ms : all) {
-			if (ms instanceof AbstractMultiLayerMapSource) {
-				for (MapSource lms : ((AbstractMultiLayerMapSource) ms)) {
-					uniqueSources.add(lms);
+			if (ms instanceof AbstractMultiLayerMapSource multiLayerMapSource) {
+				for (MapSource layerMapSource : multiLayerMapSource) {
+					uniqueSources.add(layerMapSource);
 				}
 			} else {
 				uniqueSources.add(ms);
 			}
 		}
-		return new Vector<>(uniqueSources);
+		return new ArrayList<>(uniqueSources);
 	}
 
 	@Override
-	public Vector<MapSource> getEnabledOrderedMapSources() {
-		Vector<MapSource> mapSources = new Vector<>(allMapSources.size());
+	public List<MapSource> getEnabledOrderedMapSources() {
+		List<MapSource> mapSources = new ArrayList<>(allMapSources.size());
 
-		Vector<String> enabledMapSources = Settings.getInstance().mapSourcesEnabled;
+		List<String> enabledMapSources = Settings.getInstance().mapSourcesEnabled;
 		TreeSet<String> notEnabledMapSources = new TreeSet<>(allMapSources.keySet());
 		enabledMapSources.forEach(notEnabledMapSources::remove);
 		for (String mapSourceName : enabledMapSources) {
@@ -219,9 +238,9 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 	}
 
 	@Override
-	public Vector<MapSource> getDisabledMapSources() {
-		Vector<String> disabledMapSources = Settings.getInstance().mapSourcesDisabled;
-		Vector<MapSource> mapSources = new Vector<>(disabledMapSources.size());
+	public List<MapSource> getDisabledMapSources() {
+		List<String> disabledMapSources = Settings.getInstance().mapSourcesDisabled;
+		List<MapSource> mapSources = new ArrayList<>(disabledMapSources.size());
 		for (String mapSourceName : disabledMapSources) {
 			MapSource ms = getSourceByName(mapSourceName);
 			if (ms != null) {
@@ -233,7 +252,7 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 
 	@Override
 	public MapSource getDefaultMapSource() {
-		MapSource ms = getSourceByName("4uMaps");// DEFAULT;
+		MapSource ms = getSourceByName("DefaultMapSource");// DEFAULT;
 		if (ms != null) {
 			return ms;
 		}
@@ -246,4 +265,10 @@ public class DefaultMapSourcesManager extends MapSourcesManager {
 		return allAvailableMapSources.get(name);
 	}
 
+	@Override
+	public void reloadMapSources() {
+		allMapSources.clear();
+		allAvailableMapSources.clear();
+		loadMapSources();
+	}
 }

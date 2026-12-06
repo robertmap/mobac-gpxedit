@@ -17,6 +17,7 @@
 package mobac.gui.actions;
 
 import mobac.gui.MainGUI;
+import mobac.gui.models.MobacListModel;
 import mobac.program.model.AtlasOutputFormat;
 import mobac.utilities.I18nUtils;
 
@@ -46,7 +47,7 @@ public class AtlasConvert implements ActionListener {
 
 		formatPanel.add(new JLabel(I18nUtils.localizedStringForKey("dlg_new_atlas_select_format_title")),
 				BorderLayout.NORTH);
-		JList<AtlasOutputFormat> atlasFormatList = new JList<>(AtlasOutputFormat.getFormatsAsVector());
+		JList<AtlasOutputFormat> atlasFormatList = new JList<>(new MobacListModel<>(AtlasOutputFormat.getFormatList()));
 		atlasFormatList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		JScrollPane scroller = new JScrollPane(atlasFormatList);
 		scroller.setPreferredSize(new Dimension(100, 200));

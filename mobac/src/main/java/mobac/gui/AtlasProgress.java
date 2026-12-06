@@ -581,10 +581,10 @@ public class AtlasProgress extends JFrame implements ActionListener, MapSourceLi
 
 		@Override
 		public boolean equals(Object obj) {
-			if (!(obj instanceof MapInfo)) {
+			if (!(obj instanceof MapInfo mapInfo)) {
 				return false;
 			}
-			return map.equals(((MapInfo) obj).map);
+			return map.equals(mapInfo.map);
 		}
 	}
 

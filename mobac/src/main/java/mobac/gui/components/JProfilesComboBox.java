@@ -16,9 +16,9 @@
  ******************************************************************************/
 package mobac.gui.components;
 
+import mobac.gui.models.MobacComboBoxModel;
 import mobac.program.model.Profile;
 
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
@@ -38,7 +38,7 @@ public class JProfilesComboBox extends JComboBox<Profile> {
 	}
 
 	public void loadProfilesList() {
-		setModel(new DefaultComboBoxModel<>(Profile.getProfiles()));
+		setModel(new MobacComboBoxModel<>(Profile.getProfiles()));
 		setSelectedIndex(-1);
 	}
 
@@ -59,8 +59,8 @@ public class JProfilesComboBox extends JComboBox<Profile> {
 	 */
 	public Profile getSelectedProfile() {
 		Object selItem = getSelectedItem();
-		if (selItem instanceof Profile) {
-			return (Profile) selItem;
+		if (selItem instanceof Profile selProfile) {
+			return selProfile;
 		}
 		return null;
 

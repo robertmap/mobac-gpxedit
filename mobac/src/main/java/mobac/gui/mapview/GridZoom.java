@@ -37,10 +37,10 @@ public class GridZoom {
 
 	@Override
 	public boolean equals(Object obj) {
-		if (!(obj instanceof GridZoom)) {
+		if (!(obj instanceof GridZoom gridZoom)) {
 			return false;
 		}
-		return ((GridZoom) obj).zoom == zoom;
+		return gridZoom.zoom == zoom;
 	}
 
 	@Override

@@ -57,7 +57,7 @@ public class GpxLoad implements ActionListener {
 			File dir = new File(gpxFileChooserDir);
 			fc.setCurrentDirectory(dir); // restore the saved directory
 		} catch (Exception e) {
-			log.error("Failed to change the current directory to " + gpxFileChooserDir, e);
+			log.error("Failed to change the current directory to {}", gpxFileChooserDir, e);
 		}
 		fc.setMultiSelectionEnabled(true);
 		fc.addChoosableFileFilter(new GpxFileFilter(false));

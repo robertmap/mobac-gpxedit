@@ -21,6 +21,7 @@ import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import mobac.program.interfaces.AtlasInterface;
+import mobac.program.interfaces.AtlasObject;
 import mobac.program.interfaces.LayerInterface;
 import mobac.program.interfaces.ToolTipProvider;
 import mobac.utilities.I18nUtils;
@@ -35,6 +36,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Stream;
 
 @XmlRootElement
 public class Atlas implements AtlasInterface, ToolTipProvider, TreeNode {
@@ -174,6 +176,10 @@ public class Atlas implements AtlasInterface, ToolTipProvider, TreeNode {
 				Utilities.prettyPrintLatLon(getMinLat(), true), Utilities.prettyPrintLatLon(getMaxLon(), false)));
 		sw.write("</html>");
 		return sw.toString();
+	}
+
+	public Stream<? extends AtlasObject> childrenStream() {
+		return layers.stream().flatMap(LayerInterface::childrenStream);
 	}
 
 	public Enumeration<? extends TreeNode> children() {

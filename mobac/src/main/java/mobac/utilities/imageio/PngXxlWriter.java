@@ -43,7 +43,7 @@ package mobac.utilities.imageio;
 
 import mobac.exceptions.UnsupportedDataTypeException;
 
-import java.awt.Rectangle;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.awt.image.DataBuffer;
@@ -157,22 +157,23 @@ public class PngXxlWriter {
 			if (db.getNumBanks() > 1) {
 				throw new UnsupportedDataTypeException("Image data has more than one data bank");
 			}
-			if (db instanceof DataBufferByte) {
-				curLine = ((DataBufferByte) db).getData();
-			} else if (db instanceof DataBufferInt) {
-				int[] intLine = ((DataBufferInt) db).getData();
+			if (db instanceof DataBufferByte dbb) {
+				byte[] lineData = dbb.getData();
+				imageDataStream.write(FILTER_TYPE_NONE);
+				imageDataStream.write(lineData);
+			} else if (db instanceof DataBufferInt dbi) {
+				int[] intLine = dbi.getData();
 				int c = 0;
 				for (int pixel : intLine) {
 					curLine[c++] = (byte) (pixel >> 16 & 0xFF);
 					curLine[c++] = (byte) (pixel >> 8 & 0xFF);
 					curLine[c++] = (byte) (pixel & 0xFF);
 				}
+				imageDataStream.write(FILTER_TYPE_NONE);
+				imageDataStream.write(curLine);
 			} else {
 				throw new UnsupportedDataTypeException(db.getClass().getName());
 			}
-
-			imageDataStream.write(FILTER_TYPE_NONE);
-			imageDataStream.write(curLine);
 		}
 	}
 
@@ -191,7 +192,7 @@ public class PngXxlWriter {
 		final DataOutputStream out;
 		final CRC32 crc = new CRC32();
 
-		public ImageDataChunkWriter(DataOutputStream out) throws IOException {
+		public ImageDataChunkWriter(DataOutputStream out) {
 			this.out = out;
 			dfos = new DeflaterOutputStream(new BufferedOutputStream(this, BUFFER_SIZE),
 					new Deflater(Deflater.BEST_COMPRESSION));

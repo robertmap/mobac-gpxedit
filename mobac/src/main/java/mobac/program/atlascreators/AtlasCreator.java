@@ -179,9 +179,9 @@ public abstract class AtlasCreator {
 		this.mapDlTileProvider = mapTileProvider;
 		this.map = map;
 		this.mapSource = map.getMapSource();
-		if (this.mapSource instanceof InitializableMapSource) {
+		if (this.mapSource instanceof InitializableMapSource initializableMapSource) {
 			try {
-				((InitializableMapSource) this.mapSource).initialize();
+				initializableMapSource.initialize();
 			} catch (MapSourceInitializationException e) {
 				throw new RuntimeException("Initialization of MapSource \"" + //
 						this.mapSource.getName() + "\" failed: " + e.getMessage(), e);
@@ -197,10 +197,9 @@ public abstract class AtlasCreator {
 		this.atlasOutputFormat = layer.getAtlas().getOutputFormat();
 
 		Thread t = Thread.currentThread();
-		if (!(t instanceof AtlasThread)) {
+		if (!(t instanceof AtlasThread at)) {
 			throw new RuntimeException("Calling thread must be AtlasThread!");
 		}
-		AtlasThread at = (AtlasThread) t;
 		atlasProgress = at.getAtlasProgress();
 		pauseResumeHandler = at.getPauseResumeHandler();
 	}

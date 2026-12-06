@@ -48,6 +48,7 @@ public class BeanShellMapSourceLoader {
 				MapSourceLoaderUtils.testMapSourceName(mapSource.getName());
 				log.trace("BeanShell map source loaded: {} from file \"{}\"", mapSource, f.getName());
 				mapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, f));
+				MapSourceLoaderUtils.testMapSource(mapSource);
 				mapSourcesManager.addMapSource(mapSource);
 			} catch (Exception e) {
 				String errorMsg = "Failed to load custom BeanShell map source \"" + f.getName() + "\": "

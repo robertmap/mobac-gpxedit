@@ -49,12 +49,12 @@ public class I18nUtils {
 		if (localizationBundle == null) {
 			I18nUtils.updateLocalizedStringFromSettings();
 		}
-		String str = null;
 		try {
-			str = localizationBundle.getString(key);
+			String str = localizationBundle.getString(key);
 			if (args.length > 0) {
 				str = String.format(str, args);
 			}
+			return str;
 		} catch (MissingResourceException e) {
 			LOG.error("Missing localization - for {}", key);
 			return key;
@@ -62,16 +62,11 @@ public class I18nUtils {
 			LOG.error("Unexpected error while loading key {}", key, e);
 			return key;
 		}
-		if (str == null) {
-			// always return a valid string
-			return "";
-		}
-		return str;
 	}
 
 	public static synchronized void updateLocalizedStringFromSettings() {
 		Settings settings = Settings.getInstance();
-		Locale locale = null;
+		Locale locale;
 		if (settings != null) {
 			Locale.Builder localeBuilder = new Locale.Builder().setLanguage(settings.localeLanguage);
 			if (settings.localeCountry != null && !settings.localeCountry.trim().isEmpty()) {

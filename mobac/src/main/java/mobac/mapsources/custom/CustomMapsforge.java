@@ -58,20 +58,28 @@ public class CustomMapsforge extends MapsforgeMapSource implements ReloadableMap
 	@XmlElement(defaultValue = "20")
 	private int maxZoom = 20;
 
+	private boolean initialized = false;
+
 	public CustomMapsforge() {
 		super();
 	}
 
 	@Override
 	public void initialize() throws MapSourceInitializationException {
+		if (initialized) {
+			return;
+		}
+		this.initialized = true;
 		xmlRenderThemeFileName = xmlRenderThemeFileName.trim();
 
 		// The custom map xml file used for loading this map
 		MapSourceLoaderInfo loaderInfo = getLoaderInfo();
 		File mapSourceXmlDir = null;
 		if (loaderInfo != null) {
-			File mapSourceXmlFile = this.getLoaderInfo().getSourceFile();
-			mapSourceXmlDir = mapSourceXmlFile.getParentFile();
+			File mapSourceXmlFile = loaderInfo.getSourceFile();
+			if (mapSourceXmlFile != null) {
+				mapSourceXmlDir = mapSourceXmlFile.getParentFile();
+			}
 		}
 
 		List<File> newMapFileList = new ArrayList<>();
@@ -110,7 +118,7 @@ public class CustomMapsforge extends MapsforgeMapSource implements ReloadableMap
 	@Override
 	public void applyChangesFrom(CustomMapsforge reloadedMapSource) throws MapSourceInitializationException {
 		if (!name.equals(reloadedMapSource.getName())) {
-			throw new MapSourceInitializationException("The map name has changed");
+			throw new MapSourceInitializationException(this, "The map name has changed");
 		}
 		mapFileNames = reloadedMapSource.mapFileNames;
 		xmlRenderThemeFileName = reloadedMapSource.xmlRenderThemeFileName;
@@ -131,11 +139,6 @@ public class CustomMapsforge extends MapsforgeMapSource implements ReloadableMap
 
 	public int getMinZoom() {
 		return minZoom;
-	}
-
-	@Override
-	public String toString() {
-		return name;
 	}
 
 }

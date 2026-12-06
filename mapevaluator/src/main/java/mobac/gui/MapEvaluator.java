@@ -6,6 +6,7 @@ import mobac.gui.components.LineNumberedPaper;
 import mobac.gui.mapview.LogPreviewMap;
 import mobac.mapsources.MapEvaluatorBeanShellHttpMapSource;
 import mobac.mapsources.MapSourcesManager;
+import mobac.mapsources.MapsforgeWorld;
 import mobac.mapsources.custom.BeanShellHttpMapSource;
 import mobac.mapsources.loader.CustomMapSourceLoader;
 import mobac.program.DirectoryManager;
@@ -13,6 +14,8 @@ import mobac.program.ProgramInfo;
 import mobac.program.interfaces.HttpMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.model.EastNorthCoordinate;
+import mobac.program.model.MapSourceLoaderInfo;
+import mobac.program.model.MapSourceLoaderInfo.LoaderType;
 import mobac.tools.MapSourceCapabilityDetector;
 import mobac.tools.MapSourceCapabilityGUI;
 import mobac.utilities.GUIExceptionHandler;
@@ -23,11 +26,15 @@ import org.slf4j.LoggerFactory;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.JTextField;
 import javax.swing.JToolBar;
+import javax.swing.border.CompoundBorder;
+import javax.swing.border.EmptyBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -52,10 +59,19 @@ public class MapEvaluator extends JFrame {
 	private static MapEvaluator INSTANCE;
 	private final LogPreviewMap previewMap;
 	private final JSplitPane splitPane;
+	private final JTextField fileNameField;
 	private final LineNumberedPaper mapSourceEditor;
 	private final CustomMapSourceLoader xmlLoader;
 	private final MapSource referenceMapSource;
+	private final MapSource worldMapSource;
 	protected final Logger log;
+	private static final FileNameExtensionFilter MOBAC_CUSTOM_MAP_SOURCE_FILTER = new FileNameExtensionFilter(
+			"MOBAC custom map source", "bsh", "xml");
+	private static final FileNameExtensionFilter BEANSHELL_MAP_SOURCE_FILTER = new FileNameExtensionFilter(
+			"Beanshell map source", "bsh");
+	private static final FileNameExtensionFilter XML_MAP_SOURCE_FILTER = new FileNameExtensionFilter(
+			"Custom XML map source", "xml");
+
 	private File chooserDir;
 
 	private File loadedFile;
@@ -80,6 +96,8 @@ public class MapEvaluator extends JFrame {
 		} else {
 			referenceMapSource = manager.getDefaultMapSource();
 		}
+		worldMapSource = new MapsforgeWorld();
+		previewMap.setMapSource(referenceMapSource);
 
 		chooserDir = DirectoryManager.mapSourcesDir;
 
@@ -91,15 +109,26 @@ public class MapEvaluator extends JFrame {
 		} catch (IOException e) {
 			log.error("", e);
 		}
-		JPanel bottomPanel = new JPanel(new BorderLayout());
+		JPanel codePanel = new JPanel(new BorderLayout());
 		JToolBar toolBar = new JToolBar("Toolbar");
 		addButtons(toolBar);
-		bottomPanel.setMinimumSize(new Dimension(200, 100));
+		codePanel.setMinimumSize(new Dimension(200, 100));
+
+		JPanel fileNamePanel = new JPanel(new BorderLayout());
+		JLabel fnLabel = new JLabel("File name:");
+		fnLabel.setVerticalAlignment(JLabel.CENTER);
+		fileNamePanel.add(fnLabel, BorderLayout.WEST);
+		fnLabel.setBorder(new CompoundBorder(fnLabel.getBorder(), new EmptyBorder(5, 5, 2, 2)));
+
+		fileNameField = new JTextField("");
+		fileNameField.setToolTipText("File name and path if a custom map file has been loaded from a file");
+		fileNamePanel.add(fileNameField, BorderLayout.CENTER);
+		codePanel.add(fileNamePanel, BorderLayout.NORTH);
 
 		JScrollPane editorScrollPane = new JScrollPane(mapSourceEditor);
-		bottomPanel.add(toolBar, BorderLayout.NORTH);
-		bottomPanel.add(editorScrollPane, BorderLayout.CENTER);
-		splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, previewMap, bottomPanel);
+		add(toolBar, BorderLayout.NORTH);
+		codePanel.add(editorScrollPane, BorderLayout.CENTER);
+		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, codePanel, previewMap);
 		add(splitPane, BorderLayout.CENTER);
 		setSize(800, 600);
 		setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -136,6 +165,10 @@ public class MapEvaluator extends JFrame {
 		button = new JButton("Reference", Utilities.loadResourceImageIcon("osm-icon.png"));
 		button.setToolTipText("Switch to reference map source");
 		button.addActionListener((event) -> previewMap.setMapSource(referenceMapSource));
+		toolBar.add(button);
+		button = new JButton("World", Utilities.loadResourceImageIcon("osm-icon.png"));
+		button.setToolTipText("Switch to Mapsforge World map source (overview)");
+		button.addActionListener((event) -> previewMap.setMapSource(worldMapSource));
 		toolBar.add(button);
 		button = new JButton("Toggle tile info", Utilities.loadResourceImageIcon("info-icon.png"));
 		button.setToolTipText("Show/hide tile info");
@@ -200,6 +233,7 @@ public class MapEvaluator extends JFrame {
 			}
 			mapSourceEditor.setText(sw.toString());
 			loadedFile = fc.getSelectedFile();
+			fileNameField.setText(loadedFile.toString());
 		} catch (IOException e) {
 			log.error("", e);
 			JOptionPane.showMessageDialog(MapEvaluator.this, "Error reading code from file:\n" + e.getMessage(),
@@ -208,15 +242,43 @@ public class MapEvaluator extends JFrame {
 	}
 
 	private void saveMapSource() {
+		final String mapSourceCode = mapSourceEditor.getText();
 		final JFileChooser fc = getMapSourceFileChooser(true);
-		int returnVal = fc.showOpenDialog(MapEvaluator.this);
+		String fileName = fileNameField.getText().trim();
+		if (!fileName.isEmpty()) {
+			fc.setSelectedFile(new File(fileName));
+		} else {
+			String fileExt = detectMapSourceFileExt(mapSourceCode);
+			if (!fileExt.isEmpty()) {
+				if ("bsh".equalsIgnoreCase(fileExt)) {
+					fc.setFileFilter(BEANSHELL_MAP_SOURCE_FILTER);
+				} else if ("xml".equalsIgnoreCase(fileExt)) {
+					fc.setFileFilter(XML_MAP_SOURCE_FILTER);
+				}
+				String defaultFileName = "custom_map_source." + fileExt;
+				File defaultFile = (chooserDir != null)
+						? new File(chooserDir, defaultFileName)
+						: new File(defaultFileName);
+				fc.setSelectedFile(defaultFile);
+			}
+		}
+		int returnVal = fc.showSaveDialog(MapEvaluator.this);
 		if (returnVal != JFileChooser.APPROVE_OPTION) {
 			return;
 		}
-		chooserDir = fc.getSelectedFile().getParentFile();
+
+		File selectedFile = fc.getSelectedFile();
+		String fileExt = detectMapSourceFileExt(mapSourceCode);
+		if (!fileExt.isEmpty() && !selectedFile.getName().toLowerCase().endsWith("." + fileExt)) {
+			selectedFile = new File(selectedFile.getParentFile(), selectedFile.getName() + "." + fileExt);
+		}
+
+		loadedFile = selectedFile;
+		chooserDir = selectedFile.getParentFile();
+		fileNameField.setText(loadedFile.toString());
 		try (BufferedWriter bw = new BufferedWriter(
-				new OutputStreamWriter(new FileOutputStream(fc.getSelectedFile()), StandardCharsets.UTF_8))) {
-			bw.write(mapSourceEditor.getText());
+				new OutputStreamWriter(new FileOutputStream(selectedFile), StandardCharsets.UTF_8))) {
+			bw.write(mapSourceCode);
 		} catch (IOException e) {
 			log.error("", e);
 			JOptionPane.showMessageDialog(MapEvaluator.this, "Error writing code to disk:\n" + e.getMessage(),
@@ -236,11 +298,10 @@ public class MapEvaluator extends JFrame {
 		}
 		fc.setCurrentDirectory(chooserDir);
 		fc.setFileSelectionMode(JFileChooser.FILES_ONLY);
-		FileNameExtensionFilter defaultFilter = new FileNameExtensionFilter("MOBAC custom map source", "bsh", "xml");
-		fc.addChoosableFileFilter(defaultFilter);
-		fc.addChoosableFileFilter(new FileNameExtensionFilter("Beanshell map source", "bsh"));
-		fc.addChoosableFileFilter(new FileNameExtensionFilter("Custom XML map source", "xml"));
-		fc.setFileFilter(defaultFilter);
+		fc.addChoosableFileFilter(MOBAC_CUSTOM_MAP_SOURCE_FILTER);
+		fc.addChoosableFileFilter(BEANSHELL_MAP_SOURCE_FILTER);
+		fc.addChoosableFileFilter(XML_MAP_SOURCE_FILTER);
+		fc.setFileFilter(MOBAC_CUSTOM_MAP_SOURCE_FILTER);
 		return fc;
 	}
 
@@ -269,8 +330,11 @@ public class MapEvaluator extends JFrame {
 				}
 				gui.toFront();
 			} catch (InterruptedException e) {
+				// ignore
 			} finally {
-				gui.workerFinished();
+				if (gui != null) {
+					gui.workerFinished();
+				}
 			}
 		};
 		new Thread(r).start();
@@ -288,6 +352,9 @@ public class MapEvaluator extends JFrame {
 	private void executeXMLCode(String code) {
 		try (InputStream in = new ByteArrayInputStream(code.getBytes(StandardCharsets.UTF_8))) {
 			MapSource mapSource = xmlLoader.loadCustomMapSource(in);
+			if (!fileNameField.getText().trim().isEmpty()) {
+				mapSource.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
+			}
 			previewMap.setMapSource(mapSource, true);
 			previewMap.refreshMap();
 		} catch (Exception e) {
@@ -299,9 +366,13 @@ public class MapEvaluator extends JFrame {
 
 	private void executeBeanShellCode(String code) {
 		try {
-			BeanShellHttpMapSource testMapSource = new MapEvaluatorBeanShellHttpMapSource(code);
-			if (testMapSource.testCode()) {
-				previewMap.setMapSource(testMapSource);
+			BeanShellHttpMapSource bshMapSource = new MapEvaluatorBeanShellHttpMapSource(code);
+			if (bshMapSource.testCode()) {
+				if (!fileNameField.getText().trim().isEmpty()) {
+					bshMapSource
+							.setLoaderInfo(new MapSourceLoaderInfo(LoaderType.BSH, new File(fileNameField.getText())));
+				}
+				previewMap.setMapSource(bshMapSource);
 				return;
 			}
 			JOptionPane.showMessageDialog(this, "Error in custom code: result is null", "Error in custom code",
@@ -322,11 +393,26 @@ public class MapEvaluator extends JFrame {
 		}
 	}
 
+	private String detectMapSourceFileExt(String mapSourceCode) {
+		boolean xml = mapSourceCode.contains("<?xml ");
+		boolean bsh = mapSourceCode.contains(" getTileUrl");
+		if (xml && bsh) {
+			return "";
+		}
+		if (xml) {
+			return "xml";
+		}
+		if (bsh) {
+			return "bsh";
+		}
+		return "";
+	}
+
 	private class MEWindowAdapter extends WindowAdapter {
 
 		@Override
 		public void windowOpened(WindowEvent e) {
-			splitPane.setDividerLocation(0.8);
+			splitPane.setDividerLocation(0.4);
 			previewMap.setEnabled(true);
 		}
 

@@ -4,7 +4,7 @@
     <tileType>PNG</tileType>
     <layers>
         <mapSource>
-            <name>HikebikemapTiles</name>
+            <name>Debug</name>
         </mapSource>
     </layers>
 </customMultiLayerMapSource>

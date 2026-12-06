@@ -70,7 +70,7 @@ public class ScaleBar {
 		String unit = unitSystem.unitLarge;
 		// convert angular into the selected unit system
 		double dist1 = ad * unitSystem.earthRadius;
-		// distance is smaller that one (km/mi)? the use smaller units (m/ft)
+		// distance is smaller than one (km/mi)? the use smaller units (m/ft)
 		if (dist1 < 1.0) {
 			dist1 *= unitSystem.unitFactor;
 			unit = unitSystem.unitSmall;

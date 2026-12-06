@@ -87,8 +87,7 @@ public class TileLoader {
 				return;
 			}
 			if (fileTilePainted) {
-				Runnable job = this::loadOrUpdateTile;
-				JobDispatcher.getInstance().addJob(job);
+				JobDispatcher.getInstance().addJob(this::loadOrUpdateTile);
 			} else {
 				loadOrUpdateTile();
 			}
@@ -109,27 +108,27 @@ public class TileLoader {
 			} catch (SSLHandshakeException e) {
 				log.warn("SSL/TLS error prevented download of {}: {}", tile, e.getMessage());
 				tile.setErrorImage();
-				tile.setErrorMessage("TLS error: " + e.getMessage());
+				tile.addErrorMessage("TLS error: " + e.getMessage());
 			} catch (DownloadFailedException e) {
 				log.warn("Downloading of {} failed: {}", tile, e.getMessage());
 				if (e.isTypeImage()) {
 					tile.setErrorImage(e.getResponseData());
 				} else {
 					tile.setErrorImage();
-					tile.setErrorMessage(e.generateResponseErrorText());
+					tile.addErrorMessage(e.generateResponseErrorText());
 				}
 			} catch (IOException e) {
 				if (log.isTraceEnabled()) {
-					log.warn("Downloading of {} failed: {}", tile, e.getMessage(), e);
+					log.warn("Downloading of {} failed: {} (IOException)", tile, e.getMessage(), e);
 				} else {
-					log.warn("Downloading of {} failed: {}", tile, e.getMessage());
+					log.warn("Downloading of {} failed: {} (IOException)", tile, e.getMessage());
 				}
 				tile.setErrorImage();
-				tile.setErrorMessage(e.getClass().getSimpleName() + "\n" + e.getMessage());
+				tile.addErrorMessage(e.getClass().getSimpleName() + "\n" + e.getMessage());
 			} catch (Exception e) {
-				log.debug("Downloading of {} failed", tile, e);
+				log.debug("Downloading of {} failed (unknown error)", tile, e);
 				tile.setErrorImage();
-				tile.setErrorMessage(e.getClass().getSimpleName() + "\n" + e.getMessage());
+				tile.addErrorMessage(e.getClass().getSimpleName() + "\n" + e.getMessage());
 			}
 			listener.tileLoadingFinished(tile, false);
 		}

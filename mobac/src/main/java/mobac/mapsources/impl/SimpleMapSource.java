@@ -96,6 +96,11 @@ public class SimpleMapSource implements MapSource {
 	}
 
 	@Override
+	public String getDisplayName() {
+		return null;
+	}
+
+	@Override
 	public String toString() {
 		return "";
 	}

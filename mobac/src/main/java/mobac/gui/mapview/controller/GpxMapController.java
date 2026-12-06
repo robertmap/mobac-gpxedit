@@ -76,10 +76,10 @@ public class GpxMapController extends JMapController implements MouseListener {
 			GpxEditor editor = GpxEditor.getInstance();
 			if (entry.getClass() == GpxRootEntry.class) {
 				gpx11.getWpt().add(wpt);
-			} else if (entry instanceof RteEntry) {
-				editor.findRteAndAdd((RteEntry) entry, wpt);
-			} else if (entry instanceof TrksegEntry) {
-				editor.findTrksegAndAdd((TrksegEntry) entry, wpt);
+			} else if (entry instanceof RteEntry rteEntry) {
+				editor.findRteAndAdd(rteEntry, wpt);
+			} else if (entry instanceof TrksegEntry trksegEntry) {
+				editor.findTrksegAndAdd(trksegEntry, wpt);
 			}
 			panel.addWpt(wpt, entry);
 		}

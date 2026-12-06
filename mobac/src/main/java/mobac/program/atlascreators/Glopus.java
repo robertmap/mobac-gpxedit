@@ -34,8 +34,8 @@ public class Glopus extends Ozi {
 	@Override
 	public void initializeMap(MapInterface map, TileProvider mapTileProvider) {
 		super.initializeMap(map, mapTileProvider);
-		String layerName = map.getLayer().getName().replaceAll(" ", "_");
-		mapName = map.getName().replaceAll(" ", "_");
+		String layerName = map.getLayer().getName().replace(" ", "_");
+		mapName = map.getName().replace(" ", "_");
 		layerDir = new File(atlasDir, layerName);
 	}
 

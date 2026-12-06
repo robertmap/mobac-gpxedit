@@ -14,29 +14,30 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  ******************************************************************************/
-package mobac.mapsources.mappacks.region_america_north;
+package mobac.mapsources.impl;
 
-import mobac.mapsources.AbstractHttpMapSource;
-import mobac.program.model.TileImageType;
+import mobac.mapsources.mapspace.MercatorPower2MapSpace;
+import mobac.program.interfaces.FileBasedMapSource;
+import mobac.program.interfaces.MapSpace;
 
 /**
- * https://sourceforge.net/tracker/?func=detail&atid=1105497&aid=3376462&group_id=238075
- *
- * http://www.chartbundle.com/charts/
+ * A {@link FileBasedMapSource} for debugging and testing purposes
  */
-public class ChartbundleENRH extends AbstractHttpMapSource {
+public class Debug512MapSource extends Debug256MapSource {
 
-	public ChartbundleENRH() {
-		super("cb-enrh", 4, 12, TileImageType.PNG, TileUpdate.None);
+	@Override
+	public MapSpace getMapSpace() {
+		return MercatorPower2MapSpace.INSTANCE_512;
 	}
 
 	@Override
-	public String toString() {
-		return "Chartbundle US Enroute High Charts";
+	public String getName() {
+		return "Debug512";
 	}
 
-	public String getTileUrl(int zoom, int tilex, int tiley) {
-		return "http://wms.chartbundle.com/tms/v1.0/enrh/" + zoom + "/" + tilex + "/" + tiley + ".png?type=google";
+	@Override
+	public String getDisplayName() {
+		return "Debug 512x512";
 	}
 
 }

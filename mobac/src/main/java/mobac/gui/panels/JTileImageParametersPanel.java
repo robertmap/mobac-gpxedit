@@ -29,7 +29,6 @@ import mobac.program.tiledatawriter.TileImageJpegDataWriter;
 import mobac.program.tiledatawriter.TileImageJpegDataWriterBuilder;
 import mobac.utilities.GBC;
 import mobac.utilities.I18nUtils;
-import mobac.utilities.Utilities;
 
 import javax.swing.AbstractListModel;
 import javax.swing.ComboBoxModel;
@@ -223,17 +222,6 @@ public class JTileImageParametersPanel extends JCollapsiblePanel {
 							"Image format not available on OpenJDK", JOptionPane.ERROR_MESSAGE);
 				}
 				JPEG_TESTED = true;
-			} else if (tif == TileImageFormat.PNG4Bit || tif == TileImageFormat.PNG8Bit) {
-				if (Utilities.testJaiColorQuantizerAvailable()) {
-					return;
-				}
-				JOptionPane.showMessageDialog(null,
-						"<html>This image format is requires additional libraries to be installed:<br>"
-								+ "<b>Java Advanced Image library</b> (jai_core.jar & jai_codec.jar)<br>"
-								+ "For more details please see the file <b>README.HTM</b> "
-								+ "in section <b>Requirements</b>.</html>",
-						"Image format not available - libraries missing", JOptionPane.ERROR_MESSAGE);
-				tileImageFormat.setSelectedIndex(0);
 			}
 		}
 	}

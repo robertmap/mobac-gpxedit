@@ -55,14 +55,14 @@ public abstract class JMapController {
 		if (enabled) {
 			return;
 		}
-		if (this instanceof MouseListener) {
-			map.addMouseListener((MouseListener) this);
+		if (this instanceof MouseListener mouseListener) {
+			map.addMouseListener(mouseListener);
 		}
-		if (this instanceof MouseWheelListener) {
-			map.addMouseWheelListener((MouseWheelListener) this);
+		if (this instanceof MouseWheelListener mouseWheelListener) {
+			map.addMouseWheelListener(mouseWheelListener);
 		}
-		if (this instanceof MouseMotionListener) {
-			map.addMouseMotionListener((MouseMotionListener) this);
+		if (this instanceof MouseMotionListener mouseMotionListener) {
+			map.addMouseMotionListener(mouseMotionListener);
 		}
 		this.enabled = true;
 	}
@@ -71,22 +71,22 @@ public abstract class JMapController {
 		if (!enabled) {
 			return;
 		}
-		if (this instanceof MouseListener) {
-			map.removeMouseListener((MouseListener) this);
+		if (this instanceof MouseListener mouseListener) {
+			map.removeMouseListener(mouseListener);
 		}
-		if (this instanceof MouseWheelListener) {
-			map.removeMouseWheelListener((MouseWheelListener) this);
+		if (this instanceof MouseWheelListener mouseWheelListener) {
+			map.removeMouseWheelListener(mouseWheelListener);
 		}
-		if (this instanceof MouseMotionListener) {
-			map.removeMouseMotionListener((MouseMotionListener) this);
+		if (this instanceof MouseMotionListener mouseMotionListener) {
+			map.removeMouseMotionListener(mouseMotionListener);
 		}
 		this.enabled = false;
 	}
 
 	protected Point convertToAbsolutePoint(Point p) {
 		Point mapPoint = map.getTopLeftCoordinate();
-		mapPoint.x += p.getX();
-		mapPoint.y += p.getY();
+		mapPoint.x += p.x;
+		mapPoint.y += p.y;
 		mapPoint = map.getMapSource().getMapSpace().changeZoom(mapPoint, map.getZoom(), PreviewMap.MAX_ZOOM);
 		return mapPoint;
 	}

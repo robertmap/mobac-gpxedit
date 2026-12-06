@@ -28,14 +28,13 @@ import mobac.program.model.MapSourceLoaderInfo;
 import mobac.program.model.TileImageType;
 import mobac.program.tilestore.TileStore;
 import mobac.program.tilestore.TileStoreEntry;
-import mobac.utilities.Utilities;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.net.HttpURLConnection;
 
 /**
  * Abstract base class for HTTP based non-custom map sources.
@@ -67,17 +66,22 @@ public abstract class AbstractHttpMapSource extends AbstractHttpMapSourceBase {
 		return false;
 	}
 
-	public HttpURLConnection getTileUrlConnection(int zoom, int tilex, int tiley) throws IOException {
+	@Override
+	public ClassicRequestBuilder getTileRequest(int zoom, int tilex, int tiley) throws IOException {
 		String url = getTileUrl(zoom, tilex, tiley);
 		if (url == null) {
 			return null;
 		}
-		HttpURLConnection conn = Utilities.openURL(url);
-		prepareTileUrlConnection(conn);
-		return conn;
+		return ClassicRequestBuilder.get(url);
 	}
 
-	protected void prepareTileUrlConnection(HttpURLConnection conn) {
+	@Override
+	public void prepareRequest(ClassicRequestBuilder requestBuilder) {
+		super.prepareRequest(requestBuilder);
+		prepareTileRequest(requestBuilder);
+	}
+
+	protected void prepareTileRequest(ClassicRequestBuilder requestBuilder) {
 		// Derived classes may override this method
 	}
 
@@ -121,8 +125,8 @@ public abstract class AbstractHttpMapSource extends AbstractHttpMapSourceBase {
 				return null;
 			}
 			byte[] data = entry.getData();
-			if (Thread.currentThread() instanceof MapSourceListener) {
-				((MapSourceListener) Thread.currentThread()).tileDownloaded(data.length);
+			if (Thread.currentThread() instanceof MapSourceListener mapSourceListener) {
+				mapSourceListener.tileDownloaded(data.length);
 			}
 			return data;
 		} else if (loadMethod == LoadMethod.SOURCE) {
@@ -156,11 +160,6 @@ public abstract class AbstractHttpMapSource extends AbstractHttpMapSourceBase {
 	}
 
 	public String getStoreName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
 		return name;
 	}
 

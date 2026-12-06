@@ -43,6 +43,7 @@ public class MetaDataHeader {
 	private final byte[] headerBytes;
 	private final int headerSize;
 
+	@SuppressWarnings("deprecation")
 	public MetaDataHeader(File fileAQMmap) throws IOException {
 		try (CountingInputStream in = new CountingInputStream(
 				new BufferedInputStream(new FileInputStream(fileAQMmap)))) {
@@ -52,18 +53,18 @@ public class MetaDataHeader {
 			}
 			int len = readZeroTerminatedIntegerString(in);
 			headerBytes = in.readNBytes(len);
-			headerSize = in.getCount();
+			headerSize = (int) in.getByteCount();
 		}
 	}
 
+	@SuppressWarnings("deprecation")
 	public static int readZeroTerminatedIntegerString(InputStream in) throws IOException {
 		String s = readZeroTerminatedString(in);
 		try {
 			return Integer.parseInt(s);
 		} catch (NumberFormatException e) {
 			String msg = "Can not parseInt for string: \"" + s + "\"";
-			if (in instanceof CountingInputStream) {
-				CountingInputStream cin = (CountingInputStream) in;
+			if (in instanceof CountingInputStream cin) {
 				msg += " string end at " + cin.getByteCount();
 			}
 			throw new IOException(msg);

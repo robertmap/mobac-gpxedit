@@ -143,11 +143,13 @@ public class JAtlasTree extends JTree implements Autoscroll {
 			return defaultToolTiptext;
 		}
 		TreePath curPath = getPathForLocation(event.getX(), event.getY());
-		Object o = curPath.getLastPathComponent();
-		if (!(o instanceof ToolTipProvider)) {
-			return null;
+		if (curPath != null) {
+			Object o = curPath.getLastPathComponent();
+			if (o instanceof ToolTipProvider toolTipProvider) {
+				return toolTipProvider.getToolTip();
+			}
 		}
-		return ((ToolTipProvider) o).getToolTip();
+		return null;
 	}
 
 	@Override
@@ -219,8 +221,7 @@ public class JAtlasTree extends JTree implements Autoscroll {
 		log.debug("Loading profile {}", profile);
 		try {
 			treeModel.load(profile);
-			if (treeModel.getAtlas() instanceof Atlas) {
-				Atlas atlas = (Atlas) treeModel.getAtlas();
+			if (treeModel.getAtlas() instanceof Atlas atlas) {
 				if (atlas.getVersion() < Atlas.CURRENT_ATLAS_VERSION) {
 					JOptionPane.showMessageDialog(null, MSG_ATLAS_VERSION_MISMATCH, "Outdated atlas version",
 							JOptionPane.WARNING_MESSAGE);
@@ -260,11 +261,10 @@ public class JAtlasTree extends JTree implements Autoscroll {
 			if (o == null) {
 				return;
 			}
-			if (o instanceof ToolTipProvider) {
+			if (o instanceof ToolTipProvider toolTipProvider) {
 				mi = new JMenuItem(I18nUtils.localizedStringForKey("lp_atlas_pop_menu_show_detail"));
 				mi.addActionListener((e) -> {
-					ToolTipProvider ttp = (ToolTipProvider) o;
-					JOptionPane.showMessageDialog(MainGUI.getMainGUI(), ttp.getToolTip());
+					JOptionPane.showMessageDialog(MainGUI.getMainGUI(), toolTipProvider.getToolTip());
 				});
 				pm.add(mi);
 			}
@@ -286,10 +286,9 @@ public class JAtlasTree extends JTree implements Autoscroll {
 				});
 				pm.add(cbmi);
 			}
-			if (o instanceof MapInterface) {
+			if (o instanceof MapInterface map) {
 				mi = new JMenuItem(I18nUtils.localizedStringForKey("lp_atlas_pop_menu_select_map_box"));
 				mi.addActionListener((e) -> {
-					MapInterface map = (MapInterface) o;
 					mapView.setMapSource(map.getMapSource());
 					mapView.setSelectionByTileCoordinate(map.getZoom(), map.getMinTileCoordinate(),
 							map.getMaxTileCoordinate(), true);
@@ -297,7 +296,6 @@ public class JAtlasTree extends JTree implements Autoscroll {
 				pm.add(mi);
 				mi = new JMenuItem(I18nUtils.localizedStringForKey("lp_atlas_pop_menu_zoom_to_map_box"));
 				mi.addActionListener((e) -> {
-					MapInterface map = (MapInterface) o;
 					MapSelection ms = new MapSelection(map);
 					mapView.setMapSource(map.getMapSource());
 					mapView.setSelectionAndZoomTo(ms, true);
@@ -306,10 +304,9 @@ public class JAtlasTree extends JTree implements Autoscroll {
 				});
 				pm.add(mi);
 			}
-			if (o instanceof LayerInterface) {
+			if (o instanceof LayerInterface layer) {
 				mi = new JMenuItem(I18nUtils.localizedStringForKey("lp_atlas_pop_menu_zoom_to"));
 				mi.addActionListener((e) -> {
-					LayerInterface layer = (LayerInterface) o;
 					EastNorthCoordinate max = new EastNorthCoordinate(Double.NEGATIVE_INFINITY,
 							Double.NEGATIVE_INFINITY);
 					EastNorthCoordinate min = new EastNorthCoordinate(Double.POSITIVE_INFINITY,
@@ -328,15 +325,14 @@ public class JAtlasTree extends JTree implements Autoscroll {
 				});
 				pm.add(mi);
 			}
-			if (o instanceof AtlasObject) {
+			if (o instanceof AtlasObject atlas) {
 				mi = new JMenuItem(I18nUtils.localizedStringForKey("lp_atlas_pop_menu_rename"));
 				mi.addActionListener((e) -> JAtlasTree.this.startEditingAtPath(selPath));
 				pm.add(mi);
 				mi = new JMenuItem(I18nUtils.localizedStringForKey("lp_atlas_pop_menu_apply_tile_process"));
 				mi.addActionListener((e) -> {
-					AtlasObject atlasObject = (AtlasObject) o;
 					TileImageParameters p = MainGUI.getMainGUI().getSelectedTileImageParameters();
-					applyTileImageParameters(atlasObject, p);
+					applyTileImageParameters(atlas, p);
 				});
 				pm.add(mi);
 			}
@@ -362,14 +358,13 @@ public class JAtlasTree extends JTree implements Autoscroll {
 			for (Object ao : it) {
 				applyTileImageParameters(ao, p);
 			}
-		} else if (o instanceof MapInterface) {
-			((MapInterface) o).setParameters(p);
+		} else if (o instanceof MapInterface map) {
+			map.setParameters(p);
 		}
 	}
 
 	protected void selectElementOnMap(Object o) {
-		if (o instanceof MapInterface) {
-			MapInterface map = (MapInterface) o;
+		if (o instanceof MapInterface map) {
 			mapView.setMapSource(map.getMapSource());
 			mapView.setSelectionByTileCoordinate(map.getZoom(), map.getMinTileCoordinate(), map.getMaxTileCoordinate(),
 					true);

@@ -22,6 +22,7 @@ import mobac.program.model.Settings;
 import mobac.program.model.UnitSystem;
 
 import java.awt.Point;
+import java.util.StringJoiner;
 
 /**
  * Mercator projection with a world width and height of 256 * 2<sup>zoom</sup>
@@ -46,6 +47,8 @@ public class MercatorPower2MapSpace implements MapSpace {
 	public static final double MAX_LAT = 85.05112877980659;
 	public static final double MIN_LAT = -85.05112877980659;
 	public static final MapSpace INSTANCE_256 = new MercatorPower2MapSpace(256);
+	public static final MapSpace INSTANCE_512 = new MercatorPower2MapSpace(512);
+
 	protected final int tileSize;
 	/**
 	 * Pre-computed values for the world size (height respectively width) in the
@@ -57,7 +60,11 @@ public class MercatorPower2MapSpace implements MapSpace {
 		this.tileSize = tileSize;
 		worldSize = new int[PreviewMap.MAX_ZOOM + 1];
 		for (int zoom = 0; zoom < worldSize.length; zoom++) {
-			worldSize[zoom] = tileSize * (1 << zoom);
+			long size = tileSize * (1L << zoom);
+			if (size > Integer.MAX_VALUE) {
+				throw new IllegalArgumentException("Tile size " + tileSize + " is too large for zoom level " + zoom);
+			}
+			worldSize[zoom] = (int) size;
 		}
 	}
 
@@ -241,4 +248,9 @@ public class MercatorPower2MapSpace implements MapSpace {
 		return tileSize == other.tileSize;
 	}
 
+	@Override
+	public String toString() {
+		return new StringJoiner(", ", this.getClass().getSimpleName() + "[", "]").add("tileSize=" + tileSize)
+				.toString();
+	}
 }

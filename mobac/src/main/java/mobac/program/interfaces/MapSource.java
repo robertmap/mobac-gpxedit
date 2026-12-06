@@ -64,6 +64,12 @@ public interface MapSource {
 	String getName();
 
 	/**
+	 * @return Display name of the tile layer. This name is used in the GUI and may
+	 *         contain any characters.
+	 */
+	String getDisplayName();
+
+	/**
 	 * @param zoom
 	 * @param x
 	 * @param y

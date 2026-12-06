@@ -211,7 +211,6 @@ public class JCoordinatesPanel extends JCollapsiblePanel {
 		}
 
 		public void actionPerformed(ActionEvent e) {
-			System.out.println(e);
 			JCoordinatesPanel.this.setNumberFormat(csf);
 		}
 

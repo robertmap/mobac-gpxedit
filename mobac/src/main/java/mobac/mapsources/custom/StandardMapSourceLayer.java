@@ -49,8 +49,8 @@ public class StandardMapSourceLayer implements MapSource, InitializableMapSource
 
 	@Override
 	public void initialize() throws MapSourceInitializationException {
-		if (mapSource instanceof InitializableMapSource) {
-			((InitializableMapSource) mapSource).initialize();
+		if (mapSource instanceof InitializableMapSource initializableMapSource) {
+			initializableMapSource.initialize();
 		}
 	}
 
@@ -116,6 +116,11 @@ public class StandardMapSourceLayer implements MapSource, InitializableMapSource
 
 	public void setLoaderInfo(MapSourceLoaderInfo loaderInfo) {
 		this.loaderInfo = loaderInfo;
+	}
+
+	@Override
+	public String getDisplayName() {
+		return mapSource.getDisplayName();
 	}
 
 	@Override

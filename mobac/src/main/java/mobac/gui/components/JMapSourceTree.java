@@ -18,6 +18,8 @@
 package mobac.gui.components;
 
 import mobac.mapsources.AbstractMultiLayerMapSource;
+import mobac.mapsources.MapsforgeMapSource;
+import mobac.program.interfaces.DebugMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.HttpMapSource;
 import mobac.program.interfaces.MapSource;
@@ -42,8 +44,10 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.io.Serial;
 import java.util.Enumeration;
-import java.util.Vector;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * @author Maksym "elmuSSo" Kondej
@@ -52,18 +56,19 @@ import java.util.Vector;
  *         a JTree structure
  */
 public class JMapSourceTree extends JTree {
+	// private final Logger log = LoggerFactory.getLogger(JMapSourceTree.class);
 
 	// Specifying a class which will determine if a node is a folder
 	static final Class<String> folderClass = String.class;
-	// private final Logger log = LoggerFactory.getLogger(JMapSourceTree.class);
+	@Serial
 	private static final long serialVersionUID = 1L;
 	private static final Color mapSourceInTreeHighlightColor = new Color(230, 245, 255);
 	private final ComparableTreeNode rootNode = new ComparableTreeNode("Maps sources root");
 	private final DefaultTreeModel treeModel = new DefaultTreeModel(rootNode);
-	private Vector<MapSource> mapSources;
+	private List<MapSource> mapSources;
 	private MapSource selectedMapSource, previouslySelectedMapSource;
 
-	public JMapSourceTree(Vector<MapSource> enabledOrderedMapSources) {
+	public JMapSourceTree(List<MapSource> enabledOrderedMapSources) {
 		super();
 		// Setting a cell renderer which will provide proper icons behavior
 		setCellRenderer(new CustomIconRenderer());
@@ -85,10 +90,10 @@ public class JMapSourceTree extends JTree {
 	 * @return found child, or null if child was not found
 	 */
 	private static ComparableTreeNode getChildByUserObject(ComparableTreeNode parentNode, String nodeName) {
-		Enumeration<TreeNode> childsOfParent = parentNode.breadthFirstEnumeration();
-		while (childsOfParent.hasMoreElements()) {
-			ComparableTreeNode child = (ComparableTreeNode) childsOfParent.nextElement();
-			if (child.getUserObject().equals(nodeName)) {
+		Enumeration<TreeNode> childrenOfParent = parentNode.children();
+		while (childrenOfParent.hasMoreElements()) {
+			ComparableTreeNode child = (ComparableTreeNode) childrenOfParent.nextElement();
+			if (Objects.equals(child.getUserObject(), nodeName)) {
 				return child;
 			}
 		}
@@ -148,7 +153,7 @@ public class JMapSourceTree extends JTree {
 	 * @param enabledOrderedMapSources
 	 *            - list of all MapSources that must be put into a tree.
 	 */
-	public void initialize(Vector<MapSource> enabledOrderedMapSources) {
+	public void initialize(List<MapSource> enabledOrderedMapSources) {
 		mapSources = enabledOrderedMapSources;
 		resetTree();
 		generateTreeModel();
@@ -156,7 +161,7 @@ public class JMapSourceTree extends JTree {
 	}
 
 	/**
-	 * This method will take a MapSource and will analyzed it's folder path to check
+	 * This method will take a MapSource and will analyze its folder path to check
 	 * if there is no need to put it into any folders/subfolders structure.
 	 *
 	 * @param mapSource
@@ -172,7 +177,7 @@ public class JMapSourceTree extends JTree {
 		if (folderPath != null) {
 			for (String folderPathElementName : folderPath) {
 
-				ComparableTreeNode folderPathElement = null;
+				ComparableTreeNode folderPathElement;
 				ComparableTreeNode childFound = getChildByUserObject(parent, folderPathElementName);
 
 				if (childFound != null) {
@@ -236,41 +241,7 @@ public class JMapSourceTree extends JTree {
 	}
 
 	/**
-	 * This method searches for an index of a MapSource with a requested name
-	 *
-	 * @param mapSourceName
-	 *            - name of a sought MapSource
-	 * @return index of found MapSource or -1 in case nothing was found
-	 */
-	private int getMapSourceIndexByName(String mapSourceName) {
-		for (int i = 0; i < mapSources.size(); i++) {
-			MapSource mapSource = mapSources.get(i);
-			String mapSourceAsString = mapSource.toString();
-			if (mapSourceAsString.equals(mapSourceName)) {
-				return i;
-			}
-		}
-		return -1;
-	}
-
-	/**
-	 * This method searches for a MapSource object with a requested name
-	 *
-	 * @param mapSourceName
-	 *            - name of a sought MapSource
-	 * @return found MapSource object or null otherwise
-	 */
-	private MapSource getMapSourceByName(String mapSourceName) {
-		int mapSourceIndex = getMapSourceIndexByName(mapSourceName);
-
-		if (mapSourceIndex == -1) {
-			return null;
-		}
-		return this.mapSources.get(mapSourceIndex);
-	}
-
-	/**
-	 * This method searches for a TreePath of a requested MapSouce
+	 * This method searches for a TreePath of a requested MapSource
 	 *
 	 * @param mapSource
 	 *            - analyzed mapSource object
@@ -291,8 +262,8 @@ public class JMapSourceTree extends JTree {
 	/**
 	 * This method is a main gateway for selecting a mapSource, it should be used by
 	 * other functions. Firstly it searches for a requested MapSource and if it will
-	 * find it, it will mark it internally as selected and then it will be passed to
-	 * be selected in a graphical tree.
+	 * find it, it will mark it internally as selected, and then it will be passed
+	 * to be selected in a graphical tree.
 	 *
 	 * @param mapSourceToSelect
 	 *            - MapSource that will be internally marked as selected
@@ -360,14 +331,12 @@ public class JMapSourceTree extends JTree {
 	 */
 	public boolean selectClickedMapSource() {
 		if (getSelectionPath() != null) {
-			String selectedTreeElement = getSelectionPath().getLastPathComponent().toString();
-			MapSource foundMapSource = getMapSourceByName(selectedTreeElement);
-			if (foundMapSource == null) {
-				// React if a non-MapSource node was clicked
-				setSelectionPath(findTreePathOfMapSource(previouslySelectedMapSource));
+			Object userObject = ((ComparableTreeNode) getSelectionPath().getLastPathComponent()).getUserObject();
+			if (userObject instanceof MapSource clickedMapSource) {
+				return selectMapSource(clickedMapSource);
 			} else {
-				// A mapSource type was clicked
-				return selectMapSource(foundMapSource);
+				// React if a non-MapSource (folder) node was clicked
+				setSelectionPath(findTreePathOfMapSource(previouslySelectedMapSource));
 			}
 		}
 		return false;
@@ -384,7 +353,7 @@ public class JMapSourceTree extends JTree {
 	 * Selects a next MapSource from internal list of MapSources
 	 */
 	public boolean selectNextMapSource() {
-		if (mapSources.lastElement().equals(selectedMapSource)) {
+		if (mapSources.get(mapSources.size() - 1).equals(selectedMapSource)) {
 			return false;
 		} else {
 			int indexOfSelectedMapSource = mapSources.indexOf(selectedMapSource);
@@ -396,7 +365,7 @@ public class JMapSourceTree extends JTree {
 	 * Selects a previous MapSource from internal list of MapSources
 	 */
 	public boolean selectPreviousMapSource() {
-		if (mapSources.firstElement().equals(selectedMapSource)) {
+		if (mapSources.get(0).equals(selectedMapSource)) {
 			return false;
 		} else {
 			int indexOfSelectedMapSource = mapSources.indexOf(selectedMapSource);
@@ -408,7 +377,7 @@ public class JMapSourceTree extends JTree {
 	 * Selects a first MapSource from internal list of MapSources. Because internal
 	 * list is not in the same order as nodes in tree, user gets a random (from his
 	 * point of view) MapSource. Perhaps, this method should ask user what MapSource
-	 * he want to pick, or maybe automatically select a closest sibling of the
+	 * he wants to pick, or maybe automatically select the closest sibling of the
 	 * previously selected MapSource?
 	 */
 	public boolean selectFirstMapSource() {
@@ -443,7 +412,9 @@ public class JMapSourceTree extends JTree {
 		boolean isInside = false;
 		if (treePathForXY != null) {
 			Rectangle pathBounds = this.getPathBounds(treePathForXY);
-			isInside = pathBounds.contains(eventPoint);
+			if (pathBounds != null) {
+				isInside = pathBounds.contains(eventPoint);
+			}
 		}
 		return isInside;
 	}
@@ -454,6 +425,9 @@ public class JMapSourceTree extends JTree {
 			return "";
 		}
 		TreePath curPath = getPathForLocation(event.getX(), event.getY());
+		if (curPath == null) {
+			return null;
+		}
 		Object lastPathComponent = curPath.getLastPathComponent();
 		if (lastPathComponent == null) {
 			return null;
@@ -470,6 +444,7 @@ public class JMapSourceTree extends JTree {
 	 * CustomIconRenderer was created to manage icons within a tree
 	 */
 	static class CustomIconRenderer extends DefaultTreeCellRenderer {
+		@Serial
 		private static final long serialVersionUID = 1L;
 
 		private final ImageIcon multiLayerIcon;
@@ -478,8 +453,10 @@ public class JMapSourceTree extends JTree {
 		private final ImageIcon debugIcon;
 		private final ImageIcon folderOpenedIcon;
 		private final ImageIcon folderClosedIcon;
+		private final ImageIcon mapsForgeIcon;
 
 		public CustomIconRenderer() {
+			mapsForgeIcon = new ImageIcon(Utilities.getResourceImageUrl("icon_mapsforge_ms.png"));
 			multiLayerIcon = new ImageIcon(Utilities.getResourceImageUrl("icon_multilayer_ms.png"));
 			fileBasedIcon = new ImageIcon(Utilities.getResourceImageUrl("icon_filebased_ms.png"));
 			httpIcon = new ImageIcon(Utilities.getResourceImageUrl("icon_http_ms.png"));
@@ -513,9 +490,13 @@ public class JMapSourceTree extends JTree {
 
 			Object treeNodeObject = ((DefaultMutableTreeNode) value).getUserObject();
 
-			// Giving a appropriate icon to each category of MapSource (taken from node's
-			// userObject)
-			if (treeNodeObject instanceof AbstractMultiLayerMapSource) {
+			// Giving an appropriate icon to each category of MapSource
+			// (taken from node's userObject)
+			if (treeNodeObject instanceof DebugMapSource) {
+				setIcon(debugIcon);
+			} else if (treeNodeObject instanceof MapsforgeMapSource) {
+				setIcon(mapsForgeIcon);
+			} else if (treeNodeObject instanceof AbstractMultiLayerMapSource) {
 				setIcon(multiLayerIcon);
 			} else if (treeNodeObject instanceof FileBasedMapSource) {
 				setIcon(fileBasedIcon);
@@ -534,6 +515,7 @@ public class JMapSourceTree extends JTree {
 	 * alphabetic order and placing folder nodes above other types of nodes.
 	 */
 	static class ComparableTreeNode extends DefaultMutableTreeNode implements Comparable<DefaultMutableTreeNode> {
+		@Serial
 		private static final long serialVersionUID = 1L;
 
 		public ComparableTreeNode(MapSource mapSource) {
@@ -546,8 +528,8 @@ public class JMapSourceTree extends JTree {
 
 		@Override
 		public int compareTo(DefaultMutableTreeNode treeNode) {
-			Class<? extends Object> thisObjectClass = this.getUserObject().getClass();
-			Class<? extends Object> comparedObjectClass = treeNode.getUserObject().getClass();
+			Class<?> thisObjectClass = this.getUserObject().getClass();
+			Class<?> comparedObjectClass = treeNode.getUserObject().getClass();
 
 			// This rule will always put "folders" above MapSources.
 			if (thisObjectClass.equals(folderClass) != comparedObjectClass.equals(folderClass)) {

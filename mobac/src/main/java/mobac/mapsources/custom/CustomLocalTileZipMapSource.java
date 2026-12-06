@@ -23,6 +23,7 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.TileException;
 import mobac.gui.mapview.PreviewMap;
 import mobac.mapsources.MapSourceTools;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.MapSpace;
@@ -31,7 +32,6 @@ import mobac.program.jaxb.ColorAdapter;
 import mobac.program.model.MapSourceLoaderInfo;
 import mobac.program.model.TileImageType;
 import mobac.utilities.I18nUtils;
-import mobac.utilities.Utilities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,7 +53,7 @@ import java.util.zip.ZipFile;
 
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "localTileZip")
-public class CustomLocalTileZipMapSource implements FileBasedMapSource {
+public class CustomLocalTileZipMapSource extends AbstractMapSource implements FileBasedMapSource {
 
 	private static final Logger log = LoggerFactory.getLogger(CustomLocalTileZipMapSource.class);
 	private final MapSpace mapSpace = MapSpaceFactory.getInstance(256, true);
@@ -62,17 +62,26 @@ public class CustomLocalTileZipMapSource implements FileBasedMapSource {
 	private MapSourceLoaderInfo loaderInfo = null;
 	private String fileSyntax = null;
 	private TileImageType tileImageType = null;
+
 	@XmlElement(nillable = false, defaultValue = "CustomLocal")
 	private String name = "Custom";
+
+	@XmlElement()
+	private String displayName;
+
 	private int minZoom = PreviewMap.MIN_ZOOM;
 	private int maxZoom = PreviewMap.MAX_ZOOM;
+
 	@XmlElement(name = "zipFile", required = true)
 	private File[] zipFiles = new File[]{};
+
 	@XmlElement()
 	private CustomMapSourceType sourceType = CustomMapSourceType.DIR_ZOOM_X_Y;
+
 	@XmlElement(defaultValue = "false")
 	@XmlJavaTypeAdapter(value = BooleanAdapter.class, type = boolean.class)
 	private boolean invertYCoordinate = false;
+
 	@XmlElement(defaultValue = "#000000")
 	@XmlJavaTypeAdapter(ColorAdapter.class)
 	private Color backgroundColor = Color.BLACK;
@@ -259,7 +268,7 @@ public class CustomLocalTileZipMapSource implements FileBasedMapSource {
 			entry = zip.getEntry(fileName);
 			if (entry != null) {
 				try (InputStream in = zip.getInputStream(entry)) {
-					return Utilities.getInputBytes(in);
+					return in.readAllBytes();
 				}
 			}
 		}
@@ -289,11 +298,6 @@ public class CustomLocalTileZipMapSource implements FileBasedMapSource {
 	}
 
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
 		return name;
 	}
 

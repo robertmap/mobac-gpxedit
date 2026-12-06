@@ -79,18 +79,6 @@ public class Utilities {
 	private static final DecimalFormat cDmsSecondFormatter = new DecimalFormat("00.0");
 	private static final Logger log = LoggerFactory.getLogger(Utilities.class);
 
-	public static boolean testJaiColorQuantizerAvailable() {
-		try {
-			Class<?> c = Class.forName("javax.media.jai.operator.ColorQuantizerDescriptor");
-			return true;
-		} catch (NoClassDefFoundError e) {
-			return false;
-		} catch (Throwable t) {
-			log.error("Error in testJaiColorQuantizerAvailable():", t);
-			return false;
-		}
-	}
-
 	public static BufferedImage createEmptyTileImage(MapSource mapSource) {
 		int tileSize = mapSource.getMapSpace().getTileSize();
 		Color color = mapSource.getBackgroundColor();
@@ -215,7 +203,8 @@ public class Utilities {
 	}
 
 	public static HttpURLConnection openURL(String url) throws IOException {
-		return (HttpURLConnection) new URL(url).openConnection();
+		URI uri = URI.create(url);
+		return (HttpURLConnection) uri.toURL().openConnection();
 	}
 
 	public static InputStream loadResourceAsStream(String resourcePath) throws IOException {
@@ -447,29 +436,6 @@ public class Utilities {
 	}
 
 	/**
-	 * Fully reads data from <tt>in</tt> to an internal buffer until the end of in
-	 * has been reached. Then the buffer is returned.
-	 *
-	 * @param in
-	 *            data source to be read
-	 * @return buffer all data available in in
-	 * @throws IOException
-	 */
-	public static byte[] getInputBytes(InputStream in) throws IOException {
-		int initialBufferSize = in.available();
-		if (initialBufferSize <= 0) {
-			initialBufferSize = 32768;
-		}
-		ByteArrayOutputStream buffer = new ByteArrayOutputStream(initialBufferSize);
-		byte[] b = new byte[4096];
-		int ret = 0;
-		while ((ret = in.read(b)) >= 0) {
-			buffer.write(b, 0, ret);
-		}
-		return buffer.toByteArray();
-	}
-
-	/**
 	 * Fully reads data from <tt>in</tt> the read data is discarded.
 	 *
 	 * @param in
@@ -597,7 +563,7 @@ public class Utilities {
 			throw new IOException("Invalid HTTP response: " + responseCode + " for url " + conn.getURL());
 		}
 		try (InputStream in = conn.getInputStream()) {
-			return Utilities.getInputBytes(in);
+			return in.readAllBytes();
 		}
 	}
 
@@ -705,7 +671,7 @@ public class Utilities {
 			if (dir == null) {
 				continue; // ignore null entries
 			}
-			log.debug("Searching for file \"" + fileName + "\" in directory \"" + dir + "\"");
+			log.debug("Searching for file \"{}\" in directory \"{}\"", fileName, dir);
 			if (new File(dir, fileName).isFile()) {
 				return f;
 			}

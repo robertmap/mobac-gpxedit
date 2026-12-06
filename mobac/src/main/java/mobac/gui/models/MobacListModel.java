@@ -14,29 +14,18 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  ******************************************************************************/
-package mobac.mapsources.mappacks.region_america_north;
+package mobac.gui.models;
 
-import mobac.mapsources.AbstractHttpMapSource;
-import mobac.program.model.TileImageType;
+import javax.swing.DefaultListModel;
+import java.util.List;
 
-/**
- * https://sourceforge.net/tracker/?func=detail&atid=1105497&aid=3376462&group_id=238075
- *
- * http://www.chartbundle.com/charts/
- */
-public class ChartbundleTAC extends AbstractHttpMapSource {
+public class MobacListModel<E> extends DefaultListModel<E> {
 
-	public ChartbundleTAC() {
-		super("cb-tac", 4, 14, TileImageType.PNG, TileUpdate.None);
-	}
-
-	@Override
-	public String toString() {
-		return "Chartbundle US Terminal Area Charts";
-	}
-
-	public String getTileUrl(int zoom, int tilex, int tiley) {
-		return "http://wms.chartbundle.com/tms/v1.0/tac/" + zoom + "/" + tilex + "/" + tiley + ".png?type=google";
+	public MobacListModel(List<E> list) {
+		super();
+		for (E item : list) {
+			addElement(item);
+		}
 	}
 
 }

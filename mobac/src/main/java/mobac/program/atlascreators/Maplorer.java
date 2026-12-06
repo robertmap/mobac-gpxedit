@@ -65,7 +65,7 @@ public class Maplorer extends AtlasCreator {
 	}
 
 	protected void createCustomTiles() throws InterruptedException, MapCreationException {
-		log.debug("Starting map creation using custom parameters: " + parameters);
+		log.debug("Starting map creation using custom parameters: {}", parameters);
 
 		try (CacheTileProvider ctp = new CacheTileProvider(mapDlTileProvider)) {
 			mapDlTileProvider = ctp;

@@ -10,7 +10,6 @@ Welcome to the developer documentation of Mobile Atlas Creator (MOBAC). First pl
 *   [Guidelines for publishing custom builds and releases](#guidelines-for-publishing-custom-builds-and-releases)
 *   [Map sources and map packs](#map-sources-and-map-packs)
 *   [Developing a custom map pack](#developing-a-custom-map-pack)
-    *   [Building the map pack](#building-the-map-pack)
 *   [Source code overview - important packages](#source-code-overview---important-packages)
 *   [Participation](#participation)
 
@@ -23,22 +22,22 @@ If you want to get your hands on the latest source code of Mobile Atlas Creator 
 There you will find the latest sources of Mobile Atlas Creator in form of a Gradle project which can be imported for example into IntelliJ. All sources, tools and build files are included in this repository. Java libraries are automatically retrieved from Maven central repository.
 
 This GIT repository only contains MOBAC source code after 27th December 2020 (first gradle based version, later released as version 2.2.0).
-Older versions designed to be compiled using Apache Ant and the code of *Trekbuddy Atlas Creator* (TAC), 
+Older versions designed to be compiled using Apache Ant and the code of *TrekBuddy Atlas Creator* (TAC), 
 the predecessor of MOBAC, are available in the project [Subversion repository](https://sourceforge.net/p/mobac/code/HEAD/tree/).  
 
 ## Building Mobile Atlas Creator
 
-If you want to compile MOBAC, an installation of Java Development Tools (JDK) is required. Using OpenJDK version 8 or 11 is recommended. For building MOBAC use the provided gradlew command-line script:
+If you want to compile MOBAC, an installation of Java Development Tools (JDK) is required. Using OpenJDK version 17 or 21 is recommended. For building MOBAC use the provided gradlew command-line script:
 
     # Linux/MacOS:
     ./gradlew dist
 
-    # Windows
+    # Windows cmd
     gradlew dist
 
 ## MOBAC in IntelliJ
 
-The main class for starting MOBAC in IntelliJ is in module mobac-run class mobac.StartMOBACdev
+The main class for starting MOBAC in IntelliJ is in module `mobac-run` class `mobac.StartMOBACdev`
 
 ## Guidelines for publishing custom builds and releases
 
@@ -64,17 +63,17 @@ Place the map source code in directory `/mappacks/mymappack/src/main/java/mobac/
 
 Additionally, you have to create a text file named mobac.program.interfaces.MapSource inside the directory `src/main/resources/META-INF/services/`. This file contains a list of class names (full class name including the package name, one per line) that should be loaded by MOBAC as map source.
 
-Background: During the build process this file will be included into the map-pack jar as `META-INF/services/mobac.program.interfaces.MapSource` so that it can be found by the [ServiceLoader](http://download.oracle.com/javase/8/docs/api/java/util/ServiceLoader.html).
+Background: During the build process this file will be included into the map-pack jar as `META-INF/services/mobac.program.interfaces.MapSource` so that it can be found by the [ServiceLoader](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ServiceLoader.html).
 
 ## Source code overview - important packages
 
 ### [mobac.gui](mobac/src/main/java/mobac/gui)
 
-This package contains the implementation of all dialogs/windows. In the sub-packages you can find the related implementations of used graphical components - e.g. [mobac.gui.mapview.PreviewMap](src/main/java/mobac/gui/mapview/PreviewMap.java) - the component that draws the movable map background used by Mobile Atlas Creator.
+This package contains the implementation of all dialogs/windows. In the sub-packages you can find the related implementations of used graphical components - e.g. [mobac.gui.mapview.PreviewMap](mobac/src/main/java/mobac/gui/mapview/PreviewMap.java) - the component that draws the movable map background used by Mobile Atlas Creator.
 
 ### [mobac.mapsources](mobac/src/main/java/mobac/mapsources)
 
-Holds the infrastructure and the implementation of all map sources available within Mobile Atlas Creator. For implementing own map sources that uses an online map you should derive your map source from the abstract base class [mobac.mapsources.AbstractHttpMapSource](mobac/src/main/java/mobac/mapsources/AbstractHttpMapSource.java). Map sources should be compiled and packed to a map pack so that they can be automatically detected and loaded while MOBAC is starting-up. For details on that topic please read section [Developing a custom map pack](#CustomMapPack).
+Holds the infrastructure and the implementation of all map sources available within Mobile Atlas Creator. For implementing own map sources that uses an online map you should derive your map source from the abstract base class [mobac.mapsources.AbstractHttpMapSource](mobac/src/main/java/mobac/mapsources/AbstractHttpMapSource.java). Map sources should be compiled and packed to a map pack so that they can be automatically detected and loaded while MOBAC is starting-up. For details on that topic please read section [Developing a custom map pack](#developing-a-custom-map-pack).
 
 ### [mobac.program.atlascreators](mobac/src/main/java/mobac/program/atlascreators)
 
@@ -82,12 +81,18 @@ Holds the implementations of all atlas creators (atlas output formats) provided 
 
 ### [mappacks](mappacks)
 
-This directory contains the different mappacks that are included in MOBAC releases. Each subfolder is an own mappack that will be in the end coompiled to a jar file. 
+This directory contains the different mappacks that are included in MOBAC releases. Each subfolder is an own mappack that will be in the end compiled to a jar file. 
 
 ### [mapevaluator](mapevaluator)
 
-MOBAC mapevaluator is a separate UI program that supports users developing custom XML and BSH map sources.   
+MOBAC Map Evaluator is a separate UI program that supports users developing custom XML and BSH map sources.   
 
 ## Participation
 
 If you are familiar with the programming language Java and you want to contribute or participate in the development process of Mobile Atlas Creator feel free to contact one of the other developers of [Mobile Atlas Creator](https://sourceforge.net/projects/mobac/).
+
+## Source code formatting
+
+MOBAC uses Spotless for applying the default source code formatting rules. 
+
+You can reformat the sources by executing `./gradlew spotlessApply` 

@@ -141,6 +141,7 @@ public class PreviewMap extends JMapViewer {
 		if (mapEventListeners == null) {
 			return;
 		}
+		updateGridValues();
 		for (MapEventListener listener : mapEventListeners) {
 			listener.mapSourceChanged(mapSource);
 		}
@@ -191,22 +192,24 @@ public class PreviewMap extends JMapViewer {
 			gridTile = null;
 		} else {
 			gridSize = tileSize >> (-zoomToGridZoom);
-			BufferedImage newGridTile = null;
 			if (gridSize > 2) {
-				newGridTile = new BufferedImage(tileSize, tileSize, BufferedImage.TYPE_INT_ARGB);
+				BufferedImage newGridTile = new BufferedImage(tileSize, tileSize, BufferedImage.TYPE_INT_ARGB);
 				Graphics2D g = newGridTile.createGraphics();
 				int alpha = 5 + (6 + zoomToGridZoom) * 16;
 				alpha = Math.max(0, alpha);
 				alpha = Math.min(130, alpha);
 				g.setColor(new Color(200, 20, 20, alpha));
+				int maxPixel = tileSize - 1;
 				for (int x = 0; x < tileSize; x += gridSize) {
-					g.drawLine(x, 0, x, 255);
+					g.drawLine(x, 0, x, maxPixel);
 				}
 				for (int y = 0; y < tileSize; y += gridSize) {
-					g.drawLine(0, y, 255, y);
+					g.drawLine(0, y, maxPixel, y);
 				}
+				gridTile = newGridTile;
+			} else {
+				gridTile = null;
 			}
-			gridTile = newGridTile;
 		}
 	}
 
@@ -226,14 +229,14 @@ public class PreviewMap extends JMapViewer {
 		Point tlc = getTopLeftCoordinate();
 		if (gridZoom >= 0) {
 			// Only paint grid if it is enabled (gridZoom not -1)
-			int max = (256 << zoom);
+			int max = mapSource.getMapSpace().getMaxPixels(zoom);
 			int w = Math.min(getWidth(), max - tlc.x);
 			int h = Math.min(getHeight(), max - tlc.y);
 			g.setColor(GRID_COLOR);
 			// g.setStroke(new BasicStroke(4.0f));
 			if (gridSize > 1) {
-				int tilesize = mapSource.getMapSpace().getTileSize();
-				if (gridSize >= tilesize) {
+				int tileSize = mapSource.getMapSpace().getTileSize();
+				if (gridSize >= tileSize) {
 					int off_x = tlc.x < 0 ? -tlc.x : -(tlc.x % gridSize);
 					int off_y = tlc.y < 0 ? -tlc.y : -(tlc.y % gridSize);
 					for (int x = off_x; x <= w; x += gridSize) {
@@ -243,10 +246,10 @@ public class PreviewMap extends JMapViewer {
 						g.drawLine(off_x, y, w, y);
 					}
 				} else {
-					int off_x = (tlc.x < 0) ? tlc.x : tlc.x % tilesize;
-					int off_y = (tlc.y < 0) ? tlc.y : tlc.y % tilesize;
-					for (int x = -off_x; x < w; x += 256) {
-						for (int y = -off_y; y < h; y += 256) {
+					int off_x = (tlc.x < 0) ? tlc.x : tlc.x % tileSize;
+					int off_y = (tlc.y < 0) ? tlc.y : tlc.y % tileSize;
+					for (int x = -off_x; x < w; x += tileSize) {
+						for (int y = -off_y; y < h; y += tileSize) {
 							g.drawImage(gridTile, x, y, null);
 						}
 					}
@@ -281,8 +284,7 @@ public class PreviewMap extends JMapViewer {
 				g.drawRect(x_min, y_min, w, h);
 			}
 		}
-		if (mapSource instanceof MapSourceTextAttribution) {
-			MapSourceTextAttribution ta = (MapSourceTextAttribution) mapSource;
+		if (mapSource instanceof MapSourceTextAttribution ta) {
 			String attributionText = ta.getAttributionText();
 			if (attributionText != null) {
 				Rectangle2D stringBounds = g.getFontMetrics().getStringBounds(attributionText, g);
@@ -338,7 +340,7 @@ public class PreviewMap extends JMapViewer {
 		if (!ms.isAreaSelected()) {
 			return;
 		}
-		log.trace("Setting selection to: {}", ms);
+		log.trace("zoomTo {}", ms);
 		Point max = ms.getBottomRightPixelCoordinate(MAX_ZOOM);
 		Point min = ms.getTopLeftPixelCoordinate(MAX_ZOOM);
 		setDisplayToFitPixelCoordinates(max.x, max.y, min.x, min.y);
@@ -351,7 +353,7 @@ public class PreviewMap extends JMapViewer {
 	 * @param notifyListeners
 	 */
 	public void setSelectionAndZoomTo(MapSelection ms, boolean notifyListeners) {
-		log.trace("Setting selection to: {}", ms);
+		log.trace("setSelectionAndZoomTo {}", ms);
 		Point max = ms.getBottomRightPixelCoordinate(MAX_ZOOM);
 		Point min = ms.getTopLeftPixelCoordinate(MAX_ZOOM);
 		setDisplayToFitPixelCoordinates(max.x, max.y, min.x, min.y);
@@ -508,8 +510,8 @@ public class PreviewMap extends JMapViewer {
 	 */
 	public void refreshMap() {
 		tileCache.clear();
-		if (mapSource instanceof RefreshableMapSource) {
-			((RefreshableMapSource) mapSource).refresh();
+		if (mapSource instanceof RefreshableMapSource refreshableMapSource) {
+			refreshableMapSource.refresh();
 		}
 		repaint();
 	}

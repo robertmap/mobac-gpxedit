@@ -121,7 +121,7 @@ public class RunGPSAtlas extends AtlasCreator {
 	protected void createTiles() throws InterruptedException, MapCreationException {
 		atlasProgress.initMapCreation((xMax - xMin + 1) * (yMax - yMin + 1));
 		ImageIO.setUseCache(false);
-		String mapName = map.getMapSource().getName().replaceAll(" ", "_");
+		String mapName = map.getMapSource().getName().replace(" ", "_");
 
 		for (int x = xMin; x <= xMax; x++) {
 			for (int y = yMin; y <= yMax; y++) {
@@ -150,7 +150,7 @@ public class RunGPSAtlas extends AtlasCreator {
 		String cacheKey = cache + "-" + zoom + "-" + x + "-" + y;
 
 		if (availableTileList.contains(cacheKey)) {
-			log.warn("Map tile already in cache: " + cacheKey + " -> ignoring");
+			log.warn("Map tile already in cache: {} -> ignoring", cacheKey);
 			return false;
 		}
 

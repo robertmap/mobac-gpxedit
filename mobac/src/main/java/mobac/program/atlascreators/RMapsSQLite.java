@@ -38,15 +38,18 @@ import java.util.Locale;
 
 /**
  * Atlas/Map creator for "BigPlanet-Maps application for Android" (offline
- * SQLite maps) http://code.google.com/p/bigplanet/
+ * SQLite maps)
+ * <a href="https://code.google.com/archive/p/big-planet-tracks/">Big PLanet
+ * Tracks</a>
  * <p>
  * Some source parts are taken from the "android-map.blogspot.com Version of
- * Mobile Atlas Creator": http://code.google.com/p/android-map/
+ * Mobile Atlas Creator":
+ * <a href="https://code.google.com/archive/p/android-map/">Android-Map</a>
  * </p>
  * <p>
  * Additionally the created BigPlanet SQLite database has one additional table
  * containing special info needed by the Android application
- * <a href="http://robertdeveloper.blogspot.com/search/label/rmaps.release"
+ * <a href="https://robertdeveloper.blogspot.com/search/label/rmaps.release"
  * >RMaps</a>.<br>
  * (Database statements: {@link #RMAPS_TABLE_INFO_DDL} and
  * {@link #RMAPS_INSERT_INFO_MINMAX_SQL} ).<br>

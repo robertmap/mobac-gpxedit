@@ -18,14 +18,16 @@ package mobac.tools.testtileserver.servlets;
 
 import mobac.program.tiledatawriter.TileImageJpegDataWriter;
 import mobac.program.tiledatawriter.TileImageJpegDataWriterBuilder;
+import mobac.tools.testtileserver.TestTileServer.TestTileServerConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import javax.servlet.ServletException;
-import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.Serial;
 
 /**
  * Generates for each request a png tile of size 256x256 containing the url
@@ -35,6 +37,9 @@ import java.io.IOException;
  */
 public class JpgTileGeneratorServlet extends AbstractTileGeneratorServlet {
 
+	private static final Logger LOG = LoggerFactory.getLogger(JpgTileGeneratorServlet.class);
+
+	@Serial
 	private static final long serialVersionUID = -4050944407020892987L;
 	private final TileImageJpegDataWriter jpgWriter;
 
@@ -42,26 +47,22 @@ public class JpgTileGeneratorServlet extends AbstractTileGeneratorServlet {
 	 * @param compressionLevel
 	 *            [0..100]
 	 */
-	public JpgTileGeneratorServlet(int compressionLevel) {
-		super();
+	public JpgTileGeneratorServlet(TestTileServerConfig config, int compressionLevel) {
+		super(config);
 		jpgWriter = new TileImageJpegDataWriterBuilder(compressionLevel / 100d).build();
 	}
 
 	@Override
-	protected void doGet(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
-		BufferedImage tile = generateImage(request);
+	protected void generateTile(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		BufferedImage tile = generateImage(request, false);
 		response.setContentType("image/jpeg");
-		ServletOutputStream out = response.getOutputStream();
 		try (ByteArrayOutputStream bout = new ByteArrayOutputStream(32000)) {
 			synchronized (jpgWriter) {
 				jpgWriter.processImage(tile, bout);
 			}
 			byte[] buf = bout.toByteArray();
 			response.setContentLength(buf.length);
-			out.write(buf);
-		} finally {
-			response.flushBuffer();
+			response.getOutputStream().write(buf);
 		}
 	}
 }

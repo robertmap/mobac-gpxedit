@@ -33,7 +33,7 @@ public class ImageWriterWarningListener implements IIOWriteWarningListener {
 
 	public void warningOccurred(ImageWriter source, int imageIndex, String warning) {
 		if (log.isDebugEnabled()) {
-			log.warn(warning + " - caused by: " + source + " on imageIndex " + imageIndex);
+			log.warn("{} - caused by: {} on imageIndex {}", warning, source, imageIndex);
 		} else {
 			log.warn(warning);
 		}

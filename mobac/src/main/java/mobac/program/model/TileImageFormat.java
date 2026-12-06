@@ -44,8 +44,10 @@ import java.util.ArrayList;
 public enum TileImageFormat {
 
 	PNG(new TileImagePngDataWriterBuilder(), "lp_tile_param_image_fmt_png"), //
-	PNG8Bit(new TileImagePng8DataWriterBuilder(), "lp_tile_param_image_fmt_png_8bit"), //
-	PNG4Bit(new TileImagePng4DataWriterBuilder(), "lp_tile_param_image_fmt_png_4bit"), //
+	PNG8Bit(new TileImagePng8DataWriterBuilder(false), "lp_tile_param_image_fmt_png_8bit"), //
+	PNG8BitT(new TileImagePng8DataWriterBuilder(true), "lp_tile_param_image_fmt_png_8bit_transparent"), //
+	PNG4Bit(new TileImagePng4DataWriterBuilder(false), "lp_tile_param_image_fmt_png_4bit"), //
+	PNG4BitT(new TileImagePng4DataWriterBuilder(true), "lp_tile_param_image_fmt_png_4bit_transparent"), //
 	JPEG100(new TileImageJpegDataWriterBuilder(1.00), "lp_tile_param_image_fmt_jpg", 100), //
 	JPEG99(new TileImageJpegDataWriterBuilder(0.99), "lp_tile_param_image_fmt_jpg", 99), //
 	JPEG95(new TileImageJpegDataWriterBuilder(0.95), "lp_tile_param_image_fmt_jpg", 95), //

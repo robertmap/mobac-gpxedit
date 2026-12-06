@@ -23,8 +23,9 @@
 package mobac.utilities.imageio;
 
 import mobac.utilities.MyMath;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.awt.image.IndexColorModel;
@@ -48,23 +49,26 @@ import static mobac.utilities.imageio.PngConstants.INTERLACE_NONE;
 import static mobac.utilities.imageio.PngConstants.PLTE;
 import static mobac.utilities.imageio.PngConstants.SIGNATURE;
 import static mobac.utilities.imageio.PngConstants.TEXT;
+import static mobac.utilities.imageio.PngConstants.TRNS;
 
 /**
  * 4 Bit PNG Writer
  * <p>
- * Writes a color png image with pallette containing 16 colors. Currently the
+ * Writes a color png image with palette containing 16 colors. Currently, the
  * image data is saved without any PNG filtering.
  * </p>
  * <p>
- * Bases on the PNGWriter written by Matthias Mann - www.matthiasmann.de
+ * Based on the PNGWriter written by Matthias Mann - www.matthiasmann.de
  *
  * @author r_x
  */
 public class Png4BitWriter {
 
-	public static void writeImage(File file, BufferedImage image) throws IOException {
+	private static final Logger LOG = LoggerFactory.getLogger(Png4BitWriter.class);
+
+	public static void writeImage(File file, BufferedImage image, boolean transparency) throws IOException {
 		try (FileOutputStream out = new FileOutputStream(file)) {
-			writeImage(out, image);
+			writeImage(out, image, Deflater.BEST_COMPRESSION, transparency);
 		}
 	}
 
@@ -82,6 +86,20 @@ public class Png4BitWriter {
 	 * @param out
 	 * @param image
 	 *            Must be an image with {@link ColorModel} {@link IndexColorModel}
+	 * @param transparency
+	 *            if {@code true}, a tRNS chunk with per-palette-entry alpha values
+	 *            is written, enabling transparency for palette entries whose alpha
+	 *            is less than 255
+	 * @throws IOException
+	 */
+	public static void writeImage(OutputStream out, BufferedImage image, boolean transparency) throws IOException {
+		writeImage(out, image, Deflater.BEST_COMPRESSION, transparency);
+	}
+
+	/**
+	 * @param out
+	 * @param image
+	 *            Must be an image with {@link ColorModel} {@link IndexColorModel}
 	 * @param compression
 	 *            deflater method used for compression - possible values are for
 	 *            example {@link Deflater#BEST_COMPRESSION},
@@ -89,7 +107,26 @@ public class Png4BitWriter {
 	 * @throws IOException
 	 */
 	public static void writeImage(OutputStream out, BufferedImage image, int compression) throws IOException {
-		writeImage(out, image, compression, null);
+		writeImage(out, image, compression, false, null);
+	}
+
+	/**
+	 * @param out
+	 * @param image
+	 *            Must be an image with {@link ColorModel} {@link IndexColorModel}
+	 * @param compression
+	 *            deflater method used for compression - possible values are for
+	 *            example {@link Deflater#BEST_COMPRESSION},
+	 *            {@link Deflater#BEST_SPEED},{@link Deflater#NO_COMPRESSION}
+	 * @param transparency
+	 *            if {@code true}, a tRNS chunk with per-palette-entry alpha values
+	 *            is written, enabling transparency for palette entries whose alpha
+	 *            is less than 255
+	 * @throws IOException
+	 */
+	public static void writeImage(OutputStream out, BufferedImage image, int compression, boolean transparency)
+			throws IOException {
+		writeImage(out, image, compression, transparency, null);
 	}
 
 	/**
@@ -105,6 +142,26 @@ public class Png4BitWriter {
 	 */
 	public static void writeImage(OutputStream out, BufferedImage image, int compression, String description)
 			throws IOException {
+		writeImage(out, image, compression, false, description);
+	}
+
+	/**
+	 * @param out
+	 *            Must be an image with {@link ColorModel} {@link IndexColorModel}
+	 * @param image
+	 *            deflater method used for compression - possible values are for
+	 *            example {@link Deflater#BEST_COMPRESSION},
+	 *            {@link Deflater#BEST_SPEED},{@link Deflater#NO_COMPRESSION}
+	 * @param transparency
+	 *            if {@code true}, a tRNS chunk with per-palette-entry alpha values
+	 *            is written, enabling transparency for palette entries whose alpha
+	 *            is less than 255
+	 * @param description
+	 *            PNG comment text (meta info)
+	 * @throws IOException
+	 */
+	public static void writeImage(OutputStream out, BufferedImage image, int compression, boolean transparency,
+			String description) throws IOException {
 		DataOutputStream dos = new DataOutputStream(out);
 
 		int width = image.getWidth();
@@ -112,47 +169,76 @@ public class Png4BitWriter {
 
 		ColorModel cm = image.getColorModel();
 
-		if (!(cm instanceof IndexColorModel)) {
-			throw new UnsupportedOperationException("Image format not compatible");
+		if (!(cm instanceof IndexColorModel palette)) {
+			throw new UnsupportedOperationException(
+					"Image format not compatible: color model is " + cm.getClass().getSimpleName());
 		}
-
-		IndexColorModel palette = (IndexColorModel) cm;
-
 		dos.write(SIGNATURE);
-		PngChunk cIHDR = new PngChunk(IHDR);
-		cIHDR.writeInt(width);
-		cIHDR.writeInt(height);
-		cIHDR.writeByte(4); // 4 bit per component
-		cIHDR.writeByte(COLOR_PALETTE);
-		cIHDR.writeByte(COMPRESSION_DEFLATE);
-		cIHDR.writeByte(FILTER_SET_1);
-		cIHDR.writeByte(INTERLACE_NONE);
-		cIHDR.writeTo(dos);
+		try (PngChunk cIHDR = new PngChunk(IHDR)) {
+			cIHDR.writeInt(width);
+			cIHDR.writeInt(height);
+			cIHDR.writeByte(4); // 4 bit per component
+			cIHDR.writeByte(COLOR_PALETTE);
+			cIHDR.writeByte(COMPRESSION_DEFLATE);
+			cIHDR.writeByte(FILTER_SET_1);
+			cIHDR.writeByte(INTERLACE_NONE);
+			cIHDR.writeTo(dos);
+		}
 
 		if (description != null) {
-			PngChunk cTxT = new PngChunk(TEXT);
-			cTxT.write("Description".getBytes());
-			cTxT.write(0);
-			cTxT.write(description.getBytes(StandardCharsets.ISO_8859_1)); // According to the standard the text uses
-			// ISO 8859-1 (Latin-1) encoding
-			cTxT.writeTo(dos);
+			try (PngChunk cTxT = new PngChunk(TEXT)) {
+				// According to the PNG standard the TEXT section uses
+				// ISO 8859-1 (Latin-1) encoding
+				cTxT.write("Description".getBytes(StandardCharsets.ISO_8859_1));
+				cTxT.write(0);
+				cTxT.write(description.getBytes(StandardCharsets.ISO_8859_1));
+
+				cTxT.writeTo(dos);
+			}
 		}
 
-		PngChunk cPLTE = new PngChunk(PLTE);
+		// write color palette
 		int paletteEntries = palette.getMapSize();
-		byte[] r = new byte[paletteEntries];
-		byte[] g = new byte[paletteEntries];
-		byte[] b = new byte[paletteEntries];
-		palette.getReds(r);
-		palette.getGreens(g);
-		palette.getBlues(b);
-		int colorCount = Math.min(paletteEntries, 16);
-		for (int i = 0; i < colorCount; i++) {
-			cPLTE.writeByte(r[i]);
-			cPLTE.writeByte(g[i]);
-			cPLTE.writeByte(b[i]);
+		if (paletteEntries > 16) {
+			LOG.error("The number of palette entries is too high for a 4 bit PNG file: {}", paletteEntries);
 		}
-		cPLTE.writeTo(dos);
+		int colorCount = Math.min(paletteEntries, 16);
+		try (PngChunk cPLTE = new PngChunk(PLTE)) {
+			byte[] r = new byte[paletteEntries];
+			byte[] g = new byte[paletteEntries];
+			byte[] b = new byte[paletteEntries];
+			palette.getReds(r);
+			palette.getGreens(g);
+			palette.getBlues(b);
+			for (int i = 0; i < colorCount; i++) {
+				cPLTE.writeByte(r[i]);
+				cPLTE.writeByte(g[i]);
+				cPLTE.writeByte(b[i]);
+			}
+			cPLTE.writeTo(dos);
+		}
+
+		if (transparency) {
+			// tRNS chunk: one alpha byte per palette entry (up to colorCount entries).
+			// Entries beyond the tRNS length are implicitly fully opaque.
+			byte[] a = new byte[paletteEntries];
+			palette.getAlphas(a);
+			// Find the last entry that is not fully opaque to keep the chunk minimal.
+			int lastNonOpaque = -1;
+			for (int i = 0; i < colorCount; i++) {
+				if ((a[i] & 0xFF) != 255) {
+					lastNonOpaque = i;
+				}
+			}
+			if (lastNonOpaque >= 0) {
+				try (PngChunk cTRNS = new PngChunk(TRNS)) {
+					for (int i = 0; i <= lastNonOpaque; i++) {
+						cTRNS.writeByte(a[i]);
+					}
+					cTRNS.writeTo(dos);
+				}
+			}
+		}
 
 		PngChunk cIDAT = new PngChunk(IDAT);
 		DeflaterOutputStream dfos = new DeflaterOutputStream(cIDAT, new Deflater(compression));
@@ -185,17 +271,11 @@ public class Png4BitWriter {
 		dfos.finish();
 		cIDAT.writeTo(dos);
 
-		PngChunk cIEND = new PngChunk(IEND);
-		cIEND.writeTo(dos);
-		cIEND.close();
+		try (PngChunk cIEND = new PngChunk(IEND)) {
+			cIEND.writeTo(dos);
+		}
 
 		dos.flush();
-	}
-
-	protected static void writeColor(DataOutputStream dos, Color c) throws IOException {
-		dos.writeByte(c.getRed());
-		dos.writeByte(c.getGreen());
-		dos.writeByte(c.getBlue());
 	}
 
 }

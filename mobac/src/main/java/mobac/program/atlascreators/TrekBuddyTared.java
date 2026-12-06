@@ -76,7 +76,7 @@ public class TrekBuddyTared extends TrekBuddy {
 			}
 			ta.writeEndofArchive();
 		} catch (IOException e) {
-			log.error("Failed writing tar file \"" + crFile.getPath() + "\"", e);
+			log.error("Failed writing tar file \"{}\"", crFile.getPath(), e);
 		}
 	}
 
@@ -98,14 +98,14 @@ public class TrekBuddyTared extends TrekBuddy {
 				tileWidth = parameters.getWidth();
 			}
 			File mapTarFile = new File(mapDir, map.getName() + ".tar");
-			log.debug("Writing tiles to tared map: " + mapTarFile);
+			log.debug("Writing tiles to tared map: {}", mapTarFile);
 			try {
 				ta = new TarTmiArchive(mapTarFile, null);
 				ByteArrayOutputStream buf = new ByteArrayOutputStream(8192);
 				writeMapFile(buf);
 				ta.writeFileFromData(map.getName() + ".map", buf.toByteArray());
 			} catch (IOException e) {
-				log.error("", e);
+				log.error("Failed writing map file for tared map: {}", mapTarFile, e);
 			}
 		}
 

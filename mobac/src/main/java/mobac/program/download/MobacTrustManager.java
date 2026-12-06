@@ -39,7 +39,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.util.Collections;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Custom delegating {@link TrustManager} that allows to specify public key
@@ -66,7 +68,11 @@ public class MobacTrustManager implements X509TrustManager {
 
 	public MobacTrustManager(Set<String> additionalTrustedPublicKeys) {
 		super();
-		this.additionalTrustedPublicKeys = additionalTrustedPublicKeys;
+		if (additionalTrustedPublicKeys == null) {
+			this.additionalTrustedPublicKeys = Collections.emptySet();
+		} else {
+			this.additionalTrustedPublicKeys = new TreeSet<>(additionalTrustedPublicKeys);
+		}
 		TrustManagerFactory tmf;
 		try {
 			tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
@@ -120,7 +126,7 @@ public class MobacTrustManager implements X509TrustManager {
 	}
 
 	@Override
-	public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+	public void checkClientTrusted(X509Certificate[] chain, String authType) {
 		throw new NotImplementedException();
 	}
 
@@ -136,6 +142,10 @@ public class MobacTrustManager implements X509TrustManager {
 				if (isCertificateTrusted(pubKeySha256Hash)) {
 					return; // certificate is trusted
 				}
+				if (!additionalTrustedPublicKeys.isEmpty()) {
+					log.debug("Untrusted certficate/key encountered: {}, does not match {}", pubKeySha256Hash,
+							additionalTrustedPublicKeys);
+				}
 				// TODO: Add GUI for manually adding this certificate as trusted.
 				String message = "Untrusted certificate encountered: publicKeyHash=\"" + pubKeySha256Hash
 						+ "\"; certificate issued for " + cert.getSubjectX500Principal();
@@ -145,10 +155,7 @@ public class MobacTrustManager implements X509TrustManager {
 	}
 
 	private boolean isCertificateTrusted(String pubKeySha256Hash) {
-		if (additionalTrustedPublicKeys != null) {
-			return additionalTrustedPublicKeys.contains(pubKeySha256Hash);
-		}
-		return false;
+		return additionalTrustedPublicKeys.contains(pubKeySha256Hash);
 	}
 
 	@Override

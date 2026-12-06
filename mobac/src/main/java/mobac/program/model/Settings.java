@@ -30,8 +30,8 @@ import mobac.gui.actions.GpxLoad;
 import mobac.gui.panels.JCoordinatesPanel;
 import mobac.program.DirectoryManager;
 import mobac.program.ProgramInfo;
+import mobac.program.download.MobacPooledHttpClientManager;
 import mobac.utilities.I18nUtils;
-import mobac.utilities.Utilities;
 import mobac.utilities.stream.ThrottledInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,14 +46,12 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.StringWriter;
 import java.io.Writer;
-import java.net.Authenticator;
-import java.net.PasswordAuthentication;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Vector;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import static mobac.gui.MainGUI.LEFT_PANEL_MIN_SIZE;
@@ -86,8 +84,6 @@ public class Settings {
 
 	public static final File FILE = new File(DirectoryManager.userSettingsDir, "settings.xml");
 	private static final Logger log = LoggerFactory.getLogger(Settings.class);
-	private static final String SYSTEM_PROXY_HOST = System.getProperty("http.proxyHost");
-	private static final String SYSTEM_PROXY_PORT = System.getProperty("http.proxyPort");
 
 	private static long SETTINGS_LAST_MODIFIED = 0;
 	private static Settings instance = new Settings();
@@ -146,7 +142,6 @@ public class Settings {
 	 * expiration time
 	 */
 	public long tileDefaultExpirationTime = TimeUnit.DAYS.toMillis(28);
-	public String googleLanguage = "en";
 	public String osmHikingTicket = "";
 	/**
 	 * Development mode enabled/disabled
@@ -164,12 +159,33 @@ public class Settings {
 	public String gpxFileChooserDir = "";
 	@XmlElementWrapper(name = "mapSourcesDisabled")
 	@XmlElement(name = "mapSource")
-	public Vector<String> mapSourcesDisabled = new Vector<>();
+	public List<String> mapSourcesDisabled = new ArrayList<>();
 	@XmlElementWrapper(name = "mapSourcesEnabled")
 	@XmlElement(name = "mapSource")
-	public Vector<String> mapSourcesEnabled = new Vector<>();
+	public List<String> mapSourcesEnabled = new ArrayList<>();
 	public transient UnitSystem unitSystem = UnitSystem.Metric;
 	public boolean ignoreDlErrors = false;
+	/**
+	 * Controls whether {@link mobac.program.atlascreators.MBTiles} rejects an atlas
+	 * containing more than one map for the same zoom level.
+	 * <p>
+	 * Default (strict, {@code false}): reproduces MOBAC's stock &gt;=2.3.3 behavior
+	 * exactly -- reject with "Only one map per zoom level allowed", and compute the
+	 * MBTiles "bounds" metadata field as the running intersection of every map's
+	 * extent, matching a literal reading of the MBTiles 1.3 spec ("must define an
+	 * area covered by ALL zoom levels").
+	 * </p>
+	 * <p>
+	 * Opt-in (tolerant, {@code true}): allow multiple maps per zoom level (restores
+	 * MOBAC &lt;=2.3.1 behavior), and compute "bounds" as the union of every map's
+	 * extent instead, so the field remains a sane, non-empty bounding rectangle
+	 * covering the whole atlas. This is a deliberate trade-off against a strict
+	 * spec reading -- see sourceforge.net/p/mobac/forum/general/thread/6599836848/
+	 * for the background discussion (Michael Bechtold / r_x / Laurent Grenet, Nov
+	 * 2024) before changing the default for anyone but yourself.
+	 * </p>
+	 */
+	public boolean mbtilesTolerateMultipleMapsPerZoom = false;
 	public String elementName;
 	public String localeLanguage;
 	@XmlElement(defaultValue = "")
@@ -235,8 +251,8 @@ public class Settings {
 		Marshaller m = context.createMarshaller();
 		m.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
 
-		// First we write to a buffer and if that works be write the buffer
-		// to disk. Direct writing to file may result in an defect xml file
+		// First we write to a buffer and if that works be written the buffer
+		// to disk. Direct writing to file may result in a defect XML file
 		// in case of an error
 		StringWriter sw = new StringWriter(4096);
 		m.marshal(getInstance(), sw);
@@ -285,7 +301,7 @@ public class Settings {
 			JAXBContext context = JAXBContext.newInstance(Settings.class);
 			Unmarshaller um = context.createUnmarshaller();
 			um.setEventHandler((event) -> {
-				log.warn("Problem on loading settings.xml: " + event.getMessage());
+				log.warn("Problem on loading settings.xml: {}", event.getMessage());
 				return true;
 			});
 			instance = (Settings) um.unmarshal(FILE);
@@ -384,41 +400,7 @@ public class Settings {
 	}
 
 	public void applyProxySettings() {
-		boolean useSystemProxies = false;
-		String newProxyHost = null;
-		String newProxyPort = null;
-		Authenticator newAuthenticator = null;
-		switch (proxyType) {
-			case SYSTEM :
-				log.info("Applying proxy configuration: system settings");
-				useSystemProxies = true;
-				break;
-			case APP_SETTINGS :
-				newProxyHost = SYSTEM_PROXY_HOST;
-				newProxyPort = SYSTEM_PROXY_PORT;
-				log.info("Applying proxy configuration: host=" + newProxyHost + " port=" + newProxyPort);
-				break;
-			case CUSTOM :
-				newProxyHost = customProxyHost;
-				newProxyPort = customProxyPort;
-				log.info("Applying proxy configuration: host=" + newProxyHost + " port=" + newProxyPort);
-				break;
-			case CUSTOM_W_AUTH :
-				newProxyHost = customProxyHost;
-				newProxyPort = customProxyPort;
-				newAuthenticator = new Authenticator() {
-					protected PasswordAuthentication getPasswordAuthentication() {
-						return new PasswordAuthentication(customProxyUserName, customProxyPassword.toCharArray());
-					}
-				};
-				log.info("Applying proxy configuration: host=" + newProxyHost + " port=" + newProxyPort + " user="
-						+ customProxyUserName);
-				break;
-		}
-		Utilities.setHttpProxyHost(newProxyHost);
-		Utilities.setHttpProxyPort(newProxyPort);
-		Authenticator.setDefault(newAuthenticator);
-		System.setProperty("java.net.useSystemProxies", Boolean.toString(useSystemProxies));
+		MobacPooledHttpClientManager.clearCachedClients();
 	}
 
 	public long getBandwidthLimit() {
@@ -475,10 +457,7 @@ public class Settings {
 	}
 
 	public String getAtlasOutputDirectoryString() {
-		if (directories.atlasOutputDirectory == null) {
-			return "";
-		}
-		return directories.atlasOutputDirectory;
+		return Objects.requireNonNullElse(directories.atlasOutputDirectory, "");
 	}
 
 	public String getVersion() {
@@ -516,7 +495,7 @@ public class Settings {
 
 		@XmlElementWrapper(name = "collapsedPanels")
 		@XmlElement(name = "collapsedPanel")
-		public Vector<String> collapsedPanels = new Vector<>();
+		public List<String> collapsedPanels = new ArrayList<>();
 	}
 
 	public static class MapSourcesUpdate {

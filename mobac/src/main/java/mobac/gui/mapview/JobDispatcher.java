@@ -33,6 +33,7 @@ import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class JobDispatcher implements ThreadFactory, RejectedExecutionHandler {
 
@@ -51,7 +52,7 @@ public class JobDispatcher implements ThreadFactory, RejectedExecutionHandler {
 	private final BlockingQueue<Runnable> jobQueue;
 	private final ThreadPoolExecutor executor;
 	private final List<MapSourceListener> mapSourceListeners = Collections.synchronizedList(new LinkedList<>());
-	private int WORKER_THREAD_ID = 1;
+	private AtomicInteger WORKER_THREAD_ID = new AtomicInteger(1);
 
 	private JobDispatcher() {
 		jobQueue = new LinkedBlockingQueue<>();
@@ -79,16 +80,13 @@ public class JobDispatcher implements ThreadFactory, RejectedExecutionHandler {
 	}
 
 	public Thread newThread(Runnable r) {
-		int id;
-		synchronized (this) {
-			id = WORKER_THREAD_ID++;
-		}
+		int id = WORKER_THREAD_ID.getAndIncrement();
 		log.trace("New map preview worker thread created with id={}", id);
 		return new MapPreviewThread(r, "Map preview thread " + id);
 	}
 
 	public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
-		log.error("Map preview job rejected: " + r);
+		log.error("Map preview job rejected: {}", r);
 	}
 
 	public void addMapSourceListener(MapSourceListener listener) {

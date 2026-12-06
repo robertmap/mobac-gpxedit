@@ -87,8 +87,8 @@ public class GpxElementListener implements MouseListener {
 	 * layer) Currently only works for waypoints.
 	 */
 	private void removeEntry() {
-		int answer = JOptionPane.showConfirmDialog(null, I18nUtils.localizedStringForKey("rp_gpx_msg_confim_delete"),
-				I18nUtils.localizedStringForKey("rp_gpx_msg_confim_delete_title"), JOptionPane.YES_NO_OPTION,
+		int answer = JOptionPane.showConfirmDialog(null, I18nUtils.localizedStringForKey("rp_gpx_msg_confirm_delete"),
+				I18nUtils.localizedStringForKey("rp_gpx_msg_confirm_delete_title"), JOptionPane.YES_NO_OPTION,
 				JOptionPane.QUESTION_MESSAGE);
 		if (answer == JOptionPane.YES_OPTION) {
 			PreviewMap map = MainGUI.getMainGUI().previewMap;

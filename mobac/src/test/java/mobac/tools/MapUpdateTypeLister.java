@@ -20,7 +20,7 @@ import mobac.mapsources.MapSourcesManager;
 import mobac.program.interfaces.HttpMapSource;
 import mobac.program.interfaces.MapSource;
 
-import java.util.Vector;
+import java.util.List;
 
 public class MapUpdateTypeLister {
 
@@ -28,7 +28,7 @@ public class MapUpdateTypeLister {
 	 * @param args
 	 */
 	public static void main(String[] args) {
-		Vector<MapSource> mapSources = MapSourcesManager.getInstance().getAllMapSources();
+		List<MapSource> mapSources = MapSourcesManager.getInstance().getAllMapSources();
 		for (MapSource mapSource : mapSources) {
 			if (mapSource instanceof HttpMapSource) {
 				HttpMapSource httpMapSource = (HttpMapSource) mapSource;

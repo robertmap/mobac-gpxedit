@@ -142,8 +142,8 @@ public class ClassReader extends ByteArrayInputStream {
 		}
 
 		b.append(')');
-		if (method instanceof Method) {
-			addDescriptor(b, ((Method) method).getReturnType());
+		if (method instanceof Method m) {
+			addDescriptor(b, m.getReturnType());
 		} else if (method instanceof Constructor<?>) {
 			addDescriptor(b, void.class);
 		}

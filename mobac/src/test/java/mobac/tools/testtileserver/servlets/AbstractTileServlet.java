@@ -16,6 +16,8 @@
  ******************************************************************************/
 package mobac.tools.testtileserver.servlets;
 
+import mobac.tools.testtileserver.TestTileServer.TestTileServerConfig;
+import mobac.tools.testtileserver.io.TestTileServerResponseWrapper;
 import mobac.utilities.Utilities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,19 +33,15 @@ import java.security.SecureRandom;
 
 public abstract class AbstractTileServlet extends HttpServlet {
 
+	private static final Logger LOG = LoggerFactory.getLogger(AbstractTileServlet.class);
+
 	protected static final SecureRandom RND = new SecureRandom();
 
-	protected final Logger log;
 	private final MessageDigest md5;
-	/**
-	 * Error rate in percent [0..100]
-	 */
-	protected int errorRate = 0;
-	protected boolean errorOnUrl = true;
-	protected int delay = 0;
+	private final TestTileServerConfig config;
 
-	public AbstractTileServlet() {
-		log = LoggerFactory.getLogger(this.getClass());
+	public AbstractTileServlet(TestTileServerConfig config) {
+		this.config = config;
 		try {
 			md5 = MessageDigest.getInstance("MD5");
 		} catch (NoSuchAlgorithmException e) {
@@ -54,58 +52,34 @@ public abstract class AbstractTileServlet extends HttpServlet {
 	@Override
 	protected void service(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		Utilities.sleep(delay);
+		Utilities.sleep(config.delayMs);
 		if (errorResponse(request, response)) {
 			return;
 		}
-		super.service(request, response);
+		super.service(request, new TestTileServerResponseWrapper(response, config.bytesPerSecond));
 	}
 
 	public boolean errorResponse(HttpServletRequest request, HttpServletResponse response) throws IOException {
-		if (errorRate == 0) {
+		if (config.errorRate == 0) {
 			return false;
 		}
-		if (errorOnUrl) {
+		if (config.errorOnUrl) {
 			String url = request.getRequestURL() + request.getQueryString();
 			byte[] digest = md5.digest(url.getBytes());
 			int hash = Math.abs(digest[4] % 100);
-			log.debug("{} -> {}>{}?", url, hash, errorRate);
-			if (hash > errorRate) {
+			LOG.debug("{} -> {}>{}?", url, hash, config.errorRate);
+			if (hash > config.errorRate) {
 				return false;
 			}
 		} else {
 			int rnd = RND.nextInt(100);
-			if (rnd > errorRate) {
+			if (rnd > config.errorRate) {
 				return false;
 			}
 		}
 		response.sendError(404);
-		log.debug("Error response sent");
+		LOG.debug("Error response sent");
 		return true;
-	}
-
-	public int getErrorRate() {
-		return errorRate;
-	}
-
-	public void setErrorRate(int errorRate) {
-		this.errorRate = errorRate;
-	}
-
-	public boolean isErrorOnUrl() {
-		return errorOnUrl;
-	}
-
-	public void setErrorOnUrl(boolean errorOnUrl) {
-		this.errorOnUrl = errorOnUrl;
-	}
-
-	public int getDelay() {
-		return delay;
-	}
-
-	public void setDelay(int delay) {
-		this.delay = delay;
 	}
 
 }

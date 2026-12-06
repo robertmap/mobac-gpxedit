@@ -98,11 +98,10 @@ public class RefreshCustomMapsources implements ActionListener {
 					reloaded = cmsl.reloadCustomMapSource(mapSource);
 				} catch (MapSourceCreateException | JAXBException | IOException | SAXException
 						| MapSourceInitializationException e) {
-					log.error("Failed to reload map source: " + e.getMessage(), e);
+					log.error("Failed to reload map source: {}", e.getMessage(), e);
 				}
-				if (mapSource instanceof FileBasedMapSource) {
-					FileBasedMapSource fbms = (FileBasedMapSource) mapSource;
-					fbms.reinitialize();
+				if (mapSource instanceof FileBasedMapSource fileBasedMapSource) {
+					fileBasedMapSource.reinitialize();
 					dataRefreshed = true;
 				}
 				if (reloaded || dataRefreshed) {
@@ -140,7 +139,7 @@ public class RefreshCustomMapsources implements ActionListener {
 					updateGui = true;
 				}
 			} catch (Exception e) {
-				log.error("Failed to load map source " + f, e);
+				log.error("Failed to load map source {}", f, e);
 				entries.add(new ReloadTableEntry("?", relPath, "New file", true));
 			}
 		}

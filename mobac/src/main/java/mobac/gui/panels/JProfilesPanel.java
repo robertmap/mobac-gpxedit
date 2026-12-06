@@ -32,6 +32,7 @@ import java.awt.Dimension;
 import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.Objects;
 
 public class JProfilesPanel extends JCollapsiblePanel {
 
@@ -135,11 +136,10 @@ public class JProfilesPanel extends JCollapsiblePanel {
 			Object selObject = profilesCombo.getEditor().getItem();
 			String profileName = null;
 			Profile profile = null;
-			if (selObject instanceof Profile) {
-				profile = (Profile) selObject;
-				profileName = profile.getName();
+			if (selObject instanceof Profile selProfile) {
+				profileName = selProfile.getName();
 			} else {
-				profileName = (String) selObject;
+				profileName = Objects.toString(selObject);
 			}
 
 			if (profileName.isEmpty()) {

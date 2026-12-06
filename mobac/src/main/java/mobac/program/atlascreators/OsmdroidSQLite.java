@@ -76,7 +76,7 @@ public class OsmdroidSQLite extends AtlasCreator implements RequiresSQLite {
 		} catch (SQLException e) {
 			throw new IOException("Error creating SQL database \"" + databaseFile + "\": " + e.getMessage(), e);
 		}
-		log.debug("SQLite Database file: " + databaseFile);
+		log.debug("SQLite Database file: {}", databaseFile);
 	}
 
 	@Override

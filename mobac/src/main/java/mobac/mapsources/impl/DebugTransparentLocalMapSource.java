@@ -19,6 +19,7 @@ package mobac.mapsources.impl;
 import mobac.exceptions.UnrecoverableDownloadException;
 import mobac.gui.mapview.PreviewMap;
 import mobac.mapsources.mapspace.MercatorPower2MapSpace;
+import mobac.program.interfaces.DebugMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.interfaces.MapSpace;
@@ -37,7 +38,7 @@ import java.security.SecureRandom;
 /**
  * A {@link FileBasedMapSource} for debugging and testing purposes
  */
-public class DebugTransparentLocalMapSource implements MapSource, FileBasedMapSource {
+public class DebugTransparentLocalMapSource implements MapSource, DebugMapSource, FileBasedMapSource {
 
 	BufferedImage image = null;
 	byte[] imageData = null;
@@ -77,8 +78,8 @@ public class DebugTransparentLocalMapSource implements MapSource, FileBasedMapSo
 	}
 
 	@Override
-	public String toString() {
-		return "Debug Transparent (local)";
+	public String getDisplayName() {
+		return "Debug 256x256 Transparent (local)";
 	}
 
 	public byte[] getTileData(int zoom, int x, int y, LoadMethod loadMethod)
@@ -140,5 +141,10 @@ public class DebugTransparentLocalMapSource implements MapSource, FileBasedMapSo
 
 	@Override
 	public void setLoaderInfo(MapSourceLoaderInfo loaderInfo) {
+	}
+
+	@Override
+	public String toString() {
+		return getDisplayName();
 	}
 }

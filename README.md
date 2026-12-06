@@ -40,7 +40,7 @@ This is a personal fork of [Mobile Atlas Creator (MOBAC)](https://mobac.sourcefo
     <img src="images/mobac6.png" alt="Exit confirmation" width="397">
 </div>
  
- # Mobile Atlas Creator - README
+# Mobile Atlas Creator - README
 
 Welcome to Mobile Atlas Creator README file for end users.
 
@@ -51,58 +51,54 @@ Mobile Atlas Creator is an open source project hosted on SourceForge.net:
 
 ## Table of contents
 
-*   [License](#License)
-*   [Description](#Description)
-*   [Requirements](#Requirements)
-    *   [Java Advanced Imaging" (JAI)](#JAI)
-*   [Installation](#Installation)
-*   [Application start](#Start)
-*   [The different atlas formats](#AtlasFormats)
-    *   [AFTrack (OSZ)](#AFTrackOSZ)
-    *   [AlpineQuestMap (AQM)](#AlpineQuestMap)
-    *   [AndNav](#AndNav)
-    *   [Big Planet Tracks](#BigPlanet)
-    *   [CacheWolf](#CacheWolf)
-    *   [Garmin Custom maps](#GarminCustom)
-    *   [Glopus](#Glopus)
-    *   [Glopus Map File / AFTrack (GMF)](#GMF)
-    *   [Google Earth Overlay (KMZ)](#KMZ)
-    *   [Magellan RMP](#Magellan)
-    *   [MAPLORER](#MAPLORER)
-    *   [Maverick](#Maverick)
-    *   [MGMaps](#MGMaps)
-    *   [Mobile Trail Explorer (MTE)](#MTE)
-    *   [NaviComputer](#NaviComputer)
-    *   [nfComPass](#nfComPass)
-    *   [OruxMaps](#OruxMaps)
-    *   [OSMAND](#OSMAND)
-    *   [Osmdroid](#Osmdroid)
-    *   [OSMTracker](#OSMTracker)
-    *   [OziExplorer / large PNG image](#Ozi)
-    *   [PathAway](#PathAway)
-    *   [RMaps](#RMaps)
-    *   [\[Nokia\] Sports Tracker](#SportsTracker)
-    *   [TomTom Raster](#TomTomRaster)
-    *   [Touratech QV](#TTQV)
-    *   [TrekBuddy](#TrekBuddy)
-    *   [TwoNav (RMAP)](#TwoNav)
-    *   [Viewranger](#Viewranger)
-*   [Enhancement requests](#Enhancement)
-*   [Problems, Bugs &amp; Errors](#Bugs)
-*   [Known problems and limitations](#Limitations)
-*   [Details for advanced users](#AdvancedUsers)
-    *   [Specifying directory configuration](#DirectoryConfig)
-    *   [Moving the tile store directory](#TileStoreDir)
-    *   [Starting external tools from within MOBAC](#ExternalTools)
-*   [Custom map sources](#CustomMapSource)
-    *   [Simple custom map sources](#SimpleCustomMapSource)
-    *   [Custom WMS map sources](#CustomWMSMapSource)
-    *   [Custom multi-layer map sources](#CustomMultiLayerMapSource)
-    *   [Custom CloudMade map sources](#CloudMadeMapSource)
-    *   [Custom BeanShell map sources](#BeanShellMapSource)
-    *   [Custom MapPack](#CustomMapPack)
-    *   [MOBAC integrated rendering of tiles based on OpenStreetmap (mapsforge) vector data](#Mapsforge)
-    *   [Custom atlas as map source / locally generated tiles](#FileBased)
+- [License](#license)
+- [Description](#description)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Application start](#application-start)
+-   [Atlas formats](#atlas-formats)
+    - [AFTrack (OSZ)](#aftrack-osz)
+    - [AndNav](#andnav)
+    -   [Big Planet Tracks](#big-planet-tracks)
+    -   [CacheWolf](#cachewolf)
+    -   [Garmin Custom maps](#garmin-custom-maps)
+    -   [Glopus](#glopus)
+    -   [Glopus Map File / AFTrack (GMF)](#glopus-map-file-gmf)
+    - [Google Earth Overlay (KMZ)](#google-earth-overlay-kmz)
+    - [Magellan RMP](#magellan-rmp)
+    - [MAPLORER](#maplorer)
+    - [Maverick](#maverick)
+    -   [MGMaps](#mGMaps)
+    - [Mobile Trail Explorer (MTE)](#mobile-trail-explorer-mte)
+    -   [NaviComputer](#navicomputer)
+    - [nfComPass](#nfcompass)
+    -   [OruxMaps](#oruxMaps)
+    - [OSMAND](#osmand)
+    - [Osmdroid](#osmdroid)
+    -   [OSMTracker](#osmtracker)
+    -   [OziExplorer](#oziexplorer)
+    - [PathAway](#pathaway)
+    -   [RMaps](#rmaps)
+    - [Nokia Sports Tracker](#nokia-sports-tracker)
+    - [Touratech QV](#touratech-qv)
+    - [TrekBuddy](#trekbuddy)
+    -   [TwoNav (RMAP)](#twonav--compegps-landair)
+    - [Viewranger](#viewranger)
+- [Enhancement requests](#enhancement-requests)
+-   [Problems, Bugs &amp; Errors](#problems-bugs--errors)
+- [Known problems and limitations](#known-problems-and-limitations)
+-   [Advanced users](#advanced-users)
+    - [Specifying directory configuration](#specifying-directory-configuration)
+    - [Moving the tile store directory](#moving-the-tile-store-directory)
+    - [Starting external tools from within MOBAC](#starting-external-tools-from-within-mobac)
+- [Custom map sources](#custom-map-sources)
+    - [Simple custom map sources](#simple-custom-map-sources)
+    - [Custom WMS map sources](#custom-wms-map-sources)
+    - [Custom multi-layer map sources](#custom-multi-layer-map-sources)
+    - [Custom BeanShell map sources](#custom-beanshell-map-sources)
+    - [Custom Map Pack](#custom-map-pack)
+    - [Mapsforge map sources](#mapsforge-vector-maps)
+    - [Custom atlas as map source / locally generated tiles](#custom-atlas-as-map-source--locally-generated-tiles)
 
 - - -
 
@@ -115,9 +111,17 @@ The source code is available on the [SourceForge.net](https://sourceforge.net/pr
 
 Mobile Atlas Creator creates atlases for several applications. For example [TrekBuddy](http://www.trekbuddy.net) and [Mobile Trail Explorer (MTE)](https://code.google.com/p/mobile-trail-explorer/), the Android applications [AndNav](http://www.andnav.org/), [Maverick](http://www.codesector.com/maverick.php), [Big Planet Tracks](https://code.google.com/p/big-planet-tracks/), [RMaps](http://robertdeveloper.blogspot.com/search/label/rmaps.release), [OruxMaps](https://www.oruxmaps.com), the Pocket PC application [Glopus](http://www.glopus.de/) and the commercial Windows application [OziExplorer](https://www.oziexplorer4.com/). The map image created for OziExplorer can also be used with any PNG capable image viewer (map image in one large PNG file).
 
+An "Atlas" is a collection of map tiles in a format suited to another specified program. Atlases are stored in an "atlases" folder under the MOBAC folder. The format is not saved with the atlas, though it may sometimes be deduced from the atlas content.
+
+A "Profile" is a record of the map source (source of tiles), save area, save zoom levels and format to make an atlas. It must be saved at the time of atlas creation. Profiles are saved as `mobac-profile-*.xml` in the MOBAC folder.
+
+There is no function to reload an atlas. A "custom tile files source.xml" file can be created to use tiles from some saved atlas formats and some plain file formats (see below), but not OruxMaps.
+
+A "Bookmark" is a record of a saved map source (source of tiles), display zoom and location for a viewed map. Bookmarks are saved in `settings.xml` in the MOBAC folder.
+
 ## Requirements
 
-This application requires that a Java SE Runtime Environment 11 or higher is installed on the computer.
+This application requires that a Java SE Runtime Environment 17 or higher is installed on the computer.
 
 If you have the choice between different Java Runtimes you should prefer the Java Runtime provided by Sun/Oracle. Especially the OpenJDK has some bugs regarding MOBAC and tends to crash on certain situations.
 
@@ -141,7 +145,7 @@ During the first application start all necessary files and folders are automatic
 
 - - -
 
-## The different atlas formats
+## Atlas formats
 
 ### AFTrack OSZ
 
@@ -155,11 +159,7 @@ The output format is one file for each layer in the corresponding folder.
 
 Depending on the device free memory the file maybe not work. So more then 80000 tiles should not be used.
 
-### AlpineQuestMap (AQM)
-
-Sorry no further details are available for this atlas format.
-
-### Creating and using atlases with AndNav
+### AndNav
 
 For creating atlases compatible with AndNav you have to select **AndNav atlas format** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 As atlases for AndNav do not support all features provided by Mobile Atlas Creator the following settings are ignored when creating atlases for AndNav:
@@ -168,7 +168,7 @@ As atlases for AndNav do not support all features provided by Mobile Atlas Creat
 *   Name of all layers and maps
 *   Structure of the atlas (which maps belongs to which layer)
 
-### Creating and using atlases with Big Planet Tracks
+### Big Planet Tracks
 
 For creating offline atlases compatible with [Big Planet Tracks](https://code.google.com/p/big-planet-tracks/) (Android application) you have to select **Big Planet Tracks SQLite** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 The atlas format BigPlanet SQLite does not support all features provided by Mobile Atlas Creator the following settings can not be used or are ignored when creating atlases using this output format:
@@ -176,9 +176,9 @@ The atlas format BigPlanet SQLite does not support all features provided by Mobi
 *   Recreate/adjust map tiles with custom tile size (height and
 *   Name of all layers and maps
 *   Structure of the atlas (which maps belongs to which layer)
-*   Atlases created after another are merged into one Database named \[Atlasname\] atlas.sqlitedb which is located in the atlas output directory.
+*   Atlases created after another are merged into one Database named `Atlasname atlas.sqlitedb` which is located in the `atlas` output directory..
 
-### Creating atlases for CacheWolf
+### CacheWolf
 
 For creating atlases compatible with CacheWolf you have to select **CacheWolf WFL** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
 
@@ -188,11 +188,11 @@ Maps that have custom tile processing options set are saved as tiled images with
 
 #### Custom tile processing settings disabled
 
-In this mode automatic tiling is disabled and the same [restrictions](#OziRestriction) and the [warning](#OziWarning) as for the OziExplorer output format apply.
+In this mode automatic tiling is disabled and the same restrictions and the warnings as for the [OziExplorer](#oziexplorer) output format apply.
 
 The output format of an "atlas" for CacheWolf is one subdirectory per layer and within this subdirectory one PNG image and one WFL file per defined map.
 
-### Creating Garmin Custom maps
+### Garmin Custom maps
 
 For creating atlases of Creating Garmin Custom maps you have to select **Garmin Custom Map (KMZ)** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 Details about the Garmin Custom Map format can be found in the [Garmin Forums](https://forums.garmin.com/forumdisplay.php?f=205)
@@ -201,17 +201,23 @@ Using this atlas output format the following features are ignored when creating 
 
 *   Recreate/adjust map tiles (custom tile size and image format)
 
-The output format of an "atlas" for Garmin Custom maps is one KMZ file per layer containing all maps (max 100) as separate JPG image files. The JPEG compression rate can be specified for each map/image using image format selector in the custom tile processing section. The Garmin Custom Map format defines a maximum image size of 1024x1024 pixels. If a map is larger it will be automatically scaled down to fit into this size. You can prevent scaling when setting the max map size in the settings dialog to 1024.
+#### Restrictions
 
-### Creating atlases for Glopus
+The output format of an atlas for Garmin Custom maps is one KMZ file per layer containing all maps (max 100) as separate JPG image files. 
+The JPEG compression rate can be specified for each map/image using image format selector in the custom tile processing section. 
+The Garmin Custom Map format defines a maximum image size of 1024x1024 pixels. If a map is larger it will be automatically scaled down to fit into this size. 
+You can prevent scaling when setting the max map size in the settings dialog to 1024.
+The format may generate a single 1024 (max) pixel image with low resolution if a large area is selected. In that case, for a higher resolution overlay in Garmin BaseCamp, try Google Earth Overlay (KMZ) format.
+
+### Glopus
 
 For creating atlases compatible with Glopus you have to select **Glopus (PNG & KAL)** or **Glopus Map File (GMF)** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
 
 #### Glopus (PNG & KAL)
 
-Using this atlas output format the same [restrictions](#OziRestriction) and the [warning](#OziWarning) as for the OziExplorer output format apply.
+Using this atlas output format the same restrictions and the warning as for the [OziExplorer](#oziexplorer) output format apply.
 
-The output format of an "atlas" for Glopus is one subdirectory per layer and within this subdirectory one PNG image and one KAL file per defined map.
+The output format of an atlas for Glopus is one subdirectory per layer and within this subdirectory one PNG image and one KAL file per defined map.
 
 #### Glopus Map File (GMF)
 
@@ -233,17 +239,19 @@ AFTrack can handle a maximum of 4096 tiles - so be sure not to select more.
 
 ### Google Earth Overlay (KMZ)
 
-For creating Google Earth Overlays you have to select **Google Earth Overlay (KMZ)** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
+This format is also best for Garmin BaseCamp overlays and may be adaptable for some Garmin GPSr devices.
 
 Using this atlas output format the following features are ignored when creating atlases:
 
 *   Recreate/adjust map tiles (custom tile size and image format)
 
-#### Warning
+####  Warning
 
 The Google Earth Overlay atlas format uses JPG images. The image size depends on the selected maximum map size (see settings dialog). The theoretical maximum map size for this atlas format is 25000. However it is **strongly recommended not to set the maximum map size higher than 10000** (this will result in a image with uncompressed size about 286 MB).
 
-### Creating Magellan RMP atlases
+Even larger areas can be rendered in Garmin BaseCamp, either from a KMZ file with a single large image, or from one with many smaller images if you set the max map size to 1024 in the settings dialog (which may be needed for some Garmin GPSr devices, see Garmin Restrictions above).
+
+### Magellan RMP
 
 For creating atlases of Creating Garmin Custom Maps you have to select **Magellan (RMP)** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
 
@@ -251,14 +259,14 @@ Using this atlas output format the following features are ignored when creating 
 
 *   Recreate/adjust map tiles (custom tile size and image format)
 
-Additionally some other limitations may apply, based on which device and firmware version you are using. Mobile Atlas Creator does not chek those limitations - therefore it may work or not if you are using:
+Additionally, some other limitations may apply, based on which device and firmware version you are using. Mobile Atlas Creator does not chek those limitations - therefore it may work or not if you are using:
 
 *   An atlas with more than 5 maps.
 *   Maps with a zoom level higher than 15.
 
-The output format of an "atlas" for Magellan is one RMP file in the atlas directory. You can directly load this file in Magellan VantagePoint or transfer it onto your device.
+The output format of an atlas for Magellan is one RMP file in the atlas directory. You can directly load this file in Magellan VantagePoint or transfer it onto your device.
 
-### Creating atlases for MAPLORER
+### MAPLORER
 
 For creating atlases compatible with [MAPLORER](https://maplorer.com) you have to select the **Maplorer atlas format** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**). You have to choose **JPG image format** under **Layer settings/tile format** (PNG is not supported by Maplorer).
 
@@ -268,7 +276,7 @@ After defining the maps and layers (select region and click **Add selection** un
 
 To install the atlas on your device, simply connect it to your PC and copy the content of the respective atlas subdirectory (i.e. all .jpg and .pos files generated) to the Maplorer directory (the one which contains maplorer.exe) on your device. Starting Maplorer on the device will automatically read all tiles and create the index map. Detailed instructions on making maps for Maplorer can be found at [https://maplorer.com](https://maplorer.com)
 
-### Creating and using atlases with Maverick
+### Maverick
 
 For creating atlases compatible with Maverick you have to select **Maverick atlas format** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 As atlases for Maverick do not support all features provided by Mobile Atlas Creator the following settings are ignored when creating atlases for AndNav:
@@ -279,11 +287,11 @@ As atlases for Maverick do not support all features provided by Mobile Atlas Cre
 
 For further information how to use offline atlases with Maverick please see [Maverick Online Help on Setting up offline maps](https://www.codesector.com/maverick).
 
-### Creating and using atlases with MGMaps
+### MGMaps
 
 For creating atlases compatible with MGMaps you have to select **MGMaps** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**). Select a name for the maps, this is important as you will use it to view the maps in MGMaps.
 
-#### How to copy the maps to your device
+####  How to copy the maps to your device
 
 1.  Create a folder named MGMapsCache in the root of you device or memorycard
 2.  Copy the created folders into this MGMapsCache folder so the directory structure looks like:
@@ -304,16 +312,18 @@ MGMapsCache/macos_12/365_214.mgm
 MGMapsCache/macos_12/366_213.mgm
 MGMapsCache/macos_12/366_214.mgm
 ```
-	
 
-#### How to set up MGMaps to use the maps
+####  How to set up MGMaps to use the maps
 
-1.  Select Settings/Map/Stored Maps, Click on the two boxes labelled Stored Maps and Offline Mode. The first box enables the use of stored map mode. The second box prohibits the use of the mobile phones Internet connect to download live maps. You can leave this unchecked if you want. stored maps folder: now tell MGMaps where you have stored the map tile files. in my case SDCard/MGMapsCache.
-2.  Select Settings/Map/Map types, select options/add custom map,in map type name enter the name of the map you created using MAC in my case macos, map type url you can leave blank, select ok/options/save MGMaps will then apply the settings and display your created map.
+1.  Select Settings/Map/Stored Maps, Click on the two boxes labeled Stored Maps and Offline Mode. The first box enables the use of stored map mode. 
+    The second box prohibits the use of the mobile phones Internet connect to download live maps. You can leave this unchecked if you want. 
+    Stored maps folder: now tell MGMaps where you have stored the map tile files. in my case SDCard/MGMapsCache.
+2.  Select Settings/Map/Map types, select options/add custom map, in map type name enter the name of the map you created using MOBAC in my case macOS. 
+    You can leave Map type url blank, select ok/options/save MGMaps will then apply the settings and display your created map.
 
-#### Warning
+####  Warning
 
-Avoid using names native to MGMaps such as google, each name used must be defined as a custom map so the directory structure below must have macos,macroad and macsat defined as custom map types.
+Avoid using names native to MGMaps such as Google, each name used must be defined as a custom map so the directory structure below must have macOs, macroad and macsat defined as custom map types.
 
 ```
 MGMapsCache MGMapsCache/cache.conf MGMapsCache/macos\_10
@@ -321,28 +331,31 @@ MGMapsCache/macos\_11 MGMapsCache/macroad\_11 MGMapsCache/macsat\_11
 MGMapsCache/macos\_12 MGMapsCache/macroad\_12 MGMapsCache/macsat\_12
 ```
 
-### Creating and using atlases with Mobile Trail Explorer (MTE)
+### Mobile Trail Explorer (MTE)
 
 For creating atlases compatible with Mobile Trail Explorer you have to select **Mobile Trail Explorer Cache** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 If a map source uses an image format different to PNG the tiles will be automatically converted to the PNG format.  
 The output is one MTEFileCache file per atlas which contains all maps. An existing cache file can not be updated. If you want to add maps to an existing MTEFileCache please use the atlas format **Mobile Trail Explorer** which creates a file structure identical to JTileDownloader and then process the maps using [MTE CacheCreator](https://code.google.com/p/mobile-trail-explorer/wiki/CacheCreator).  
-As atlases for Mobile Trail Explorer does not support all features provided by Mobile Atlas Creator the following settings are ignored when creating atlases for Mobile Trail Explorer:
+As atlases for Mobile Trail Explorer do not support all features provided by Mobile Atlas Creator, the following settings are ignored when creating atlases for Mobile Trail Explorer:
 
 *   Recreate/adjust map tiles (custom tile size and image format)
 *   Name of all layers and maps
 *   Structure of the atlas (which maps belongs to which layer)
 
-### Creating atlases for NaviComputer
+### NaviComputer
 
 For creating atlases, compatible with NaviComputer, you have to select **NaviComputer (NMAP)** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 After defining the maps and layers for the atlas to be created, start atlas download and creation via the button **Create Atlas**. Once download and creation has completed, the generated file with the extension nmap can be found in the MOBAC output directory. This \*.nmap-file is the required input file for NaviComputer.
 
-### Creating atlases for nfComPass
+### nfComPass
 
-For creating atlases, compatible with nfComPass, you have to click **Atlas -> New Atlas**, select **nfComPass** and give your Atlas a name.  
-By default atlases with a tilesize of 64x64 are created (recommended). For different tile sizes check **Recreate/adjust map tiles (CPU intensive)** under Layer settings. Set Tileformat can not be changed - it is always png. Maybe you must tryout, what is the best tilesize for your device. Choose your layer and zoomlevels and click **Add selection**. Then click **Create atlas**. Once download and creation has completed, the generated folders can be found in the MOBAC output directory. You must copy the data from the nfComPass.dat to your nfComPass.dat and fill in the path to your mapdirectory. After that, copy the folder(s) to your device. If it is possible, you should not copy the files with Active Sync to your device.
+For creating atlases, compatible with nfComPass, you have to click **Atlas → New Atlas**, select **nfComPass** and give your Atlas a name.  
+By default atlases with a tilesize of 64x64 are created (recommended). For different tile sizes check **Recreate/adjust map tiles (CPU intensive)** under Layer settings. 
+Set Tileformat can not be changed - it is always png. Maybe you must try out, what is the best tilesize for your device. Choose your layer and zoomlevels and click **Add selection**. 
+Then click **Create atlas**. Once download and creation has completed, the generated folders can be found in the MOBAC output directory. You must copy the data from the nfComPass.dat to your nfComPass.dat and fill in the path to your `mapdirectory`. 
+After that, copy the folder(s) to your device. If it is possible, you should not copy the files with Active Sync to your device.
 
-### Creating OruxMaps atlases
+### OruxMaps
 
 For creating atlases compatible with [OruxMaps](https://www.oruxmaps.com) as format you have to select **OruxMaps** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
 
@@ -352,7 +365,7 @@ Using this atlas output format the following features are ignored when creating 
 
 The output format of an "atlas" for OruxMaps is one or more map directories in the atlas directory. You have to copy those maps onto your device (default directory: /oruxmaps/mapfiles/).
 
-### Creating atlases for OSMAND
+### OSMAND
 
 For creating atlases compatible with OSMAND you have to select **OSMAND tile storage** or **OSMAND SQlite** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 As atlases for OSMAND do not support all features provided by Mobile Atlas Creator the following settings are ignored when creating atlases for OSMAND:
@@ -361,7 +374,7 @@ As atlases for OSMAND do not support all features provided by Mobile Atlas Creat
 *   Name of all layers and maps
 *   Structure of the atlas (which maps belongs to which layer)
 
-### Creating atlases for Osmdroid
+### Osmdroid
 
 For creating atlases compatible with Osmdroid you have to select either **Osmdroid ZIP**, **Osmdroid SQLite** or **Osmdroid GEMF** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 The mentioned three formats are "single file" atlases. One of the other possible atlas formats might also be acceptable for Osmdroid. Also, there is other software that is able to deal with GEMF archives.  
@@ -371,7 +384,7 @@ As atlases for Osmdroid do not support all features provided by Mobile Atlas Cre
 *   Name of all layers and maps
 *   Structure of the atlas (which maps belongs to which layer)
 
-### Creating atlases for OSMTracker
+### OSMTracker
 
 For creating atlases compatible with OSMTracker you have to select **OSMTracker tile storage** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 As atlases for OSMTracker do not support all features provided by Mobile Atlas Creator the following settings are ignored when creating atlases for OSMTracker:
@@ -380,9 +393,11 @@ As atlases for OSMTracker do not support all features provided by Mobile Atlas C
 *   Name of all layers and maps
 *   Structure of the atlas (which maps belongs to which layer)
 
-### Creating and using atlases with OziExplorer / large PNG image export
+### OziExplorer
 
 For creating atlases compatible with OziExplorer you have to select **OziExplorer (PNG & MAP)** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
+
+This atlas format can also be used for exporting maps as large PNG image.
 
 #### Restrictions
 
@@ -391,7 +406,7 @@ As OziExplorer does not support tiled maps some features are ignored when creati
 *   Image output format is fix: 24bit PNG
 *   Recreate/adjust map tiles custom tile is ignored
 
-The output format of an "atlas" for OziExplorer is one subdirectory per layer and within this subdirectory one PNG image and one MAP file per defined map. For opening a map in OziExplorer select the menu **File** → **Load from File** → **Load from MAP file**, browse to the layer directory of the created atlas and select the MAP file.
+The output format of an atlas for OziExplorer is one subdirectory per layer and within this subdirectory one PNG image and one MAP file per defined map. For opening a map in OziExplorer select the menu **File** → **Load from File** → **Load from MAP file**, browse to the layer directory of the created atlas and select the MAP file.
 
 If you are only interested in the map image you can safely delete the created map file.
 
@@ -399,7 +414,7 @@ If you are only interested in the map image you can safely delete the created ma
 
 Mobile Atlas Creator uses a highly sophisticated and optimized algorithm for creating the PNG files for OziExplorer use. This algorithm allows to create very large maps images at low memory usage. OziExplorer and most image viewers do not use such sophisticated algorithms which can lead to the situation that you can create very large map images - but OziExplorer and other image viewers are not able to open the image.
 
-### Creating atlases for PathAway
+### PathAway
 
 For creating atlases compatible with PathAway you have to select **PathAway tile cache** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 As atlases for PathAway do not support all features provided by Mobile Atlas Creator the following restrictions apply when creating atlases for PathAway:
@@ -409,7 +424,7 @@ As atlases for PathAway do not support all features provided by Mobile Atlas Cre
 *   Name of all layers and maps is ignored
 *   Structure of the atlas is ignored (which maps belongs to which layer)
 
-### Creating and using atlases with RMaps
+### RMaps
 
 For creating offline atlases compatible with [RMaps](https://robertdeveloper.blogspot.com/search/label/rmaps) (Android application) you have to select **RMaps SQLite** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).  
 The atlas format RMaps does not support all features provided by Mobile Atlas Creator the following settings can not be used or are ignored when creating atlases using this output format:
@@ -419,7 +434,7 @@ The atlas format RMaps does not support all features provided by Mobile Atlas Cr
 *   Structure of the atlas (which maps belongs to which layer)
 *   Atlases created after another are merged into one Database named \[AtlasName\] atlas.sqlitedb which is located in the atlas output directory.
 
-### \[Nokia\] Sports Tracker
+### Nokia Sports Tracker
 
 For creating atlases compatible with [Sports Tracker(ST)](http://https://www.sports-tracker.com) you have to select **Sports Tracker** (NOT GPS Sportstracker) as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
 
@@ -427,38 +442,34 @@ Do not select **Recreate/adjust map tiles**.
 
 Maximum Zoomlevel of Sports Tracker is 17, default is 13.
 
-Copy the created atlas (the whole folder) into the following folder of youre phone (depending of the Sports Tracker version):
+Copy the created atlas (the whole folder) into the following folder of your phone (depending on the version of [Sports Tracker(ST)](http://https://www.sports-tracker.com)):
 
 *   Sports Tracker 1.76: `E:\system\data\Maps\Street\`
 *   Sports Tracker 2.x: `E:\system\data\Maps\Street\`
 *   Sports Tracker 3.x: `E:\system\data\STMaps\Street\`
 
-For changing the zoom level inside Storts Tracker press 5 to zoom in and 0 to zoom out.
+For changing the zoom level inside Sports Tracker press 5 to zoom in and 0 to zoom out.
 
-### Creating and using atlases with Touratech QV / large PNG image export
+### Touratech QV
 
 For creating atlases compatible with Touratech QV you have to select **Touratech QV** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
 
-#### Restrictions
+####  Restrictions
 
 As Touratech QV does not support tiled maps some features are ignored when creating atlases in this format:
 
 *   Image output format is fix: 24bit PNG
 *   Recreate/adjust map tiles custom tile is ignored
 
-The output format of an "atlas" for Touratech QV is one subdirectory per layer and within this subdirectory one PNG image and one CAL file per defined map.
+The output format of an atlas for Touratech QV is one subdirectory per layer and within this subdirectory one PNG image and one CAL file per defined map. The image may be large, depending on the area selected.
 
 If you are only interested in the map image you can safely delete the created cal file.
 
-#### Warning
+####  Warning
 
 Mobile Atlas Creator uses a highly sophisticated and optimized algorithm for creating the PNG files for Touratech QV use. This algorithm allows to create very large maps images at low memory usage. Touratech QV and most image viewers do not use such sophisticated algorithms which can lead to the situation that you can create very large map images - but Touratech QV and other image viewers are not able to open the image.
 
-### Creating atlases using TomTom Raster format
-
-TBD
-
-### Creating and using atlases with TrekBuddy
+### TrekBuddy
 
 For creating atlases compatible with TrekBuddy you have to select **TrekBuddy tared atlas** or **TrekBuddy untared atlas** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
 
@@ -466,7 +477,7 @@ After defining the maps and layers for the atlas to be created start atlas downl
 
 The atlas itself consists of the atlas startup file cr.tar (tar format) or cr.tba (regular/untared format) and the subdirectories containing the different maps of the atlas. For using the atlas with TrekBuddy copy the whole directory onto your J2ME device. Then use the **Load Atlas** function of TrekBuddy and open cr.tar / cr.tba (in the atlas root directory).
 
-### Creating and using atlases with TwoNav & CompeGPS Land/Air
+### TwoNav & CompeGPS Land/Air
 
 To create atlases compatible with TwoNav software you have to select **TwoNav (RMAP)** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**). Atlases created for TwoNav are stored in a format called rmap. It's a binary format that holds the same map data stored at different resolutions - in order to make zooming in and out on low performance mobile devices fast and efficient. However, this causes some restrictions which have to be taken into account:
 
@@ -486,7 +497,7 @@ As TwoNav does not support all available features provided my MOBAC, some featur
 *   Custom tile height and width (is ignored for TwoNav RMP atlases)
 *   Custom tile format: Only JPEG formats are allowed
 
-### Creating and using atlases with Viewranger
+### Viewranger
 
 For creating atlases compatible with [Viewranger(VR)](https://www.viewranger.com) you have to select **Viewranger** as format in atlas format selection dialog that appears when starting a new atlas (menu **Atlas** entry **New Atlas**).
 
@@ -503,19 +514,19 @@ Mobile Atlas Creator/atlases/VR\_2012-03-28\_154944/google/14/43
 
 Now we have to [Create a Folder Structure on the Device:](https://support.viewranger.com/)
 
-If you youre VR Folder is on E: it is on Symbian located in E:/ViewRanger/MapCache/\_PAlbTN/
+If your VR Folder is on E: it is on Symbian located in `E:\ViewRanger\MapCache\_PAlbTN\`
 
 In this folder create following Subfolders, if not already present:
 
 84,85,87,88,89,129
 
-e.g. /ViewRanger/MapCache/\_PAlbTN/84
+e.g. /ViewRanger/MapCache/_PAlbTN/84
 
 Copy the content of "OSM" into 84, "google" into 85 and so on.
 
-Now it looks like: E:/ViewRanger/MapCache/\_PAlbTN/13/4308/2687 , 2687 is a tile
+Now it looks like: `E:/ViewRanger/MapCache/_PAlbTN/13/4308/2687` , 2687 is a tile
 
-VR has different Online Mapsources which are assigned to the Numbers as shown:
+VR has different Online map sources which are assigned to the Numbers as shown:
 
 *   OSM->84
 *   Opencyclemap->85
@@ -524,9 +535,9 @@ VR has different Online Mapsources which are assigned to the Numbers as shown:
 *   OSM Fresh->89
 *   Open Piste Map->129
 
-Of course you can fill the Tilecache with different Maps.
+Of course, you can fill the tile cache with different Maps.
 
-I use the Open Piste Map eg. as "OSM Public Transport"
+I use the Open Piste Map e.g. as "OSM Public Transport"
 
 ## Enhancement requests
 
@@ -538,7 +549,8 @@ In case of unexpected errors while executing Mobile Atlas Creator you may get pr
 
 ### The default error log
 
-By default Mobile Atlas Creator records all errors of the current session into it's error log file Mobile Atlas Creator.log . This log file is located on Windows system in the directory `%APPDATA%\Mobile Atlas Creator\` and on Linux/Unix/OSX system in the directory `~/.mobac/`
+By default, Mobile Atlas Creator records all errors of the current session into its error log file `Mobile Atlas Creator.log`. 
+This log file is located on Windows system in the directory `%APPDATA%\Mobile Atlas Creator\` and on Linux/Unix/OSX system in the directory `~/.mobac/`
 
 ### Activate the advanced logging system
 
@@ -567,11 +579,11 @@ Due to bugs in Java you should not do the following:
 *   Do not use OpenJDK if you want to work with GPX tracks in Mobile Atlas Creator
 *   On Windows without a system proxy set (see connection settings of IE) it is strongly recommended **not to use** the following proxy setting:_Use standard Java proxy settings_
 
-## Details for advanced users
+## Advanced users
 
 ### Specifying directory configuration
 
-The following steps are necessary if MOBAC is installed to to a directory that is not writable for regular users:
+The following steps are necessary if MOBAC is installed to a directory that is not writable for regular users:
 
 For changing the directory configuration pattern for all users of a MOBAC installation save [this file](https://sourceforge.net/p/mobac/git/ci/main/tree/directories.ini.template) into the same directory where Mobile\_Atlas\_Creator.jar has been installed into and change it's name to directories.ini. For more details read the comments in this configuration file.
 
@@ -582,7 +594,7 @@ In case you want to select a different directory perform the following steps:
 
 1.  Make sure you have closed MOBAC
 2.  Open settings.xml in an text editor
-3.  Inside of the tag <settings> search for the tag <directories>. Inside this tag create a new tag named <tileStoreDirectory>
+3.  Inside the tag `<settings>` search for the tag `<directories>`. Inside this tag create a new tag named `<tileStoreDirectory>`
 4.  Set the path name to the value of this tag (Windows users should replace backslashes with a slashes)
 5.  (optional) Copy or move the content of the old tile store directory into the new tile store directory.
 
@@ -653,7 +665,7 @@ The most interesting section is the content of `<parameters>`. It contains a spa
 
 ### Simple custom map sources
 
-Custom map sources which uses a similar URL scheme as Google/OpenStreetMap can be added by saving for each custom map source the definition in form of an xml file in the mapsources directory.
+Custom map sources which uses a similar URL scheme as Google/OpenStreetMap can be added by saving for each custom map source the definition in form of an xml file in the `mapsources` directory.
 
 The following section shows is an example how the xml file has to be formatted. It defines an additional map source named "Custom OSM Mapnik" which shows map tiles identical to the predefined map source "OpenStreetMap Mapnik".
 
@@ -678,7 +690,7 @@ The most important part of this definition is the url. It is a template containi
 *   `{$x}` for the x tile coordinate - number range: [0..2_zoom level_ ]
 *   `{$y}` for the y tile coordinate - number range: [0..2_zoom level_ ]
 
-Note: If the url contains the ampersand character `&` you have to encode it as `&amp;`. Otherwise it not be valid XML and therefore can not bo loaded by MOBAC.
+Note: If the url contains the ampersand character `&` you have to encode it as `&amp;`. Otherwise, it not be valid XML and therefore can not bo loaded by MOBAC.
 
 Example file for download: [Example custom map source.xml](https://sourceforge.net/p/mobac/git/ci/main/tree/mapsources/Example%20custom%20map%20source.xml)
 
@@ -686,7 +698,7 @@ Example file for download: [Example custom map source.xml](https://sourceforge.n
 
 Similar a WMS map source can be defined. Currently only 1.1.1 and 1.3.0 as version are supported.
 
-Tag coordinateunit is used to separate EPSG:4326, EPSG:4171 (unit in degree by default) from EPSG:3857, EPSG:900913 and EPSG:3785 (unit in meter)
+Tag `coordinateunit` is used to separate EPSG:4326, EPSG:4171 (unit in degree by default) from EPSG:3857, EPSG:900913 and EPSG:3785 (unit in meter)
 
 EPSG:4326, EPSG:4171 (unit in degree by default)
 
@@ -732,7 +744,8 @@ Example file (with comments) for download: [Example custom WMS map source in met
 
 ### Custom multi-layer map sources
 
-The same way as [custom map sources](#CustomMapSource) map sources which consist of two or more layers can be defined as well. Note that all except the background map source layer (first in the list) must have transparent parts - otherwise layers in the list before will not be visible.
+The same way as [custom map sources](#custom-map-sources) advanced custom map sources can be defined, which consist of two or more layers. 
+Note that all except the background map source layer (first in the list) must have transparent parts - otherwise layers in the list before will not be visible.
 
 ```
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -765,29 +778,29 @@ Example file for download: [Example custom multi-layer map source.xml](https://s
 
 ### Custom BeanShell map sources
 
-BeanShell map sources as the can be developed using [MapEvaluator](https://mobac.sourceforge.io/wiki/index.php/MapEvaluator) can be used by MOBAC. To do so place the saved BeanShell code file (file extension .bsh) in the mapsources directory. It will be loaded on next start-up of MOBAC.
+BeanShell map sources as they can be developed using [MapEvaluator](https://mobac.sourceforge.io/wiki/index.php/MapEvaluator) can be used by MOBAC. To do so place the saved BeanShell code file (file extension .bsh) in the mapsources directory. It will be loaded on next start-up of MOBAC.
 
-It is recommended to add a line defining the map source name ([must be unique](#MapSourceNameUnique)).
+It is recommended to add a line defining the map source name. This name must be unique among all other map sources.
 
 ```
 name = "Your map source name here";
 ```
 
-Example file for download: [Example beanshell map source.bsh](https://sourceforge.net/p/mobac/git/ci/main/tree/mapsources/Example%20beanshell%20map%20source.bsh)
+Example file for download: [Example BeanShell map source.bsh](https://sourceforge.net/p/mobac/git/ci/main/tree/mapsources/Example%20beanshell%20map%20source.bsh)
 
 ### Custom Map Pack
 
-Developing a custom map pack requires at least basic Java skills. Therefore the description on how to develop a custom map pack is only part of the source code release of MOBAC. You can get the source code of MOBAC by using the latest src release available in the [files section at Sourceforge](https://sourceforge.net/projects/mobac/files/Mobile%20Atlas%20Creator/) or you can get it directly from the [Subversion code repository](https://sourceforge.net/p/mobac/code/HEAD/tree/) using the latest trunk version.
+Developing a custom map pack requires at least basic Java skills. Therefore, the description on how to develop a custom map pack is only part of the source code release of MOBAC. You can get the source code of MOBAC by using the latest src release available in the [files section at Sourceforge](https://sourceforge.net/projects/mobac/files/Mobile%20Atlas%20Creator/) or you can get it directly from the [Subversion code repository](https://sourceforge.net/p/mobac/code/HEAD/tree/) using the latest trunk version.
 
-### MOBAC integrated rendering of tiles based on OpenStreetmap (mapsforge) vector data
+### Mapsforge vector maps
 
-Since version 2.0 MOBAC includes the [mapsforge](https://github.com/mapsforge/mapsforge) rendering engine. This allows MOBAC to render bitmap tiles on-the-fly using Mapsforge vector data files. Those vector data files can be [downloaded](https://download.mapsforge.org/maps/) pre-generated for a large number of regions world-wide. Alternatively you can convert OpenStreetMap data to mapsforge format on your own. The map rendering of the vector data can be configured using [xml base render themes](https://github.com/mapsforge/mapsforge/blob/master/docs/Rendertheme.md).
+Since version 2.0 MOBAC includes the [Mapsforge](https://github.com/mapsforge/mapsforge) rendering engine. This allows MOBAC to render bitmap tiles on-the-fly using Mapsforge vector data files. Those vector data files can be [downloaded](https://download.mapsforge.org/maps/) pre-generated for a large number of regions world-wide. Alternatively you can convert OpenStreetMap data to mapsforge format on your own. The map rendering of the vector data can be configured using [xml base render themes](https://github.com/mapsforge/mapsforge/blob/master/docs/Rendertheme.md).
 
-For using mapsforge vector data within MOBAC the following steps are required:
+For using Mapsforge vector data within MOBAC the following steps are required:
 
-1.  [Download](https://download.mapsforge.org/maps/) or create a mapsforge vector data file and save it on your compurter
-2.  Create a custom XML map source file in the mapsources subdirectory similar to the example file.
-    
+1.  [Download](https://download.mapsforge.org/maps/) or create a Mapsforge vector data file and save it on your computer
+2.  Create a custom XML map source file in the `mapsources` subdirectory similar to the example file.
+
 ```
 <?xml version="1.0" encoding="UTF-8"?>
 <mapsforge>
@@ -813,7 +826,7 @@ For using mapsforge vector data within MOBAC the following steps are required:
     
 </mapsforge>
 ```
-    
+
 3.  Start or Restart MOBAC
 
 ### Custom atlas as map source / locally generated tiles
@@ -821,6 +834,6 @@ For using mapsforge vector data within MOBAC the following steps are required:
 Existing atlases or locally rendered tiles can be directly integrated into MOBAC as custom map source without having to set-up a local web-server.  
 At the moment the formats used by OSMTracker, AndNav, Maverick and OSMAND are supported. For adding such an atlas as map source download the [Example custom tile files source.xml](https://sourceforge.net/p/mobac/git/ci/main/tree/mapsources/Example%20custom%20tile%20files%20source.xml) file, adapt the `<sourceFolder>` entry and place it in the mapsources directory.
 
-Tiles can also be packed into one or more zip files and directly used by MOBAC. For details please see the [Example custom tile zip source.xml](https://sourceforge.net/p/mobac/git/ci/main/tree/mapsources/Example%20custom%20tile%20zip%20source.xml).  
+Tiles can also be packed into one or more zip files and directly used by MOBAC. For details please see the [Example custom tile zip source.xml](https://sourceforge.net/p/mobac/git/ci/main/tree/mapsources/Example%20custom%20tile%20zip%20source.xml).
 
 SQLite based atlas formats (RMaps, MBTiles, BigPlanetTracks, NaviComputer or OSMAND) can also be used directly by MOBAC. For details please see the [Example custom tile SQLite source.xml](https://sourceforge.net/p/mobac/git/ci/main/tree/mapsources/Example%20custom%20tile%20SQLite%20source.xml)

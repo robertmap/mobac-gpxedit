@@ -23,6 +23,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.TileException;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSource;
@@ -38,7 +39,7 @@ import java.util.ArrayList;
 
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "combined")
-public class CustomCombinedMapSource implements InitializableMapSource {
+public class CustomCombinedMapSource extends AbstractMapSource implements InitializableMapSource {
 
 	@XmlElementWrapper(name = "regionalMapSource")
 	@XmlElements({@XmlElement(name = "mapSource", type = StandardMapSourceLayer.class),
@@ -59,7 +60,7 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 			@XmlElement(name = "localImageFile", type = CustomLocalImageFileMapSource.class)})
 	protected ArrayList<MapSource> baseMapSource = new ArrayList<>();
 
-	@XmlElement
+	@XmlElement(nillable = false)
 	protected String name;
 
 	@XmlElement(defaultValue = "#000000")
@@ -75,22 +76,24 @@ public class CustomCombinedMapSource implements InitializableMapSource {
 	@Override
 	public void initialize() throws MapSourceInitializationException {
 		if (regionalMapSource.isEmpty()) {
-			throw new MapSourceInitializationException("Regional map missing");
+			throw new MapSourceInitializationException(this, "Regional map missing");
 		}
 		if (baseMapSource.isEmpty()) {
-			throw new MapSourceInitializationException("Base map missing");
+			throw new MapSourceInitializationException(this, "Base map missing");
 		}
 		if ((regionalMapSource.size() > 1) || baseMapSource.size() > 1) {
-			throw new MapSourceInitializationException(
+			throw new MapSourceInitializationException(this,
 					"Invalid map source definition: multiple regional or base maps defined.");
 		}
-		if (!(regionalMapSource instanceof FileBasedMapSource)) {
-			throw new MapSourceInitializationException(
+		MapSource firstRegionalMapSource = regionalMapSource.get(0);
+		MapSource firstBaseMapSource = baseMapSource.get(0);
+		if (!(firstRegionalMapSource instanceof FileBasedMapSource regionalFileBasedMapSource)) {
+			throw new MapSourceInitializationException(this,
 					"Invalid regional map file format. Only file based local maps are supported!");
 		}
-		((InitializableMapSource) regionalMapSource).initialize();
-		if (baseMapSource instanceof InitializableMapSource) {
-			((InitializableMapSource) baseMapSource).initialize();
+		regionalFileBasedMapSource.initialize();
+		if (firstBaseMapSource instanceof InitializableMapSource initializableMapSource) {
+			initializableMapSource.initialize();
 		}
 	}
 

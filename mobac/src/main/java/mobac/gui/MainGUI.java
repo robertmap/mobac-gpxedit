@@ -871,8 +871,7 @@ public class MainGUI extends JFrame implements MapEventListener {
 
 		if (leftPanelContent != null) {
 			for (Component c : leftPanelContent.getComponents()) {
-				if (c instanceof JCollapsiblePanel) {
-					JCollapsiblePanel cp = (JCollapsiblePanel) c;
+				if (c instanceof JCollapsiblePanel cp) {
 					String name = cp.getName();
 					if (name != null && settings.mainWindow.collapsedPanels.contains(name)) {
 						cp.setCollapsed(true);
@@ -911,8 +910,7 @@ public class MainGUI extends JFrame implements MapEventListener {
 			s.mainWindow.collapsedPanels.clear();
 			if (leftPanelContent != null) {
 				for (Component c : leftPanelContent.getComponents()) {
-					if (c instanceof JCollapsiblePanel) {
-						JCollapsiblePanel cp = (JCollapsiblePanel) c;
+					if (c instanceof JCollapsiblePanel cp) {
 						if (cp.isCollapsed()) {
 							s.mainWindow.collapsedPanels.add(cp.getName());
 						}
@@ -1189,10 +1187,10 @@ public class MainGUI extends JFrame implements MapEventListener {
 				}
 				selectedMapSource = mapSourceTree.getSelectedMapSource();
 			}
-			if (selectedMapSource instanceof InitializableMapSource) {
+			if (selectedMapSource instanceof InitializableMapSource initializableMapSource) {
 				// initialize the map source e.g. detect available zoom levels
 				try {
-					((InitializableMapSource) selectedMapSource).initialize();
+					initializableMapSource.initialize();
 				} catch (MapSourceInitializationException e1) {
 					JOptionPane.showMessageDialog(null,
 							I18nUtils.localizedStringForKey("msg_map_source_initialization_failed",

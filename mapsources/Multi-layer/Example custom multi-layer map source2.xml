@@ -23,7 +23,12 @@ top of the OSM Mapnik layer.
             <name>OSMPublicTransport</name>
         </mapSource>
         <customMapSource>
+            <!--
+             A name is only necessary if you want to make the layer accessible
+             to other map sources. If you define a name it has to be unique for all
+             map sources loaded in MOBAC (like any other <node> in a custom map
             <name>Custom transparent hillshade</name>
+             -->
             <minZoom>8</minZoom>
             <maxZoom>18</maxZoom>
             <tileUpdate>None</tileUpdate>

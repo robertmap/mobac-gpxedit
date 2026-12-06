@@ -306,7 +306,7 @@ public class TwoNavRMAP extends AtlasCreator {
 			}
 			rmapFile.close();
 		} catch (IOException e) {
-			log.error("Failed writing rmap file \"" + rmapFile.name + "\": " + e.getMessage(), e);
+			log.error("Failed writing rmap file \"{}\": {}", rmapFile.name, e.getMessage(), e);
 			abortAtlasCreation();
 			throw e;
 		}

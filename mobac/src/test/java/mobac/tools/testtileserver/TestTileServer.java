@@ -17,6 +17,7 @@
 package mobac.tools.testtileserver;
 
 import Acme.Serve.Serve;
+import mobac.tools.testtileserver.servlets.AbstractTileGeneratorServlet;
 import mobac.tools.testtileserver.servlets.AbstractTileServlet;
 import mobac.tools.testtileserver.servlets.JpgTileGeneratorServlet;
 import mobac.tools.testtileserver.servlets.PngFileTileServlet;
@@ -30,20 +31,29 @@ import javax.servlet.Servlet;
 import javax.swing.JOptionPane;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.util.Properties;
+import java.util.zip.Deflater;
 
 /**
  * <p>
  * Provides a dummy HTTP server that returns a png for each request.
  * </p>
+ * <p>
+ * By default, JPEG images are returned. If the request path starts with "/png"
+ * PNG images are returned instead.
+ * <p>
+ * For more image parameters via request parameters see
+ * {@link AbstractTileGeneratorServlet} {@link JpgTileGeneratorServlet} and
+ * {@link PngTileGeneratorServlet}.
  *
  * @author r_x
  */
 public class TestTileServer extends Serve {
 
-	private static final Logger log = LoggerFactory.getLogger(TestTileServer.class);
+	private static final Logger LOG = LoggerFactory.getLogger(TestTileServer.class);
 
 	private final int port;
 
@@ -52,7 +62,7 @@ public class TestTileServer extends Serve {
 		// setting aliases, for an optional file servlet
 		PathTreeDictionary aliases = new PathTreeDictionary();
 		setMappingTable(aliases);
-		// setting properties for the server, and exchangable Acceptors
+		// setting properties for the server, and exchangeable Acceptors
 		Properties properties = new Properties();
 
 		properties.put("port", port);
@@ -76,10 +86,10 @@ public class TestTileServer extends Serve {
 				Thread.sleep(1000);
 			}
 			c.disconnect();
-		} catch (SocketTimeoutException e) {
+		} catch (SocketTimeoutException | ConnectException e) {
 			// port is unused -> OK
 		} catch (Exception e) {
-			log.error("failed to stop other tile server instance on port " + port + ": " + e.getMessage());
+			LOG.error("failed to stop other tile server instance on port {}: {}", port, e.getMessage());
 		}
 	}
 
@@ -99,24 +109,26 @@ public class TestTileServer extends Serve {
 		int errorRate = Integer.getInteger("TestHttpServer.errorRate", 0);
 		boolean errorOnUrl = Boolean.getBoolean("TestHttpServer.errorOnSpecificUrls");
 		int delay = Integer.getInteger("TestHttpServer.delay", 0);
+		int bytesPerSec = Integer.getInteger("TestHttpServer.bytesPerSecond", 0);
+		int pngCompression = Integer.getInteger("TestHttpServer.generatedPngCompression", Deflater.DEFAULT_COMPRESSION);
 
-		boolean generatePngForEachRequest = Boolean.getBoolean("TestHttpServer.generatePNGperRequest");
+		TestTileServerConfig config = new TestTileServerConfig();
+		config.errorRate = errorRate;
+		config.errorOnUrl = errorOnUrl;
+		config.delayMs = delay;
+		config.bytesPerSecond = bytesPerSec;
+		LOG.info("Error rate: {}", config.errorRate);
+		LOG.info("Error on url: {}", config.errorOnUrl);
+		LOG.info("Delay: {} ms", config.delayMs);
+		LOG.info("Bytes per second: {}", config.bytesPerSecond);
 
 		server.addServlet("/shutdown", new ShutdownServlet(server));
-		AbstractTileServlet tileServlet;
-		if (generatePngForEachRequest) {
-			int pngCompression = Integer.getInteger("TestHttpServer.generatedPNGcompression", 1);
-			tileServlet = new PngTileGeneratorServlet(pngCompression);
-		} else {
-			int imageNum = Integer.getInteger("TestHttpServer.staticImage", 0);
-			tileServlet = new PngFileTileServlet(imageNum);
-		}
-		tileServlet.setErrorRate(errorRate);
-		tileServlet.setErrorOnUrl(errorOnUrl);
-		tileServlet.setDelay(delay);
-		// server.setTileServlet(tileServlet);
+		int imageNum = Integer.getInteger("TestHttpServer.staticPngImage", 0);
 
-		server.addServlet("/", new JpgTileGeneratorServlet(90));
+		server.addServlet("/jpg", new JpgTileGeneratorServlet(config, 90));
+		server.addServlet("/png", new PngTileGeneratorServlet(config, pngCompression));
+		server.addServlet("/staticpng", new PngFileTileServlet(config, imageNum));
+		server.addServlet("/", new JpgTileGeneratorServlet(config, 90));
 
 		stopOtherTileServer(port);
 		try {
@@ -137,23 +149,24 @@ public class TestTileServer extends Serve {
 		try {
 			notifyStop();
 		} catch (Exception e) {
+			// ignore
 		}
 		destroyAllServlets();
 	}
 
 	@Override
 	public void log(String message) {
-		log.debug(message);
+		LOG.debug(message);
 	}
 
 	@Override
 	public void log(Exception e, String message) {
-		log.error(message, e);
+		LOG.error(message, e);
 	}
 
 	@Override
 	public void log(String message, Throwable t) {
-		log.error(message, t);
+		LOG.error(message, t);
 	}
 
 	public void setTileServlet(AbstractTileServlet tileServlet) {
@@ -172,5 +185,15 @@ public class TestTileServer extends Serve {
 		public void run() {
 			TestTileServer.this.stop();
 		}
+	}
+
+	public static class TestTileServerConfig {
+		/**
+		 * Error rate in percent [0..100]
+		 */
+		public int errorRate;
+		public boolean errorOnUrl;
+		public int delayMs;
+		public int bytesPerSecond;
 	}
 }

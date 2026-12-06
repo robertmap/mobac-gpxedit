@@ -18,11 +18,13 @@ package mobac.gui.mapview;
 
 //License: GPL. Copyright 2008 by Jan Peter Stotz
 
+import mobac.exceptions.MapSourceInitializationException;
 import mobac.gui.mapview.interfaces.MapLayer;
 import mobac.gui.mapview.interfaces.MapTileLayer;
 import mobac.gui.mapview.interfaces.TileLoaderListener;
 import mobac.gui.mapview.layer.DefaultMapTileLayer;
 import mobac.gui.mapview.layer.MapGridLayer;
+import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSource;
 import mobac.program.interfaces.MapSourceInitialDisplayPosition;
 import mobac.program.interfaces.MapSpace;
@@ -56,7 +58,12 @@ import java.util.List;
  */
 public class JMapViewer extends JPanel implements TileLoaderListener {
 
-	public static final int MAX_ZOOM = 22;
+	/**
+	 * Zoom 21 is the maximum we can handle with <code>int</code> tile coordinates
+	 * with a tile size of 512. A higher zoom or higher tile coordinate will result
+	 * in an integer overflow and thus ina wrong lat/lon coordinate.
+	 */
+	public static final int MAX_ZOOM = 21;
 	public static final int MIN_ZOOM = 0;
 	/**
 	 * Vectors for clock-wise tile painting
@@ -365,9 +372,8 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 				l.paint(this, g, zoom, topLeftX, topLeftY, bottomRightX, bottomRightY);
 			}
 		} catch (ConcurrentModificationException e) {
-			// This may happen when multiple GPX files are loaded at once and in the mean
-			// time the map view is
-			// repainted.
+			// This may happen when multiple GPX files are loaded at once and in the
+			// meantime the map view is repainted.
 			SwingUtilities.invokeLater(JMapViewer.this::repaint);
 		}
 
@@ -504,6 +510,18 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 	}
 
 	public void setMapSource(MapSource newMapSource) {
+		if (newMapSource == null) {
+			return;
+		}
+		boolean preserveCenter = mapSource != null;
+		double centerLat = 0;
+		double centerLon = 0;
+		int previousZoom = zoom;
+		if (preserveCenter) {
+			MapSpace oldMapSpace = mapSource.getMapSpace();
+			centerLat = oldMapSpace.cYToLat(center.y, previousZoom);
+			centerLon = oldMapSpace.cXToLon(center.x, previousZoom);
+		}
 		if (newMapSource.getMaxZoom() > MAX_ZOOM) {
 			throw new RuntimeException(String.format(
 					"Invalid maximum zoom level defined in map source %s is %d - maximum allowed zoom: %d",
@@ -514,16 +532,23 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 					"Invalid minimum zoom level defined in map source %s is %d - minimum allowed zoom: %d",
 					newMapSource.getName(), newMapSource.getMinZoom(), MIN_ZOOM));
 		}
+		if (newMapSource instanceof InitializableMapSource initializableMapSource) {
+			try {
+				initializableMapSource.initialize();
+			} catch (MapSourceInitializationException e) {
+				throw new RuntimeException(e);
+			}
+		}
 		this.mapSource = newMapSource;
 		zoomSlider.setMinimum(newMapSource.getMinZoom());
 		zoomSlider.setMaximum(newMapSource.getMaxZoom());
 		jobDispatcher.cancelOutstandingJobs();
-		if (zoom > newMapSource.getMaxZoom()) {
-			setZoom(newMapSource.getMaxZoom());
+		int newZoom = Math.max(newMapSource.getMinZoom(), Math.min(newMapSource.getMaxZoom(), previousZoom));
+		if (preserveCenter) {
+			setDisplayPositionByLatLon(new Point(getWidth() / 2, getHeight() / 2), centerLat, centerLon, newZoom);
 		}
 
-		if (newMapSource instanceof MapSourceInitialDisplayPosition) {
-			MapSourceInitialDisplayPosition vp = (MapSourceInitialDisplayPosition) newMapSource;
+		if (newMapSource instanceof MapSourceInitialDisplayPosition vp) {
 			if (vp.getInitialDisplayPositionX() != 0) {
 				setZoom(newMapSource.getMinZoom());
 				setDisplayPosition(new Point(0, 0), vp.getInitialDisplayPositionX(), vp.getInitialDisplayPositionY(),
@@ -532,7 +557,7 @@ public class JMapViewer extends JPanel implements TileLoaderListener {
 		}
 
 		mapTileLayers.clear();
-		log.info("Map layer changed to: " + newMapSource);
+		log.info("Map layer changed to: {}", newMapSource);
 		mapTileLayers.add(new DefaultMapTileLayer(this, newMapSource));
 		if (mapGridLayer != null) {
 			mapTileLayers.add(mapGridLayer);

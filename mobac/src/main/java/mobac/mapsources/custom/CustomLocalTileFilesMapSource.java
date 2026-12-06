@@ -23,6 +23,7 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.TileException;
 import mobac.gui.mapview.PreviewMap;
 import mobac.mapsources.MapSourceTools;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.MapSpace;
@@ -51,7 +52,7 @@ import java.util.regex.Pattern;
 
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "localTileFiles")
-public class CustomLocalTileFilesMapSource implements FileBasedMapSource {
+public class CustomLocalTileFilesMapSource extends AbstractMapSource implements FileBasedMapSource {
 
 	private static final Logger log = LoggerFactory.getLogger(CustomLocalTileFilesMapSource.class);
 	private final MapSpace mapSpace = MapSpaceFactory.getInstance(256, true);
@@ -64,8 +65,10 @@ public class CustomLocalTileFilesMapSource implements FileBasedMapSource {
 	@XmlElement(nillable = false, defaultValue = "CustomLocal")
 	private String name = "Custom";
 
-	private int minZoom = PreviewMap.MIN_ZOOM;
+	@XmlElement()
+	private String displayName;
 
+	private int minZoom = PreviewMap.MIN_ZOOM;
 	private int maxZoom = PreviewMap.MAX_ZOOM;
 
 	@XmlElement(required = true)
@@ -272,11 +275,6 @@ public class CustomLocalTileFilesMapSource implements FileBasedMapSource {
 	}
 
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
 		return name;
 	}
 

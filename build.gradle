@@ -1,3 +1,5 @@
+import com.diffplug.spotless.LineEnding
+
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -5,22 +7,24 @@ import java.security.MessageDigest
 plugins {
     id 'distribution'
     id 'org.gradle.crypto.checksum' version '1.4.0'
-    id 'com.diffplug.spotless' version '8.1.0'
+    id 'com.diffplug.spotless' version '8.8.0'
     id 'org.ajoberstar.grgit' version '5.3.3'
 }
 
 group = 'mobac.sourceforge.io'
-version = '2.3.3-gpxedit-beta0.1'
+version = '2.4.0-gpxedit-beta0.1'
 
 
 def gitBranchName = 'N/A'
 def gitCommitHash = 'N/A'
+def gitCommitFullHash = 'N/A'
 def gitCommitTime = 'N/A'
 
 
 try {
     def git = grgit.open(dir: project.rootDir)
     gitBranchName = git.branch.current().name
+    gitCommitFullHash = git.head().id
     gitCommitHash = git.head().abbreviatedId
     gitCommitTime = git.head().dateTime.format('yyyy-MM-dd HH:mm:ss')
 } catch (Exception ignored) {
@@ -30,9 +34,10 @@ try {
 
 println("GIT branch $gitBranchName commit $gitCommitHash on ${gitCommitTime}")
 
-project.ext.gitBranchName = gitBranchName
-project.ext.gitCommitHash = gitCommitHash
-project.ext.gitCommitTime = gitCommitTime
+ext.gitBranchName = gitBranchName
+ext.gitCommitHash = gitCommitHash
+ext.gitCommitFullHash = gitCommitFullHash
+ext.gitCommitTime = gitCommitTime
 
 
 allprojects {
@@ -42,14 +47,6 @@ allprojects {
             url = uri('https://jitpack.io')
             content { includeGroupByRegex "com\\.github\\..*" }
         }
-        maven {
-            // required for javax.media:jai-core:1.1.3 and com.sun.media:jai-codec:1.1.3
-            url = uri("https://repository.jboss.org/nexus/content/repositories/thirdparty-releases/")
-        }
-        // For locally compiled beanshell/bsh3 project:
-        // git clone https://github.com/beanshell/beanshell
-        // cd beanshell && mvn install
-        mavenLocal()
     }
     tasks.withType(JavaCompile) {
         options.encoding = 'UTF-8'
@@ -57,12 +54,13 @@ allprojects {
         options.fork = true
         options.compilerArgs << '-Xlint:unchecked'
         options.deprecation = true
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }
 
-task distArchive(type: Zip, dependsOn: ['mobac:createExe', 'mappacks:openstreetmap:jar', "mapevaluator:jar"]) {
+tasks.register('distArchive', Zip) {
+    dependsOn('mobac:createExe', 'mappacks:openstreetmap:jar', 'mapevaluator:jar')
 
     from("mobac/build/libs") {
         include "*.jar"
@@ -76,7 +74,7 @@ task distArchive(type: Zip, dependsOn: ['mobac:createExe', 'mappacks:openstreetm
         include "CHANGELOG.txt"
         include "ReleaseNotes.txt"
         include "gpl.txt"
-        include "README.html"
+        include "README.md"
         include "start.sh"
         include "world.map"
         into "/"
@@ -93,7 +91,7 @@ task distArchive(type: Zip, dependsOn: ['mobac:createExe', 'mappacks:openstreetm
     destinationDirectory = new File(".")
 }
 
-task distSrcArchive(type: Zip) {
+tasks.register('distSrcArchive', Zip) {
 
     from("/keys") {
         include "keystore.txt"
@@ -115,7 +113,7 @@ task distSrcArchive(type: Zip) {
     from("/") {
         include "logback.xml"
         include "gpl.txt"
-        include "README.html"
+        include "README.md"
         include "README-DEV.md"
         include "CHANGELOG.txt"
         include "start.sh"
@@ -129,14 +127,14 @@ task distSrcArchive(type: Zip) {
     archiveFileName = "Mobile Atlas Creator ${project.version} src.zip"
     destinationDirectory = new File(".")
 }
-task dist {
-    dependsOn(distArchive, distSrcArchive)
+tasks.register('dist') {
+    dependsOn('distArchive', 'distSrcArchive')
 }
 
 /**
  * Generate MD5 file for map packs online update. This task is irrelevant for regular MOBAC users/developers
  */
-task mappacksMd5 {
+tasks.register('mappacksMd5') {
     var mapPackDir = "${project.projectDir}/mappacks"
     var writer = new StringWriter()
     var updDir = project.file('mapsources-updates').toPath()
@@ -166,7 +164,7 @@ spotless {
         }
         removeUnusedImports()
         eclipse()
-        lineEndings(com.diffplug.spotless.LineEnding.UNIX)
+        lineEndings(LineEnding.UNIX)
         encoding("UTF-8")
         trimTrailingWhitespace()
         endWithNewline()

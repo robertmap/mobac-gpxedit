@@ -19,8 +19,7 @@ package mobac.mapsources.mappacks.region_oceania;
 import mobac.mapsources.AbstractHttpMapSource;
 import mobac.program.interfaces.MapSourceTextAttribution;
 import mobac.program.model.TileImageType;
-
-import java.net.HttpURLConnection;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 
 /**
  * <pre>
@@ -52,9 +51,9 @@ public class NzTopoMaps extends AbstractHttpMapSource implements MapSourceTextAt
 	}
 
 	@Override
-	protected void prepareTileUrlConnection(HttpURLConnection conn) {
-		super.prepareTileUrlConnection(conn);
-		conn.addRequestProperty("Referer", "http://m.nztopomaps.com");
+	protected void prepareTileRequest(ClassicRequestBuilder requestBuilder) {
+		super.prepareTileRequest(requestBuilder);
+		requestBuilder.addHeader("Referer", "http://m.nztopomaps.com");
 	}
 
 	@Override

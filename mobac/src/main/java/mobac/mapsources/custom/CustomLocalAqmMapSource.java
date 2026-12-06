@@ -22,6 +22,7 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.TileException;
 import mobac.mapsources.custom.aqm.AqmMap;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.interfaces.InitializableMapSource;
 import mobac.program.interfaces.MapSourceInitialDisplayPosition;
@@ -40,23 +41,31 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * Alpine Quest Map : http://alpinequest.net/ Developer :
+ * Alpine Quest Map : https://alpinequest.net/ Developer :
  * ph-t@users.sourceforge.net
  */
 
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "localAQMfile")
-public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourceInitialDisplayPosition {
+public class CustomLocalAqmMapSource extends AbstractMapSource
+		implements
+			InitializableMapSource,
+			MapSourceInitialDisplayPosition {
 
 	private final MapSpace mapSpace = MapSpaceFactory.getInstance(256, true); // todo créer avec les données AQM
+
 	@XmlElement(nillable = false, defaultValue = "CustomLocalAQMfile")
 	private String name = "CustomLocalAQMfile";
+
 	private int minZoom;
 	private int maxZoom;
+
 	@XmlElement(required = true)
 	private File sourceFile = null;
+
 	@XmlElement(required = false)
 	private TileImageType tileImageType = TileImageType.JPG;
+
 	@XmlElement(defaultValue = "#000000")
 	@XmlJavaTypeAdapter(ColorAdapter.class)
 	private Color backgroundColor = Color.BLACK;
@@ -95,11 +104,6 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 
 	@Override
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
 		return name;
 	}
 
@@ -150,6 +154,9 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 
 	@Override
 	public void initialize() throws MapSourceInitializationException {
+		if (this.map != null) {
+			return; // map already initialized
+		}
 		if (!sourceFile.isFile()) {
 			JOptionPane.showMessageDialog(null,
 					String.format(I18nUtils.localizedStringForKey("msg_custom_map_invalid_source_aqm"), name,
@@ -161,7 +168,7 @@ public class CustomLocalAqmMapSource implements InitializableMapSource, MapSourc
 		try {
 			this.map = new AqmMap(sourceFile);
 		} catch (IOException e) {
-			throw new MapSourceInitializationException(e);
+			throw new MapSourceInitializationException(this, e);
 		}
 		this.minZoom = map.minZoom;
 		this.maxZoom = map.maxZoom;

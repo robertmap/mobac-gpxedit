@@ -14,29 +14,18 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  ******************************************************************************/
-package mobac.mapsources.mappacks.region_america_north;
+package mobac.gui.models;
 
-import mobac.mapsources.AbstractHttpMapSource;
-import mobac.program.model.TileImageType;
+import javax.swing.DefaultComboBoxModel;
+import java.util.List;
 
-/**
- * https://sourceforge.net/tracker/?func=detail&atid=1105497&aid=3376462&group_id=238075
- *
- * http://www.chartbundle.com/charts/
- */
-public class ChartbundleENRA extends AbstractHttpMapSource {
+public class MobacComboBoxModel<E> extends DefaultComboBoxModel<E> {
 
-	public ChartbundleENRA() {
-		super("cb-enra", 4, 13, TileImageType.PNG, TileUpdate.None);
-	}
-
-	@Override
-	public String toString() {
-		return "Chartbundle US Area Charts";
-	}
-
-	public String getTileUrl(int zoom, int tilex, int tiley) {
-		return "http://wms.chartbundle.com/tms/v1.0/enra/" + zoom + "/" + tilex + "/" + tiley + ".png?type=google";
+	public MobacComboBoxModel(List<E> list) {
+		super();
+		for (E item : list) {
+			addElement(item);
+		}
 	}
 
 }

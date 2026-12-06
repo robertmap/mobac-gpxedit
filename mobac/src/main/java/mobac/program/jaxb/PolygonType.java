@@ -20,20 +20,21 @@ import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import java.awt.Point;
-import java.util.Vector;
+import java.util.ArrayList;
+import java.util.List;
 
 @SuppressWarnings("CanBeFinal")
 public class PolygonType {
 
 	@XmlElement(name = "point")
 	@XmlJavaTypeAdapter(PointAdapter.class)
-	public Vector<Point> points;
+	public List<Point> points;
 
 	protected PolygonType() {
-		points = new Vector<>(20);
+		points = new ArrayList<>(20);
 	}
 
-	public PolygonType(Vector<Point> points) {
+	public PolygonType(List<Point> points) {
 		this.points = points;
 	}
 

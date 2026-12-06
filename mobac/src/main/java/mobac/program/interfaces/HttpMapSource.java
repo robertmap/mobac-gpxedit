@@ -16,9 +16,11 @@
  ******************************************************************************/
 package mobac.program.interfaces;
 
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.ClassicHttpRequest;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
+
 import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.net.ProtocolException;
 
 public interface HttpMapSource extends MapSource {
 	/**
@@ -29,22 +31,11 @@ public interface HttpMapSource extends MapSource {
 
 	String getTileUrl(int zoom, int tilex, int tiley);
 
-	/**
-	 * Constructs the tile url connection. If necessary the url connection can be
-	 * prepared with cookies or other http specific headers which are required by
-	 * the http server.
-	 *
-	 * @param zoom
-	 * @param tilex
-	 *            tile number on x-axis for the specified <code>zoom</code> level
-	 * @param tiley
-	 *            tile number on y-axis for the specified <code>zoom</code> level
-	 * @return the initialized urlConnection for downloading the specified tile
-	 *         image
-	 */
-	HttpURLConnection getTileUrlConnection(int zoom, int tilex, int tiley) throws IOException;
+	ClassicRequestBuilder getTileRequest(int zoom, int tilex, int tiley) throws IOException;
 
-	void prepareConnection(HttpURLConnection connection) throws ProtocolException;
+	void prepareRequest(ClassicRequestBuilder requestBuilder);
+
+	CloseableHttpResponse executeRequest(ClassicHttpRequest request) throws IOException;
 
 	/**
 	 * Specifies the different mechanisms for detecting updated tiles respectively

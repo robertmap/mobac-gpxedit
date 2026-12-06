@@ -23,6 +23,7 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import mobac.exceptions.MapSourceInitializationException;
 import mobac.exceptions.TileException;
 import mobac.gui.mapview.PreviewMap;
+import mobac.mapsources.impl.AbstractMapSource;
 import mobac.mapsources.mapspace.MapSpaceFactory;
 import mobac.program.interfaces.FileBasedMapSource;
 import mobac.program.interfaces.MapSpace;
@@ -68,7 +69,7 @@ import java.io.IOException;
  */
 @SuppressWarnings("CanBeFinal")
 @XmlRootElement(name = "localImageFile")
-public class CustomLocalImageFileMapSource
+public class CustomLocalImageFileMapSource extends AbstractMapSource
 		implements
 			FileBasedMapSource,
 			ReloadableMapSource<CustomLocalImageFileMapSource> {
@@ -125,7 +126,7 @@ public class CustomLocalImageFileMapSource
 	public void applyChangesFrom(CustomLocalImageFileMapSource reloadedMapSource)
 			throws MapSourceInitializationException {
 		if (!name.equals(reloadedMapSource.getName())) {
-			throw new MapSourceInitializationException("The map name has changed");
+			throw new MapSourceInitializationException(this, "The map name has changed");
 		}
 		boxNorth = reloadedMapSource.boxNorth;
 		boxSouth = reloadedMapSource.boxSouth;
@@ -300,11 +301,6 @@ public class CustomLocalImageFileMapSource
 	}
 
 	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String toString() {
 		return name;
 	}
 

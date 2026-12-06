@@ -14,29 +14,29 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  ******************************************************************************/
-package mobac.mapsources.mappacks.region_america_north;
+package mobac.mapsources.impl;
 
-import mobac.mapsources.AbstractHttpMapSource;
-import mobac.program.model.TileImageType;
+import mobac.program.interfaces.FileBasedMapSource;
 
 /**
- * https://sourceforge.net/p/mobac/bugs/332/
- *
- * http://www.chartbundle.com/charts/
+ * A {@link FileBasedMapSource} for debugging and testing purposes
  */
-public class ChartbundleHC extends AbstractHttpMapSource {
+public class Debug512LocalMapSource extends Debug512MapSource implements FileBasedMapSource {
 
-	public ChartbundleHC() {
-		super("cb-hc", 4, 14, TileImageType.PNG, TileUpdate.None);
+	public void initialize() {
+	}
+
+	public void reinitialize() {
 	}
 
 	@Override
-	public String toString() {
-		return "Chartbundle US Helicopter Charts";
+	public String getName() {
+		return "Debug512Local";
 	}
 
-	public String getTileUrl(int zoom, int tilex, int tiley) {
-		return "http://wms.chartbundle.com/tms/v1.0/hel/" + zoom + "/" + tilex + "/" + tiley + ".png?type=google";
+	@Override
+	public String getDisplayName() {
+		return "Debug 512x512 (local)";
 	}
 
 }

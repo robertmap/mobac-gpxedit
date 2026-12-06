@@ -273,12 +273,12 @@ public class Map
 
 		for (int i = 0; i < checks.length; i++) {
 			if (checks[i]) {
-				log.error("Problem detectected with map \"" + name + "\" check: " + i);
+				log.error("Problem detected with map \"{}\" check: {}", name, i);
 				result = true;
 			}
 		}
 		// Automatically correct bad ordered min/max coordinates
-		try {
+		if (minTileCoordinate != null && maxTileCoordinate != null) {
 			if (minTileCoordinate.x > maxTileCoordinate.x) {
 				int tmp = maxTileCoordinate.x;
 				maxTileCoordinate.x = minTileCoordinate.x;
@@ -289,7 +289,6 @@ public class Map
 				maxTileCoordinate.y = minTileCoordinate.y;
 				minTileCoordinate.y = tmp;
 			}
-		} catch (Exception e) {
 		}
 
 		return result;
@@ -299,8 +298,8 @@ public class Map
 		try {
 			Map map = (Map) this.clone();
 			map.layer = (Layer) newLayer;
-			if (mapSource instanceof CloneableMapSource) {
-				map.mapSource = ((CloneableMapSource) mapSource).clone();
+			if (mapSource instanceof CloneableMapSource cloneableMapSource) {
+				map.mapSource = cloneableMapSource.clone();
 			} else {
 				map.mapSource = mapSource;
 			}

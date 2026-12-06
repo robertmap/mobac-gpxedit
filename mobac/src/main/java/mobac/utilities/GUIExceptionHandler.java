@@ -42,6 +42,7 @@ import java.awt.datatransfer.StringSelection;
 import java.io.StringWriter;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class GUIExceptionHandler implements Thread.UncaughtExceptionHandler, ExceptionListener {
@@ -62,6 +63,7 @@ public class GUIExceptionHandler implements Thread.UncaughtExceptionHandler, Exc
 		super();
 	}
 
+	@SuppressWarnings("deprecation")
 	public static void registerForCurrentThread() {
 		Thread t = Thread.currentThread();
 		if (t.getUncaughtExceptionHandler() != INSTANCE) {
@@ -80,7 +82,7 @@ public class GUIExceptionHandler implements Thread.UncaughtExceptionHandler, Exc
 	}
 
 	public static void processFatalExceptionSimpleDialog(String dialogMessage, Throwable e) {
-		log.error(dialogMessage + ": " + e.getMessage(), e);
+		log.error("{}: {}", dialogMessage, e.getMessage(), e);
 		String[] options = {I18nUtils.localizedStringForKey("Exit"),
 				I18nUtils.localizedStringForKey("dlg_download_show_error_report")};
 		int a = JOptionPane.showOptionDialog(null, dialogMessage, I18nUtils.localizedStringForKey("Error"), 0,
@@ -151,7 +153,7 @@ public class GUIExceptionHandler implements Thread.UncaughtExceptionHandler, Exc
 				}
 			}
 			if (ignoreException(t)) {
-				log.info("Ignored Exception: " + t);
+				log.info("Ignored Exception: {}", Objects.toString(t));
 				return;
 			}
 
@@ -190,8 +192,7 @@ public class GUIExceptionHandler implements Thread.UncaughtExceptionHandler, Exc
 				sb.append("\n\n" + additionalInfo);
 			}
 
-			if (t instanceof ExceptionExtendedInfo) {
-				ExceptionExtendedInfo ei = (ExceptionExtendedInfo) t;
+			if (t instanceof ExceptionExtendedInfo ei) {
 				sb.append("\n");
 				sb.append(ei.getExtendedInfo());
 			}
