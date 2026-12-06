@@ -1,45 +1,84 @@
 # GPX Edit Fork of Mobile Atlas Creator
 
-Download for Windows:
-[Mobile.Atlas.Creator.2.3.3-gpxedit-beta0.1.zip](https://github.com/robertmap/mobac-gpxedit/releases/download/2.3.3-gpxedit-beta0.1/Mobile.Atlas.Creator.2.3.3-gpxedit-beta0.1.zip)
+A personal fork of [Mobile Atlas Creator (MOBAC)](https://mobac.sourceforge.io/) that adds simple GPX and waypoint editing. I created it because I couldn't find a GPX/waypoint editor that fit my needs, so I (with help from GitHub Copilot) extended MOBAC to support my workflow.
 
-This is a personal fork of [Mobile Atlas Creator (MOBAC)](https://mobac.sourceforge.io/), focused on adding simple and effective GPX/waypoint editing features. I created this fork because I couldn’t find a GPX/waypoint editor that fit my needs, so I (with help from GitHub Copilot) extended MOBAC to support my workflow.
+The current version is based on **MOBAC 2.4.0**. Everything MOBAC does still works as before; the additions are in the GPX panel.
 
-**Note:** This fork is not intended to be merged back into the main MOBAC repository. The code is functional but not up to the standards of the main project, and I do not plan to maintain it actively. However, I may update it as needed.
+**Note:** This fork is not intended to be merged back into MOBAC. The code works but is not up to the standards of the main project, and I don't plan to maintain it actively, though I may update it as needed.
 
-## Features Added in This Fork
+## Download
 
-- GPX (waypoint) viewer and editor functionality
-- Multi-selection and multi-delete support in the GPX file tree
-- Copy/Move waypoints via context menu
-- Enhanced context menu appearance and usability
-- Reordering of GPX files in the tree
-- Session persistence: loaded files, file order, expanded/collapsed state, and visibility
-- Warnings for missing files and unsaved changes on exit
-- “Show on map” improvements for edge cases and immediate waypoint edits
-- Live map updates for waypoint position and name changes
-- Improved application exit logic and save prompts
-- Compilation and robustness fixes
+Get the latest Windows build from the [Releases page](https://github.com/robertmap/mobac-gpxedit/releases). Unzip it and start `Mobile Atlas Creator.exe`.
+
+Requires Java 17 or newer.
+
+## Features
+
+**GPX file tree**
+- Open several GPX files at once, with icons showing which files are hidden and which have unsaved changes
+- Reorder files in the tree
+- Your session is restored on the next start: loaded files, their order, expanded folders and visibility
+
+**Waypoints**
+- View and edit waypoint details in a properties dialog
+- The map updates immediately when you change a waypoint's position or name
+- Copy or move waypoints to another GPX file
+
+**Selecting several items** (Ctrl- or Shift-click)
+- Delete, copy/move, or show them on the map in one go
+
+**Show on map**
+- Right-click a file, track, track segment, route, waypoint or a selection and choose *Show on map*: the map zooms to fit everything selected
+
+**Safety**
+- Warns when a file from your last session is missing, and when you exit with unsaved changes
+
+## Screenshots
 
 <table>
     <tr>
         <td style="vertical-align: top;">
-            <img src="images/mobac1.png" alt="Visible and dirty file indicators" width="296"><br>
-            <img src="images/mobac2.png" alt="File functions" width="225"><br>
-            <img src="images/mobac3.png" alt="Waypoint functions" width="182"><br>
-            <img src="images/mobac8.png" alt="Additional feature screenshot" width="217">
+            <img src="images/mobac1.png" alt="GPX tree with icons for hidden and unsaved files" width="296"><br>
+            <img src="images/mobac2.png" alt="Right-click menu for a GPX file" width="225"><br>
+            <img src="images/mobac3.png" alt="Right-click menu for a waypoint" width="182"><br>
+            <img src="images/mobac8.png" alt="Several waypoints selected, with Copy/Move and Delete" width="217">
         </td>
         <td style="vertical-align: top; padding-left: 32px;">
-            <img src="images/mobac7.png" alt="New feature screenshot" width="271"><br>
-            <img src="images/mobac4.png" alt="Details" width="131"><br>
-            <img src="images/mobac5.png" alt="Edit data" width="178">
+            <img src="images/mobac7.png" alt="Copy/Move Waypoint(s) dialog" width="271"><br>
+            <img src="images/mobac4.png" alt="Waypoint details" width="131"><br>
+            <img src="images/mobac5.png" alt="Editing waypoint data" width="178">
         </td>
     </tr>
 </table>
 <div style="margin-top: 24px;">
-    <img src="images/mobac6.png" alt="Exit confirmation" width="397">
+    <img src="images/mobac6.png" alt="Warning about unsaved GPX files on exit" width="397">
 </div>
- 
+
+## Building from source
+
+You need JDK 17 or newer. From the repository root:
+
+```
+gradlew :mobac:run    # build and start MOBAC
+gradlew dist          # build the release zip
+```
+
+More details are in [README-DEV.md](README-DEV.md).
+
+## Updating to a newer MOBAC
+
+The original MOBAC code lives on SourceForge. To pull in a new MOBAC release:
+
+```
+git remote add upstream https://git.code.sf.net/p/mobac/git   # once
+git fetch upstream
+git merge upstream/main
+```
+
+- - -
+
+*The rest of this file is the original MOBAC README.*
+
 # Mobile Atlas Creator - README
 
 Welcome to Mobile Atlas Creator README file for end users.

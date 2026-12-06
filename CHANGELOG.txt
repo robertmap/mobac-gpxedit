@@ -11,17 +11,25 @@
 
 =======
 fork: 2.4.0-gpxedit-beta0.1 (2026-??-??)
- + Added gpx (Waypoint) viewer/editor functonality
- + Improved GPX file tree: added multi-selection and multi-delete support
- + Added Copy/Move functionality for waypoints via context menu
- + Enhanced context menu appearance and usability
- + Enabled reordering of GPX files in the tree
- + Session persistence: loaded files, file order, expanded/collapsed state, and visibility are now saved and restored
- + Added warnings for missing files and unsaved changes on exit
- + Fixed “Show on map” to handle edge cases and update immediately after waypoint edits
- + Improved live map updates for waypoint position and name changes
- + Fixed application exit logic to prevent unwanted closure and ensure proper save prompts
- + Resolved compilation errors and improved code robustness
+ ~ Based on MOBAC 2.4.0 (now requires Java 17 or newer)
+ + Added GPX (waypoint) viewer/editor functionality
+ + GPX file tree: multi-selection, with delete, copy/move and show on map
+     for the selected items
+ + Copy/Move waypoints to another GPX file via the context menu
+ + Improved context menu appearance and usability
+ + Reordering of GPX files in the tree
+ + Session persistence: loaded files, file order, expanded/collapsed state
+     and visibility are saved and restored
+ + Warnings for missing files and for unsaved changes on exit
+ + Live map updates when a waypoint's position or name changes
+ + "Show on map" for track segments
+ ! "Show on map" zoomed fully in when the points were spread out too far to
+     fit on the map; it now zooms out as far as needed
+ ! "Show on map" did nothing for tracks and routes whose points all share the
+     same latitude or longitude
+ ! Closing MOBAC after cancelling an "unsaved GPX files" warning left the
+     program running in the background without a window
+ ! Delete confirmation dialogs showed missing text after the 2.4.0 update
 
 2.4.0 (2026-10-19)
  + Dialog "Select distance around track" allows to increase the slider range

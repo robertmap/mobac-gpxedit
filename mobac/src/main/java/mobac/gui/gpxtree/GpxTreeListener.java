@@ -93,32 +93,110 @@ public class GpxTreeListener implements MouseListener {
 		}
 	}
 
-	// --- Utility methods for bounds and centering ---
-	// Center and zoom map to bounds: [minLat, maxLat, minLon, maxLon]
-	private void centerMapToBounds(double[] bounds) {
-		double minLat = bounds[0], maxLat = bounds[1], minLon = bounds[2], maxLon = bounds[3];
+	// --- Show on map: shared by single and multi-selection ---
+
+	private static void addPoint(java.util.List<mobac.data.gpx.gpx11.WptType> out,
+			mobac.data.gpx.gpx11.WptType p) {
+		if (p != null && p.getLat() != null && p.getLon() != null) {
+			out.add(p);
+		}
+	}
+
+	private static void addTrkPoints(java.util.List<mobac.data.gpx.gpx11.WptType> out,
+			mobac.data.gpx.gpx11.TrkType trk) {
+		if (trk == null) {
+			return;
+		}
+		for (var seg : trk.getTrkseg()) {
+			for (var p : seg.getTrkpt()) {
+				addPoint(out, p);
+			}
+		}
+	}
+
+	/** Collects every coordinate belonging to a tree entry (file, track, segment, route or waypoint). */
+	private static void collectPoints(Object userObj, java.util.List<mobac.data.gpx.gpx11.WptType> out) {
+		if (userObj instanceof WptEntry wptEntry) {
+			addPoint(out, wptEntry.getWpt());
+		} else if (userObj instanceof RteEntry rteEntry) {
+			if (rteEntry.getRte() != null) {
+				for (var p : rteEntry.getRte().getRtept()) {
+					addPoint(out, p);
+				}
+			}
+		} else if (userObj instanceof TrkEntry trkEntry) {
+			addTrkPoints(out, trkEntry.getTrk());
+		} else if (userObj instanceof TrksegEntry segEntry) {
+			if (segEntry.getTrkSeg() != null) {
+				for (var p : segEntry.getTrkSeg().getTrkpt()) {
+					addPoint(out, p);
+				}
+			}
+		} else if (userObj instanceof GpxRootEntry rootEntry) {
+			if (rootEntry.getLayer() == null || rootEntry.getLayer().getGpx() == null) {
+				return;
+			}
+			var gpx = rootEntry.getLayer().getGpx();
+			for (var p : gpx.getWpt()) {
+				addPoint(out, p);
+			}
+			for (var rte : gpx.getRte()) {
+				for (var p : rte.getRtept()) {
+					addPoint(out, p);
+				}
+			}
+			for (var trk : gpx.getTrk()) {
+				addTrkPoints(out, trk);
+			}
+		}
+	}
+
+	/** Zooms and centers the preview map so that all coordinates of the given tree entries are visible. */
+	static void showEntriesOnMap(java.util.Collection<?> userObjects) {
+		java.util.List<mobac.data.gpx.gpx11.WptType> points = new java.util.ArrayList<>();
+		for (Object o : userObjects) {
+			collectPoints(o, points);
+		}
+		String title = I18nUtils.localizedStringForKey("rp_gpx_menu_show_on_map");
+		if (points.isEmpty()) {
+			javax.swing.JOptionPane.showMessageDialog(null, "No coordinates found in the selection.", title,
+					javax.swing.JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+		double minLat = Double.POSITIVE_INFINITY, maxLat = Double.NEGATIVE_INFINITY;
+		double minLon = Double.POSITIVE_INFINITY, maxLon = Double.NEGATIVE_INFINITY;
+		for (var p : points) {
+			double lat = p.getLat().doubleValue();
+			double lon = p.getLon().doubleValue();
+			minLat = Math.min(minLat, lat);
+			maxLat = Math.max(maxLat, lat);
+			minLon = Math.min(minLon, lon);
+			maxLon = Math.max(maxLon, lon);
+		}
 		double centerLat = (minLat + maxLat) / 2.0;
 		double centerLon = (minLon + maxLon) / 2.0;
 		var map = mobac.gui.MainGUI.getMainGUI().previewMap;
 		var mapSource = map.getMapSource();
 		var mapSpace = mapSource.getMapSpace();
-		int mapWidth = map.getWidth();
-		int mapHeight = map.getHeight();
-		int bestZoom = mapSource.getMaxZoom();
-		for (int zoom = mapSource.getMaxZoom(); zoom >= mapSource.getMinZoom(); zoom--) {
-			int x1 = mapSpace.cLonToX(minLon, zoom);
-			int y1 = mapSpace.cLatToY(maxLat, zoom); // Note: y is inverted
-			int x2 = mapSpace.cLonToX(maxLon, zoom);
-			int y2 = mapSpace.cLatToY(minLat, zoom);
-			int boxWidth = Math.abs(x2 - x1);
-			int boxHeight = Math.abs(y2 - y1);
-			if (boxWidth <= mapWidth * 0.9 && boxHeight <= mapHeight * 0.9) {
-				bestZoom = zoom;
-				break;
+		// A single location (one point, or several identical ones) gets a fixed street-level zoom
+		int bestZoom = Math.min(SINGLE_POINT_ZOOM, mapSource.getMaxZoom());
+		if (minLat != maxLat || minLon != maxLon) {
+			int maxWidth = (int) (map.getWidth() * 0.9);
+			int maxHeight = (int) (map.getHeight() * 0.9);
+			bestZoom = mapSource.getMinZoom();
+			for (int zoom = mapSource.getMaxZoom(); zoom >= mapSource.getMinZoom(); zoom--) {
+				int boxWidth = Math.abs(mapSpace.cLonToX(maxLon, zoom) - mapSpace.cLonToX(minLon, zoom));
+				int boxHeight = Math.abs(mapSpace.cLatToY(minLat, zoom) - mapSpace.cLatToY(maxLat, zoom));
+				if (boxWidth <= maxWidth && boxHeight <= maxHeight) {
+					bestZoom = zoom;
+					break;
+				}
 			}
 		}
 		map.setDisplayPositionByLatLon(centerLat, centerLon, bestZoom);
 	}
+
+	private static final int SINGLE_POINT_ZOOM = 15;
 
 	/**
 	 * Popup for all elements in the gpx tree. TODO separate for waypoints, files,
@@ -268,6 +346,16 @@ public class GpxTreeListener implements MouseListener {
 				});
 				popup.add(copyMove);
 			}
+			// Show all selected entries on the map
+			JMenuItem showSelectionOnMap = new JMenuItem(I18nUtils.localizedStringForKey("rp_gpx_menu_show_on_map"));
+			showSelectionOnMap.addActionListener(ev -> {
+				java.util.List<Object> entries = new java.util.ArrayList<>();
+				for (TreePath path : selectedPaths) {
+					entries.add(((javax.swing.tree.DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject());
+				}
+				showEntriesOnMap(entries);
+			});
+			popup.add(showSelectionOnMap);
 			// Always allow Delete for multi-selection
 			JMenuItem delete = new JMenuItem(I18nUtils.localizedStringForKey("rp_gpx_pop_menu_delete_element"));
 			delete.addActionListener(ev -> {
@@ -320,15 +408,7 @@ public class GpxTreeListener implements MouseListener {
 		if (gpxEntry instanceof WptEntry) {
 			final WptEntry wptEntry = (WptEntry) gpxEntry;
 			JMenuItem showOnMap = new JMenuItem(I18nUtils.localizedStringForKey("rp_gpx_menu_show_on_map"));
-			showOnMap.addActionListener(ev -> {
-				var wpt = wptEntry.getWpt();
-				if (wpt != null && wpt.getLat() != null && wpt.getLon() != null) {
-					double lat = wpt.getLat().doubleValue();
-					double lon = wpt.getLon().doubleValue();
-					int zoom = 15;
-					mobac.gui.MainGUI.getMainGUI().previewMap.setDisplayPositionByLatLon(lat, lon, zoom);
-				}
-			});
+			showOnMap.addActionListener(ev -> showEntriesOnMap(java.util.List.of(wptEntry)));
 			popup.add(showOnMap);
 
 			// --- Properties/Edit dialog for waypoint ---
@@ -827,146 +907,11 @@ public class GpxTreeListener implements MouseListener {
 			popup.add(copyMove);
 		}
 
-		// Show on map for GPX file (root) entries
-		if (gpxEntry instanceof GpxRootEntry) {
-			final GpxRootEntry rootEntry = (GpxRootEntry) gpxEntry;
-			JMenuItem showOnMap = new JMenuItem("Show on map");
-			showOnMap.addActionListener(ev -> {
-				var gpx = rootEntry.getLayer().getGpx();
-				// Collect all valid points
-				java.util.List<Double[]> validPoints = new java.util.ArrayList<>();
-				for (var wpt : gpx.getWpt()) {
-					if (wpt.getLat() != null && wpt.getLon() != null) {
-						validPoints.add(new Double[]{wpt.getLat().doubleValue(), wpt.getLon().doubleValue()});
-					}
-				}
-				for (var rte : gpx.getRte()) {
-					for (var rtept : rte.getRtept()) {
-						if (rtept.getLat() != null && rtept.getLon() != null) {
-							validPoints.add(new Double[]{rtept.getLat().doubleValue(), rtept.getLon().doubleValue()});
-						}
-					}
-				}
-				for (var trk : gpx.getTrk()) {
-					for (var seg : trk.getTrkseg()) {
-						for (var trkpt : seg.getTrkpt()) {
-							if (trkpt.getLat() != null && trkpt.getLon() != null) {
-								validPoints
-										.add(new Double[]{trkpt.getLat().doubleValue(), trkpt.getLon().doubleValue()});
-							}
-						}
-					}
-				}
-				if (validPoints.isEmpty()) {
-					javax.swing.JOptionPane.showMessageDialog(null, "No valid coordinates found in this GPX file.",
-							"Show on map", javax.swing.JOptionPane.WARNING_MESSAGE);
-					return;
-				}
-				if (validPoints.size() == 1) {
-					Double[] pt = validPoints.get(0);
-					mobac.gui.MainGUI.getMainGUI().previewMap.setDisplayPositionByLatLon(pt[0], pt[1], 15);
-					return;
-				}
-				// Compute bounds
-				double minLat = Double.POSITIVE_INFINITY, maxLat = Double.NEGATIVE_INFINITY;
-				double minLon = Double.POSITIVE_INFINITY, maxLon = Double.NEGATIVE_INFINITY;
-				for (Double[] pt : validPoints) {
-					minLat = Math.min(minLat, pt[0]);
-					maxLat = Math.max(maxLat, pt[0]);
-					minLon = Math.min(minLon, pt[1]);
-					maxLon = Math.max(maxLon, pt[1]);
-				}
-				var map = mobac.gui.MainGUI.getMainGUI().previewMap;
-				var mapSource = map.getMapSource();
-				var mapSpace = mapSource.getMapSpace();
-				int mapWidth = map.getWidth();
-				int mapHeight = map.getHeight();
-				double centerLat = (minLat + maxLat) / 2.0;
-				double centerLon = (minLon + maxLon) / 2.0;
-				int bestZoom = mapSource.getMaxZoom();
-				if (minLat == maxLat && minLon == maxLon) {
-					// All points are identical
-					map.setDisplayPositionByLatLon(minLat, minLon, 15);
-				} else if (minLat == maxLat) {
-					// All points share latitude, vary longitude
-					for (int zoom = mapSource.getMaxZoom(); zoom >= mapSource.getMinZoom(); zoom--) {
-						int x1 = mapSpace.cLonToX(minLon, zoom);
-						int x2 = mapSpace.cLonToX(maxLon, zoom);
-						int boxWidth = Math.abs(x2 - x1);
-						if (boxWidth <= mapWidth * 0.9) {
-							bestZoom = zoom;
-							break;
-						}
-					}
-					map.setDisplayPositionByLatLon(centerLat, centerLon, bestZoom);
-				} else if (minLon == maxLon) {
-					// All points share longitude, vary latitude
-					for (int zoom = mapSource.getMaxZoom(); zoom >= mapSource.getMinZoom(); zoom--) {
-						int y1 = mapSpace.cLatToY(maxLat, zoom);
-						int y2 = mapSpace.cLatToY(minLat, zoom);
-						int boxHeight = Math.abs(y2 - y1);
-						if (boxHeight <= mapHeight * 0.9) {
-							bestZoom = zoom;
-							break;
-						}
-					}
-					map.setDisplayPositionByLatLon(centerLat, centerLon, bestZoom);
-				} else {
-					centerMapToBounds(new double[]{minLat, maxLat, minLon, maxLon});
-				}
-			});
-			popup.add(showOnMap);
-		}
-
-		// Show on map for track (TrkEntry) nodes
-		if (gpxEntry instanceof TrkEntry) {
-			final TrkEntry trkEntry = (TrkEntry) gpxEntry;
-			JMenuItem showOnMap = new JMenuItem("Show on map");
-			showOnMap.addActionListener(ev -> {
-				var trk = trkEntry.getTrk();
-				double minLat = Double.POSITIVE_INFINITY, maxLat = Double.NEGATIVE_INFINITY;
-				double minLon = Double.POSITIVE_INFINITY, maxLon = Double.NEGATIVE_INFINITY;
-				for (var seg : trk.getTrkseg()) {
-					for (var trkpt : seg.getTrkpt()) {
-						if (trkpt.getLat() != null && trkpt.getLon() != null) {
-							double lat = trkpt.getLat().doubleValue();
-							double lon = trkpt.getLon().doubleValue();
-							minLat = Math.min(minLat, lat);
-							maxLat = Math.max(maxLat, lat);
-							minLon = Math.min(minLon, lon);
-							maxLon = Math.max(maxLon, lon);
-						}
-					}
-				}
-				if (minLat < maxLat && minLon < maxLon) {
-					centerMapToBounds(new double[]{minLat, maxLat, minLon, maxLon});
-				}
-			});
-			popup.add(showOnMap);
-		}
-
-		// Show on map for route (RteEntry) nodes
-		if (gpxEntry instanceof RteEntry) {
-			final RteEntry rteEntry = (RteEntry) gpxEntry;
-			JMenuItem showOnMap = new JMenuItem("Show on map");
-			showOnMap.addActionListener(ev -> {
-				var rte = rteEntry.getRte();
-				double minLat = Double.POSITIVE_INFINITY, maxLat = Double.NEGATIVE_INFINITY;
-				double minLon = Double.POSITIVE_INFINITY, maxLon = Double.NEGATIVE_INFINITY;
-				for (var rtept : rte.getRtept()) {
-					if (rtept.getLat() != null && rtept.getLon() != null) {
-						double lat = rtept.getLat().doubleValue();
-						double lon = rtept.getLon().doubleValue();
-						minLat = Math.min(minLat, lat);
-						maxLat = Math.max(maxLat, lat);
-						minLon = Math.min(minLon, lon);
-						maxLon = Math.max(maxLon, lon);
-					}
-				}
-				if (minLat < maxLat && minLon < maxLon) {
-					centerMapToBounds(new double[]{minLat, maxLat, minLon, maxLon});
-				}
-			});
+		// Show on map for GPX file, track, track segment and route entries
+		if (gpxEntry instanceof GpxRootEntry || gpxEntry instanceof TrkEntry || gpxEntry instanceof TrksegEntry
+				|| gpxEntry instanceof RteEntry) {
+			JMenuItem showOnMap = new JMenuItem(I18nUtils.localizedStringForKey("rp_gpx_menu_show_on_map"));
+			showOnMap.addActionListener(ev -> showEntriesOnMap(java.util.List.of(gpxEntryFinal)));
 			popup.add(showOnMap);
 		}
 

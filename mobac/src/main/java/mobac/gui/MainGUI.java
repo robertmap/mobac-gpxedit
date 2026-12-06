@@ -226,7 +226,8 @@ public class MainGUI extends JFrame implements MapEventListener {
 		Dimension dScreen = Toolkit.getDefaultToolkit().getScreenSize();
 		setMinimumSize(new Dimension(Math.min(800, dScreen.width), Math.min(590, dScreen.height)));
 		setSize(getMinimumSize());
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		// WindowDestroyer decides whether to exit (unsaved GPX files can cancel the close)
+		setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		addWindowListener(new WindowDestroyer());
 		addComponentListener(new MainWindowListener());
 
@@ -1255,17 +1256,12 @@ public class MainGUI extends JFrame implements MapEventListener {
 						"There are unsaved GPX files. Exit anyway and lose changes?", "Unsaved GPX Files",
 						javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.WARNING_MESSAGE);
 				if (result != javax.swing.JOptionPane.YES_OPTION) {
-					if (event.getSource() instanceof javax.swing.JFrame) {
-						((javax.swing.JFrame) event.getSource())
-								.setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
-					}
-					return;
+					return; // keep running
 				}
 			}
 			saveSettings();
-			if (event.getSource() instanceof java.awt.Window) {
-				((java.awt.Window) event.getSource()).dispose();
-			}
+			// Same as the original EXIT_ON_CLOSE: shutdown hooks close the tile store
+			System.exit(0);
 		}
 	}
 
