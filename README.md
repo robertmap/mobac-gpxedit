@@ -8,7 +8,10 @@ The current version is based on **MOBAC 2.4.0**. Everything MOBAC does still wor
 
 ## Download
 
-Get the latest Windows build from the [Releases page](https://github.com/robertmap/mobac-gpxedit/releases). Unzip it and start `Mobile Atlas Creator.exe`.
+Download for Windows:
+[Mobile.Atlas.Creator.2.4.0-gpxedit-beta0.1.zip](https://github.com/robertmap/mobac-gpxedit/releases/download/2.4.0-gpxedit-beta0.1/Mobile.Atlas.Creator.2.4.0-gpxedit-beta0.1.zip)
+
+Unzip it and start `Mobile Atlas Creator.exe`.
 
 Requires Java 17 or newer.
 
