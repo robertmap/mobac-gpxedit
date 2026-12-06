@@ -117,3 +117,7 @@ launch4j {
 test {
     useJUnitPlatform()
 }
+// gpxedit fork: run from the repository root so world.map and mapsources/ are found
+tasks.named('run') {
+    workingDir = rootProject.projectDir
+}
